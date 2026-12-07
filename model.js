@@ -1,0 +1,367 @@
+/* PowerLoop business case engine.
+   Method: Selchert, BMD "Draft the Business Case" – cash-in / cash-out by year,
+   risk-adjusted DCF with terminal value, IRR, payback, max. negative cumulated cash flow.
+   The engine runs monthly (go-live month, ramp, funding trough) and reports by year. */
+(function (root) {
+  'use strict';
+  const DPM = 365 / 12;      // days per month
+  const MONTHS = 60, YEARS = 5;
+  const VAT = 0.19;
+
+  const DEFAULTS = {
+    version: 1,
+    // Demand funnel (deck slides 3 and 7)
+    pass: 0.50, smart: 0.86, noPB: 0.76, need: 0.02,
+    convY1: 0.05, convSteady: 0.10, rampEnd: 24, footfallGrowth: 0.01,
+    maxTurns: 2,                 // capacity: rentals per power bank per day an automat can serve
+    sites: [
+      { name: 'Frankfurt Hbf', footfall: 493000, automats: 2, live: 8, rent: 800, on: true },
+      { name: 'Frankfurt Hauptwache', footfall: 93000, automats: 1, live: 8, rent: 400, on: true },
+      { name: 'Frankfurt Konstablerwache', footfall: 98000, automats: 1, live: 8, rent: 400, on: true },
+      { name: 'Mannheim Hbf', footfall: 100000, automats: 1, live: 8, rent: 500, on: true },
+      { name: 'MyZeil mall', footfall: 35890, automats: 1, live: 8, rent: 300, on: true },
+      { name: 'Q 6 Q 7 mall', footfall: 19726, automats: 1, live: 8, rent: 300, on: true },
+      { name: 'Frankfurt Airport arrivals', footfall: 45000, automats: 1, live: 13, rent: 1000, on: true },
+      { name: 'Next city cluster (6 automats)', footfall: 420000, automats: 6, live: 25, rent: 400, on: true }
+    ],
+    // Prices (slides 4, 5, 9)
+    priceS: 5, priceL: 10, laptopShare: 0, vatIncl: true,
+    lateShare: 0.10, lateDays: 1, lateFeeS: 1, lateFeeL: 1.5, lossRate: 0.01, holdS: 15, holdL: 25,
+    delay: 0,
+    // Hardware and per-rental cost
+    automatPrice: 3500, install: 800, banksPerAutomat: 36, bankCostS: 15, bankCostL: 30, bankCycles: 500,
+    automatLife: 5, maintPct: 0.07,
+    payPct: 0.015, payFix: 0.25, hostShare: 0.15, energyPerRental: 0.01, supportPerRental: 0.10,
+    rentFactor: 1, platformPerAutomat: 25, simPerAutomat: 10, fieldPerAutomat: 300,
+    // One-off set-up (lecture slide 7, "invest")
+    legal: 8000, platformSetup: 5000, prototype: 10000, launchMkt: 31000, laterSiteMkt: 3000,
+    eventAutomat: 6000,
+    // Company running cost
+    founders: 3, founderCost: 3500, automatsPerFTE: 12, fteCost: 5000,
+    adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
+    // B2B revenue lines by year 1..5 (slide 5 funnels)
+    events: [1, 2, 4, 6, 8], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
+    adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 30, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
+    corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
+    b2bFactor: 1,
+    // Valuation
+    rate: 0.08, tv: true,
+    // Uncertain drivers: [worst, best]; base is the input value itself
+    ranges: {
+      convY1: [0.03, 0.08], convSteady: [0.06, 0.12], need: [0.01, 0.03], pass: [0.35, 0.60],
+      maxTurns: [1, 3], delay: [4, 0], rentFactor: [1.5, 0.7], hostShare: [0.30, 0.10], automatPrice: [5500, 2000], bankCostS: [25, 10],
+      lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1, 30], b2bFactor: [0.5, 1.5]
+    }
+  };
+
+  const DRIVERS = [
+    { key: 'convY1', label: 'Conversion, first 12 months', fmt: 'pct' },
+    { key: 'convSteady', label: 'Conversion, steady state', fmt: 'pct' },
+    { key: 'need', label: 'Battery critically low', fmt: 'pct' },
+    { key: 'pass', label: 'Passers-by who see the automat', fmt: 'pct' },
+    { key: 'maxTurns', label: 'Max. rentals per power bank a day', fmt: 'num' },
+    { key: 'delay', label: 'Go-live delay, months', fmt: 'int' },
+    { key: 'rentFactor', label: 'Fixed site rent, factor on all sites', fmt: 'x' },
+    { key: 'hostShare', label: 'Host revenue share', fmt: 'pct' },
+    { key: 'automatPrice', label: 'Automat price', fmt: 'eur' },
+    { key: 'bankCostS', label: 'Power bank unit cost', fmt: 'eur' },
+    { key: 'lossRate', label: 'Power banks not returned', fmt: 'pct' },
+    { key: 'fieldPerAutomat', label: 'Field service per automat-month', fmt: 'eur' },
+    { key: 'adPricePerDay', label: 'Ad price per slot-day', fmt: 'eur' },
+    { key: 'b2bFactor', label: 'B2B volumes, factor', fmt: 'x' }
+  ];
+
+  const LINES = {
+    in: [['rentals', 'Rentals (smartphone, laptop)'], ['extras', 'Late fees and kept holds'],
+      ['events', 'Event packages'], ['ads', 'Advertising on automats'], ['corp', 'Corporate accounts']],
+    invest: [['automats', 'Automats, installation'], ['fleet', 'Power bank fleet'],
+      ['setup', 'Legal, platform set-up, prototype'], ['launch', 'Launch marketing incl. vouchers']],
+    cost: [['staff', 'Staff (founders, operations)'], ['rent', 'Site rent (fixed)'],
+      ['platform', 'Platform, SIM, maintenance'], ['field', 'Field service, rebalancing'],
+      ['variable', 'Per rental: host share, payment, wear, loss, energy, support'], ['eventOps', 'Event operations'],
+      ['overhead', 'Admin, insurance, ongoing marketing']]
+  };
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const zeros = (n) => new Array(n).fill(0);
+
+  function unitEconomics(p) {
+    const sl = p.laptopShare;
+    const v = p.vatIncl ? 1 / (1 + VAT) : 1;
+    const gross = (1 - sl) * p.priceS + sl * p.priceL;
+    const late = (1 - p.lossRate) * p.lateShare * p.lateDays * ((1 - sl) * p.lateFeeS + sl * p.lateFeeL);
+    const hold = p.lossRate * ((1 - sl) * p.holdS + sl * p.holdL);
+    const bankCost = (1 - sl) * p.bankCostS + sl * p.bankCostL;
+    const wear = (c) => c / p.bankCycles + p.lossRate * c + p.energyPerRental + p.supportPerRental;
+    const wearLoss = wear(bankCost);
+    const varB2C = p.payPct * gross + p.payFix + p.hostShare * v * gross + wearLoss;
+    // Corporate: the smartphone price less volume discount, net of VAT like B2C; invoiced monthly, so no card fee
+    const corpPrice = v * p.priceS * (1 - p.corpDiscount);
+    return { v, gross, rentNet: v * gross, extrasNet: v * (late + hold), bankCost, varB2C,
+      varCorp: wear(p.bankCostS) + p.hostShare * corpPrice, corpPrice,
+      contribution: v * (gross + late + hold) - varB2C };
+  }
+
+  // k = months since the site went live: convY1 for months 1–12, then linear to convSteady in month rampEnd
+  function convAt(p, k) {
+    if (k < 12) return p.convY1;
+    if (p.rampEnd <= 12 || k >= p.rampEnd - 1) return p.convSteady;
+    return p.convY1 + (p.convSteady - p.convY1) * (k - 11) / (p.rampEnd - 12);
+  }
+
+  const funnel = (p) => p.pass * p.smart * p.noPB * p.need;
+  const capacity = (p, s) => s.automats * p.banksPerAutomat * p.maxTurns;
+
+  function simulate(p) {
+    const u = unitEconomics(p);
+    const delay = Math.round(p.delay);
+    const sites = p.sites.filter((s) => s.on);
+    const plannedStart = sites.length ? Math.min(...sites.map((s) => s.live)) : 1;
+    const goLive = plannedStart + delay;
+    const f = p.b2bFactor;
+    const L = {};
+    for (const g of Object.values(LINES)) for (const [k] of g) L[k] = zeros(MONTHS);
+    const perDay = zeros(MONTHS), demand = zeros(MONTHS), live = zeros(MONTHS);
+    const activeMonths = (y) => { let n = 0; for (let m = 12 * y - 11; m <= 12 * y; m++) if (m >= goLive) n++; return n; };
+    const spread = (key, from, n, total) => { for (let j = 0; j < n; j++) { const m = Math.max(1, from + j); if (m <= MONTHS) L[key][m - 1] += total / n; } };
+
+    spread('setup', 1, 3, p.legal);
+    spread('setup', plannedStart - 3, 1, p.platformSetup);
+    spread('setup', plannedStart - 3, 3, p.prototype);
+    spread('launch', goLive - 1, 4, p.launchMkt);
+    let eventAutomatBought = false;
+
+    for (let m = 1; m <= MONTHS; m++) {
+      const i = m - 1, y = Math.ceil(m / 12);
+      const growth = (1 + p.footfallGrowth) ** ((m - 1) / 12);
+      let rentals = 0, aut = 0;
+      for (const s of sites) {
+        const start = s.live + delay;
+        if (m === Math.max(1, start - 1)) {
+          L.automats[i] += s.automats * (p.automatPrice + p.install);
+          L.fleet[i] += s.automats * p.banksPerAutomat * u.bankCost;
+          if (start > goLive) L.launch[i] += p.laterSiteMkt * s.automats;
+        }
+        if (m >= start) {
+          const want = s.footfall * growth * funnel(p) * convAt(p, m - start);
+          const d = Math.min(want, capacity(p, s));
+          demand[i] += want; perDay[i] += d; rentals += d * DPM; aut += s.automats;
+          L.rent[i] += s.automats * s.rent * p.rentFactor;
+        }
+      }
+      live[i] = aut;
+      L.rentals[i] += rentals * u.rentNet;
+      L.extras[i] += rentals * u.extrasNet;
+      L.variable[i] += rentals * u.varB2C;
+      L.platform[i] += aut * (p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.automatPrice / 12);
+      L.field[i] += aut * p.fieldPerAutomat;
+      L.staff[i] += p.founders * p.founderCost + Math.floor(aut / p.automatsPerFTE) * p.fteCost;
+      L.overhead[i] += p.adminPerMonth + p.insurancePerYear / 12 + (m >= goLive ? p.mktPerMonth : 0);
+      if (m >= goLive) {
+        const act = activeMonths(y);
+        const ev = (p.events[y - 1] || 0) * f / act;
+        if (ev > 0 && !eventAutomatBought) { L.automats[i] += p.eventAutomat; eventAutomatBought = true; }
+        L.events[i] += ev * p.eventDays * p.eventPricePerDay;
+        L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay;
+        L.ads[i] += Math.min(12, (p.adSlots[y - 1] || 0) * f) * aut * p.adPricePerDay * DPM
+          + (p.adCampaigns[y - 1] || 0) * f / act * p.adSetup;
+        const n = (p.corp[y - 1] || 0) * f * p.corpEmployees * p.corpRentals;
+        L.corp[i] += n * u.corpPrice;
+        L.variable[i] += n * u.varCorp;
+      }
+    }
+
+    const sum = (keys, i) => keys.reduce((a, k) => a + L[k][i], 0);
+    const kIn = LINES.in.map((x) => x[0]), kInv = LINES.invest.map((x) => x[0]), kCost = LINES.cost.map((x) => x[0]);
+    const cf = zeros(MONTHS), cum = zeros(MONTHS);
+    for (let i = 0; i < MONTHS; i++) {
+      cf[i] = sum(kIn, i) - sum(kInv, i) - sum(kCost, i);
+      cum[i] = (i ? cum[i - 1] : 0) + cf[i];
+    }
+    const yearly = {};
+    for (const k of Object.keys(L)) yearly[k] = zeros(YEARS).map((_, y) => L[k].slice(12 * y, 12 * y + 12).reduce((a, b) => a + b, 0));
+    const ysum = (keys) => zeros(YEARS).map((_, y) => keys.reduce((a, k) => a + yearly[k][y], 0));
+    const cashIn = ysum(kIn), invest = ysum(kInv), cost = ysum(kCost);
+    const ycf = cashIn.map((x, y) => x - invest[y] - cost[y]);
+    const kpi = valuation(ycf, p.rate, p.tv);
+    let trough = 0, troughMonth = 0;
+    cum.forEach((c, i) => { if (c < trough) { trough = c; troughMonth = i + 1; } });
+    const be = cum.findIndex((c, i) => c >= 0 && i + 1 > troughMonth);
+    return {
+      p, u, lines: L, yearly, cashIn, invest, cost, cf: ycf, cumY: cumulate(ycf), monthlyCf: cf, cum,
+      perDay, demand, live, goLive, ...kpi,
+      fundingNeed: -trough, troughMonth, breakEvenMonth: be < 0 ? null : be + 1,
+      gate: { perDay: perDay[10] || 0, plan: plannedPerDay(p, sites.filter((s) => s.live <= plannedStart)) },
+      topDown: topDown(p, sites, perDay.slice(24, 36).reduce((a, b) => a + b, 0) * DPM)
+    };
+  }
+
+  function plannedPerDay(p, launchSites) {           // first-12-month rate of the launch cluster
+    return launchSites.reduce((a, s) => a + s.footfall * funnel(p) * p.convY1, 0);
+  }
+
+  /* Slide 6 cross-check: serviceable market (SAM) of the sites live in year 3 vs the
+     bottom-up B2C rentals of year 3, both valued gross at the smartphone price. */
+  function topDown(p, sites, y3Rentals) {
+    const g = (1 + p.footfallGrowth) ** 2;
+    const sam = sites.filter((s) => s.live + Math.round(p.delay) <= 36)
+      .reduce((a, s) => a + s.footfall * g * 365 * funnel(p) * p.priceS, 0);
+    const y3Gross = y3Rentals * p.priceS;
+    return { sam, y3Gross, share: sam > 0 ? y3Gross / sam : 0 };
+  }
+
+  function cumulate(a) { let c = 0; return a.map((x) => (c += x)); }
+
+  /* Slide 14: NPV = Σ CF_t/(1+i)^t + CF_const/(i(1+i)^n), CF_const = CF of year n.
+     Investment is in the yearly cash flows as it happens, so I0 = 0. */
+  const tvAt = (cf, i, tv) => (tv && i > 0 ? cf[cf.length - 1] / (i * (1 + i) ** cf.length) : 0);
+  const npvAt = (cf, i, tv) => cf.reduce((a, c, t) => a + c / (1 + i) ** (t + 1), 0) + tvAt(cf, i, tv);
+
+  // Slide 15: the IRR exists only if cash flow starts negative and turns positive once.
+  function hasIrr(cf) {
+    const s = cf.filter((c) => c !== 0).map(Math.sign);
+    return s.length > 1 && s[0] < 0 && s.filter((x, k) => k > 0 && x !== s[k - 1]).length === 1;
+  }
+
+  // Rate where NPV = 0, by bisection. With a terminal value (CF/i) only rates above 0 are defined.
+  function irr(cf, tv) {
+    if (!hasIrr(cf)) return null;
+    let lo = tv ? 1e-6 : -0.999, hi = 1, flo = npvAt(cf, lo, tv);
+    while (npvAt(cf, hi, tv) * flo > 0 && hi < 1e9) hi *= 2;
+    if (npvAt(cf, hi, tv) * flo > 0) return null;
+    for (let k = 0; k < 200; k++) {
+      const mid = (lo + hi) / 2, fm = npvAt(cf, mid, tv);
+      if (flo * fm <= 0) { hi = mid; } else { lo = mid; flo = fm; }
+    }
+    return (lo + hi) / 2;
+  }
+
+  function valuation(cf, i, tv) {
+    const n = cf.length;
+    const dcf = cf.map((c, t) => c / (1 + i) ** (t + 1));
+    const tvPv = tvAt(cf, i, tv);
+    const cumD = cumulate(dcf);
+    // Slide 15: cumulated discounted CF reaches 0 and stays there; interpolated within the year
+    let last = -1;
+    cumD.forEach((c, t) => { if (c < 0) last = t; });
+    const payback = last < 0 ? 0 : last === n - 1 ? null : last + 1 + -cumD[last] / dcf[last + 1];
+    return { dcf, cumD, tvPv, npv5: cumD[n - 1], npv: cumD[n - 1] + tvPv, irr: irr(cf, tv), payback };
+  }
+
+  function scenario(p, which) {
+    const q = clone(p);
+    if (which === 'base') return q;
+    const j = which === 'worst' ? 0 : 1;
+    for (const d of DRIVERS) q[d.key] = p.ranges[d.key][j];
+    return q;
+  }
+
+  function tornado(p) {
+    const base = simulate(p).npv;
+    return DRIVERS.map((d) => {
+      const lo = clone(p), hi = clone(p);
+      lo[d.key] = p.ranges[d.key][0]; hi[d.key] = p.ranges[d.key][1];
+      return { ...d, worstVal: lo[d.key], bestVal: hi[d.key], worst: simulate(lo).npv, best: simulate(hi).npv, base };
+    }).sort((a, b) => Math.abs(b.best - b.worst) - Math.abs(a.best - a.worst));
+  }
+
+  function rng(seed) {                                 // mulberry32
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  function triangular(r, a, c, b) {                    // min a, mode c, max b
+    if (b <= a) return c;
+    const u = r(), fc = (c - a) / (b - a);
+    return u < fc ? a + Math.sqrt(u * (b - a) * (c - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - c));
+  }
+
+  function monteCarlo(p, runs, seed) {
+    const r = rng(seed);
+    const npv = [], need = [], paths = [];
+    for (let k = 0; k < runs; k++) {
+      const q = clone(p);
+      for (const d of DRIVERS) {
+        const [w, b] = p.ranges[d.key];
+        let x = triangular(r, Math.min(w, b, p[d.key]), p[d.key], Math.max(w, b, p[d.key]));
+        if (d.fmt === 'int') x = Math.round(x);
+        q[d.key] = x;
+      }
+      const s = simulate(q);
+      npv.push(s.npv); need.push(s.fundingNeed); paths.push(s.cum);
+    }
+    const pct = (arr, x) => { const a = [...arr].sort((m, n) => m - n); return a[Math.min(a.length - 1, Math.floor(x * a.length))]; };
+    const fan = { p10: [], p50: [], p90: [] };
+    for (let i = 0; i < MONTHS; i++) {
+      const col = paths.map((c) => c[i]);
+      fan.p10.push(pct(col, 0.1)); fan.p50.push(pct(col, 0.5)); fan.p90.push(pct(col, 0.9));
+    }
+    return { npv, need, fan, pPositive: npv.filter((x) => x > 0).length / runs,
+      npvP: [pct(npv, 0.1), pct(npv, 0.5), pct(npv, 0.9)], needP: [pct(need, 0.1), pct(need, 0.5), pct(need, 0.9)] };
+  }
+
+  function siteBreakEven(p) {                          // steady state, year 3 footfall
+    const u = unitEconomics(p);
+    const g = (1 + p.footfallGrowth) ** 2;
+    const perAutomat = (s) => s.rent * p.rentFactor + p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.automatPrice / 12
+      + p.fieldPerAutomat + (p.automatPrice + p.install + p.banksPerAutomat * u.bankCost) / (p.automatLife * 12);
+    const rows = p.sites.filter((s) => s.on).map((s) => {
+      const fixedDay = s.automats * perAutomat(s) / DPM;
+      const demand = s.footfall * g * funnel(p) * p.convSteady;
+      const forecast = Math.min(demand, capacity(p, s));
+      return { name: s.name, forecast, breakEven: u.contribution > 0 ? fixedDay / u.contribution : Infinity,
+        demand, fixedDay, perAutomat: s.automats ? forecast / s.automats : 0 };
+    });
+    // Network incl. founders, admin, insurance and ongoing marketing (no ops staff, no B2B)
+    const overheadDay = (p.founders * p.founderCost + p.adminPerMonth + p.insurancePerYear / 12 + p.mktPerMonth) / DPM;
+    const fixedDay = rows.reduce((a, r) => a + r.fixedDay, 0);
+    const served = rows.reduce((a, r) => a + r.forecast, 0);
+    return { rows, contribution: u.contribution, overheadDay,
+      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity } };
+  }
+
+  /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
+     counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
+  const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare',
+    'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct']);
+  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live']);
+  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1 };
+  function bound(k, x) {
+    if (typeof x !== 'number' && !(typeof x === 'string' && x.trim() !== '')) return NaN;   // not null, '', true, [5]
+    let v = Number(x);
+    if (!Number.isFinite(v)) return NaN;
+    if (INT.has(k)) v = Math.round(v);
+    const hi = SHARE.has(k) ? 1 : k === 'rate' ? 2 : k === 'adSlots' ? 12 : 1e7;
+    return v < (MIN[k] ?? 0) || v > hi ? NaN : v;
+  }
+
+  /* Settings pasted by a user: known keys only, each with the default's type and bound(). */
+  function sanitize(s) {
+    const d = DEFAULTS, o = clone(DEFAULTS);
+    if (!s || typeof s !== 'object') return o;
+    const n = (k, x, def) => { const v = bound(k, x); return Number.isNaN(v) ? def : v; };
+    const flag = (x, def) => (typeof x === 'boolean' ? x : def);
+    for (const k of Object.keys(d)) {
+      if (!(k in s) || k === 'sites' || k === 'ranges' || k === 'version') continue;
+      if (typeof d[k] === 'number') o[k] = n(k, s[k], d[k]);
+      else if (typeof d[k] === 'boolean') o[k] = flag(s[k], d[k]);
+      else if (Array.isArray(d[k]) && Array.isArray(s[k])) o[k] = d[k].map((def, y) => n(k, s[k][y], def));
+    }
+    if (Array.isArray(s.sites)) {
+      o.sites = s.sites.filter((x) => x && typeof x === 'object').map((x) => ({
+        name: String(x.name ?? 'Site').slice(0, 80), footfall: n('footfall', x.footfall, 0), automats: n('automats', x.automats, 1),
+        live: n('live', x.live, 1), rent: n('rent', x.rent, 0), on: flag(x.on, true) }));
+    }
+    if (s.ranges && typeof s.ranges === 'object') {
+      for (const k of Object.keys(d.ranges)) {
+        const r = s.ranges[k];
+        if (Array.isArray(r)) o.ranges[k] = [0, 1].map((j) => n(k, r[j], d.ranges[k][j]));
+      }
+    }
+    return o;
+  }
+
+  root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, simulate, scenario, tornado, monteCarlo, siteBreakEven,
+    unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt };
+  if (typeof module !== 'undefined') module.exports = root.PL;
+})(typeof window !== 'undefined' ? window : globalThis);

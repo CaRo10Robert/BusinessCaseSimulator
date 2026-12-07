@@ -1,0 +1,174 @@
+// Run: node --test   (checks the engine against the lecture example and the PowerLoop deck)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const PL = require('../model.js');
+
+const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
+const launchOnly = () => {
+  const p = PL.clone(PL.DEFAULTS);
+  p.sites = p.sites.slice(0, 6).map((s) => ({ ...s, live: 1 }));
+  return p;
+};
+
+test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a year at 5 %', () => {
+  const p = launchOnly();
+  p.convSteady = p.convY1; p.footfallGrowth = 0; p.vatIncl = false; p.maxTurns = 1e9;
+  const r = PL.simulate(p);
+  near(r.perDay[0], 274, 1);
+  const rentalsY1 = r.yearly.rentals[0] / p.priceS;
+  near(rentalsY1, 100100, 100100 * 0.005);
+  near(r.topDown.sam, 10.0e6, 0.05e6);              // deck: SAM about €10.0m
+});
+
+test('lecture slide 13: cash flow -350 … 3000 has max. negative cumulated cash flow -2800', () => {
+  const cf = [-350, -1750, -700, 1050, 3000];
+  const v = PL.valuation(cf, 0.10, false);
+  assert.equal(Math.min(...v.cumD.map((_, t) => cf.slice(0, t + 1).reduce((a, b) => a + b, 0))), -2800);
+  const manual = cf.reduce((a, c, t) => a + c / 1.1 ** (t + 1), 0);
+  near(v.npv, manual, 1e-9);
+  near(PL.npvAt(cf, v.irr, false), 0, 1e-6);
+  const d = cf.map((c, t) => c / 1.1 ** (t + 1));
+  const cum4 = d.slice(0, 4).reduce((x, y) => x + y, 0);
+  near(v.payback, 4 + -cum4 / d[4], 1e-9);          // reached during year 5
+});
+
+test('slide 14: terminal value CF_const / (i (1+i)^n)', () => {
+  near(PL.npvAt([100], 0.1, true), 100 / 1.1 + 100 / (0.1 * 1.1), 1e-9);
+  const cf = [-500, 100, 100, 100, 100];
+  near(PL.npvAt(cf, PL.irr(cf, true), true), 0, 1e-6);   // IRR uses the same formula
+});
+
+test('IRR does not exist without a sign change (slide 15 footnote)', () => {
+  assert.equal(PL.irr([-1, -2, -3], false), null);
+});
+
+test('yearly and monthly cash flows add up to the same total', () => {
+  const r = PL.simulate(PL.clone(PL.DEFAULTS));
+  near(r.cf.reduce((a, b) => a + b, 0), r.monthlyCf.reduce((a, b) => a + b, 0), 1e-6);
+  near(r.cumY[4], r.cum[59], 1e-6);
+  assert.ok(r.fundingNeed > 0 && r.troughMonth > 0);
+});
+
+test('worst < base < best for NPV and funding need', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const [w, b, x] = ['worst', 'base', 'best'].map((k) => PL.simulate(PL.scenario(p, k)));
+  assert.ok(w.npv < b.npv && b.npv < x.npv);
+  assert.ok(w.fundingNeed > b.fundingNeed && b.fundingNeed > x.fundingNeed);
+});
+
+test('a go-live delay moves the first rental revenue by the same months', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const first = (r) => r.lines.rentals.findIndex((x) => x > 0) + 1;
+  const a = PL.simulate(p); p.delay = 3; const d = PL.simulate(p);
+  assert.equal(first(d) - first(a), 3);
+  assert.ok(d.fundingNeed > a.fundingNeed);
+});
+
+test('Monte Carlo is reproducible for a seed and its percentiles are ordered', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const a = PL.monteCarlo(p, 200, 7), b = PL.monteCarlo(p, 200, 7);
+  assert.deepEqual(a.npvP, b.npvP);
+  assert.ok(a.npvP[0] <= a.npvP[1] && a.npvP[1] <= a.npvP[2]);
+  assert.ok(a.fan.p10.every((v, i) => v <= a.fan.p90[i]));
+});
+
+test('tornado holds every driver once and is sorted by swing', () => {
+  const t = PL.tornado(PL.clone(PL.DEFAULTS));
+  assert.equal(t.length, PL.DRIVERS.length);
+  for (let i = 1; i < t.length; i++) assert.ok(Math.abs(t[i - 1].best - t[i - 1].worst) >= Math.abs(t[i].best - t[i].worst));
+});
+
+test('every driver has a worst/best range in the defaults', () => {
+  for (const d of PL.DRIVERS) assert.equal(PL.DEFAULTS.ranges[d.key].length, 2, d.key);
+});
+
+test('capacity caps rentals per automat; the rest shows as unserved demand', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  p.maxTurns = 1;
+  const r = PL.simulate(p);
+  const hbf = PL.siteBreakEven(p).rows[0];
+  assert.equal(hbf.forecast, 2 * p.banksPerAutomat * 1);
+  assert.ok(hbf.demand > hbf.forecast);
+  assert.ok(r.demand[20] > r.perDay[20]);
+});
+
+test('network break-even adds company overhead to the site cost', () => {
+  const b = PL.siteBreakEven(PL.clone(PL.DEFAULTS));
+  near(b.network.breakEven * b.contribution, b.network.fixedDay + b.overheadDay, 1e-6);
+  assert.ok(b.contribution > 0);
+});
+
+test('conversion: 12 months at year-1 rate, then linear, steady from month 24', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  for (let k = 0; k < 12; k++) assert.equal(PL.convAt(p, k), p.convY1);
+  near(PL.convAt(p, 12), p.convY1 + (p.convSteady - p.convY1) / 12, 1e-12);
+  assert.equal(PL.convAt(p, 23), p.convSteady);
+});
+
+test('IRR above 1,000 % is found, and is missing when the sign changes twice', () => {
+  near(PL.irr([-1, 100], false), 99, 1e-6);
+  const p = PL.clone(PL.DEFAULTS); p.laptopShare = 1;
+  const r = PL.simulate(p);
+  assert.ok(r.irr > 10, 'IRR ' + r.irr);
+  assert.equal(PL.irr([-100, 150, -200, 10, 10], false), null);
+});
+
+test('payback counts the last time the cumulated discounted cash flow turns positive', () => {
+  assert.equal(PL.valuation([-100, 150, -200, 10, 10], 0, false).payback, null);
+  near(PL.valuation([10, -50, 100], 0, false).payback, 2 + 40 / 100, 1e-9);
+});
+
+test('pasted settings are sanitised: markup and strings never reach the inputs', () => {
+  const s = PL.sanitize({ version: 1, priceS: '"><img src=x onerror=alert(1)>', convY1: '0.05', events: ['x', 2],
+    sites: [{ name: '<b>x</b>', footfall: '1e5', automats: 'two' }], ranges: { need: ['a', 0.03] }, bankCycles: 0 });
+  assert.equal(s.priceS, PL.DEFAULTS.priceS);
+  assert.equal(s.convY1, 0.05);
+  assert.deepEqual(s.events.slice(0, 2), [PL.DEFAULTS.events[0], 2]);
+  assert.equal(s.sites[0].footfall, 1e5);
+  assert.equal(s.sites[0].automats, 1);
+  assert.deepEqual(s.ranges.need, [PL.DEFAULTS.ranges.need[0], 0.03]);
+  assert.equal(s.bankCycles, PL.DEFAULTS.bankCycles);
+  assert.ok(Number.isFinite(PL.simulate(s).npv));
+});
+
+test('edge inputs stay finite: no sites, zero automats, zero capacity', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  p.sites[0].automats = 0; p.maxTurns = 0;
+  const b = PL.siteBreakEven(p);
+  assert.ok(b.rows.every((r) => Number.isFinite(r.perAutomat)));
+  p.sites.forEach((s) => { s.on = false; });
+  assert.ok(Number.isFinite(PL.simulate(p).npv));
+});
+
+test('one bound for typed and pasted values: overflow, shares above 100 %, fractions of counts', () => {
+  assert.ok(Number.isNaN(PL.bound('priceS', 1e308)));
+  assert.ok(Number.isNaN(PL.bound('laptopShare', 5)));
+  assert.equal(PL.bound('automats', 1.5), 2);
+  assert.ok(Number.isNaN(PL.bound('delay', -1)));
+  const s = PL.sanitize({ version: 1, priceS: 1e308, events: [1e308, 2], laptopShare: 5, tv: 1,
+    sites: [{ name: 'x', automats: 1.5, on: 'false' }], ranges: { delay: [6, -1] } });
+  assert.equal(s.priceS, PL.DEFAULTS.priceS);
+  assert.equal(s.laptopShare, PL.DEFAULTS.laptopShare);
+  assert.equal(s.tv, PL.DEFAULTS.tv);
+  assert.equal(s.sites[0].automats, 2);
+  assert.equal(s.sites[0].on, true);
+  assert.deepEqual(s.ranges.delay, [6, PL.DEFAULTS.ranges.delay[1]]);
+  assert.ok(Number.isFinite(PL.simulate(s).npv));
+});
+
+test('corporate rentals carry smartphone wear even when B2C rents only laptops', () => {
+  const p = PL.clone(PL.DEFAULTS); p.laptopShare = 1;
+  const q = PL.clone(PL.DEFAULTS);
+  near(PL.unitEconomics(p).varCorp, PL.unitEconomics(q).varCorp, 1e-12);
+});
+
+test('pasted values of the wrong type fall back to the default', () => {
+  const s = PL.sanitize({ version: 1, priceS: null, convY1: '', rate: true, laptopShare: [0.5],
+    sites: [{ name: 'a', footfall: 100000, automats: null, live: 8, rent: 400, on: true }] });
+  assert.equal(s.priceS, PL.DEFAULTS.priceS);
+  assert.equal(s.convY1, PL.DEFAULTS.convY1);
+  assert.equal(s.rate, PL.DEFAULTS.rate);
+  assert.equal(s.laptopShare, PL.DEFAULTS.laptopShare);
+  assert.equal(s.sites[0].automats, 1);
+  assert.equal(PL.bound('priceS', '7.5'), 7.5);
+});
