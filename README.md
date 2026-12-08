@@ -51,7 +51,9 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
 - `help.js`: Erklärungen zu jedem Einstellwert
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
-- `test/browser.html`: führt die Tests im Browser aus, ohne Node.js
+- `test/page.test.js`: prüft den Quelltext der Seite und die mitgelieferten Datensätze (nur in Node)
+- `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
+- `datasets/kapazitaet-varianten.json`: Vergleichsvarianten zur Kapazität (Entscheidung 1), in Settings über „Import file“ laden
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, offene Entscheidungen, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
 - [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten

@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 07.12.2026, 23:12 (Systemuhr).
+Stand: 08.12.2026, 16:36 (Systemuhr).
 
 ## Ziel
 
@@ -46,13 +46,15 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Gerechnet mit dem Code von `cfae5
 | Umsetzung | `index.html` hat zwei Seiten, `#results` und `#settings`. Settings: benannte Datensätze mit Notiz, Export und Import als JSON-Datei, Startwert neben jedem Wert, Markierung und Zurücksetzen geänderter Werte, Filter. Anforderungen BC-40 bis BC-44. |
 | Auftrag 2 | Worst rot, Best grün; Business-Case-Tabelle einklappbar; Info-Knöpfe mit Literatur und mit den verwendeten Einstellwerten. Umgesetzt als BC-45 bis BC-47. |
 | Auftrag 3 | Info-Knöpfe an allen Einstellwerten; neue Diagramme und Kennzahlen: Wasserfall je Ausleihe, Umsatzmix mit Marge, Finanzierungsbedarf mit Burn-Rate und Reichweite, NBW-Profil, Heatmap zweier Treiber, Auslastung und Amortisation je Automat, weitere Zeilen im Szenarienvergleich. Neue Einstellung: Sicherheitszuschlag auf den Finanzierungsbedarf (20 %). Umgesetzt als BC-48 bis BC-54. |
-| Tests ohne Node.js | `test/browser.html` führt die Tests im Browser aus; die Node-Laufzeit von VS Code führt `--test` aus (siehe README). 27 Tests grün. Die Oberfläche wurde mit einem nachgebauten DOM durchgespielt (50 Prüfungen); auf diesem Rechner startet Edge nicht ohne Fenster, Aussehen und Bedienung sind darum noch per Sicht zu prüfen. |
+| Tests ohne Node.js | `test/browser.html` führt die Tests im Browser aus; die Node-Laufzeit von VS Code führt `--test` aus (siehe README). 27 Tests grün. Die Oberfläche wurde mit einem nachgebauten DOM durchgespielt (50 Prüfungen); auf diesem Rechner startet Edge nicht ohne Fenster, Aussehen und Bedienung sind darum noch per Sicht zu prüfen. (Nachtrag 16:36: auf dem Hauptrechner läuft Edge ohne Fenster, die Sichtprüfung ist nachgeholt, siehe unten.) |
+| 16:36 Sichtprüfung | Beide Seiten mit Edge ohne Fenster in Hell, Dunkel und 400 px Breite angesehen (auf diesem Rechner geht das). Sechs Darstellungsfehler gefunden und behoben: Umbruch vor „%“, „1 months“/„1 days“, abgeschnittene Achse „€400k“, „Black line“ im Dunkelmodus, Bindestrich statt Minus, Doppelpunkt am Ende des Settings-Kopfs. Ursache: Zahl und Einheit wurden an zehn Stellen von Hand mit normalem Leerzeichen verbunden, und zwei Funktionen schrieben Einstellwerte doppelt. Jetzt gibt es eine Stelle je Regel (`pct`, `num`, `unit`, `valText`). Schutz: Test `the page joins numbers and units only through its helpers …` in `test/page.test.js` (gegen die alte Seite rot mit 10 Treffern). Anforderung BC-56. |
+| 16:36 Entscheidung 1 | „A bleibt Base“: Trichter des Decks mit Kapazitätsgrenze (2 Umläufe je Powerbank und Tag). Die Benchmark-Varianten C, D und E liegen als Datensätze in `datasets/kapazitaet-varianten.json` (Settings → Import file). Ihre Worst/Best-Bandbreiten sind im selben Verhältnis verschoben wie der Basiswert, sonst läge der Basiswert außerhalb seiner Bandbreite. Monte-Carlo P(NBW > 0) damit: C 98 %, D 57 %, E 46 %. Anforderung BC-55. |
 
 ## Offene Entscheidungen
 
 Diese Punkte entscheidet der Auftraggeber. Der Simulator kann jede Variante schon rechnen; offen ist, welche als Base gilt.
 
-1. **Kapazität gegen Trichter.** Der Trichter des Decks ergibt am Frankfurter Hbf rund 164 Ausleihen je Automat und Tag (329 je Tag auf 2 Automaten). Benchmarks liegen bei 1–5 (siehe [docs/recherche.md](docs/recherche.md)). Startwert ist jetzt 2 Umläufe je Powerbank und Tag, also 72 Ausleihen je Automat mit 36 Powerbanks. Frage: Trichter senken (zum Beispiel Conversion) oder Kapazitätsgrenze als Hauptannahme zeigen?
+1. ~~**Kapazität gegen Trichter.**~~ Entschieden am 08.12.2026: Variante A bleibt Base. Vergleich (Base-Fall, 8 %): A Trichter mit Grenze 10,0 Mio. € NBW, 157 T€ Bedarf, Break-even Monat 21; B ohne Grenze 12,4 Mio. €; C Conversion 4,4 % 6,0 Mio. €, 212 T€, Monat 31; D 5 Ausleihen je Automat 2,1 Mio. €, 363 T€, Monat 50; E Conversion 0,45 % 1,6 Mio. €, 403 T€, Monat 57. Auch D und E bleiben positiv, weil B2B und Werbung tragen; das hängt an Entscheidung 3.
 2. **Diskontsatz.** 8 % entspricht WACC nach Damodaran, VCs rechnen für Start-ups mit 50–70 % (siehe Recherche). Ein VC-Satz zusammen mit Szenarien zählt das Risiko doppelt. NBW bei 25 % und 50 % siehe oben.
 3. **Werbepreis.** Das Deck setzt 30 € je Slot und Tag an. Der einzige gefundene Benchmark liegt bei 30 £ je Station und Monat (rund 1,15 € je Station und Tag). Dieser Treiber hat im Worst-Fall den größten Ausschlag (siehe Tornado oben).
 4. ~~**Mehrwertsteuer.**~~ Entschieden am 08.12.2026: Es bleibt bei der Nettorechnung. Der Preis von 5 € ist der Bruttopreis, der Simulator rechnet mit 4,20 € netto. Die 501 T€ im Deck sind brutto.
@@ -61,14 +63,14 @@ Diese Punkte entscheidet der Auftraggeber. Der Simulator kann jede Variante scho
 
 ## Nächste Schritte
 
-1. Entscheidungen 1–3, 5 und 6 klären, dann Startwerte und Bandbreiten anpassen, am besten je Variante als eigener Datensatz.
+1. Entscheidungen 2, 3, 5 und 6 klären, dann Startwerte und Bandbreiten anpassen, am besten je Variante als eigener Datensatz.
 2. Folien für den Business-Case-Teil der Präsentation entwerfen (Tabelle, Fächer, Tornado, Finanzierungsbedarf).
 3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (27 Tests); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (29 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Namen aus dem Team, keine Matrikelnummern.

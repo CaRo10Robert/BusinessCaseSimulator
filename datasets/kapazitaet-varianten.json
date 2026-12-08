@@ -1,0 +1,676 @@
+{
+ "app": "PowerLoop business case",
+ "format": 2,
+ "exported": "2026-12-08T15:36:00.000Z",
+ "sets": [
+  {
+   "name": "C: conversion 4.4 % (demand = capacity)",
+   "note": "Decision 1, 8 Dec 2026: variant C, kept for comparison; base stays the deck funnel with the capacity cap. Steady conversion 4.4 % instead of 10 % (first 12 months 2.2 %), so that demand at Frankfurt Hbf matches the capacity of 2 automats at 2 turns a power bank a day. Worst and best ranges of the changed drivers are moved by the same ratio as their base value.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "version": 1,
+    "pass": 0.5,
+    "smart": 0.86,
+    "noPB": 0.76,
+    "need": 0.02,
+    "convY1": 0.022,
+    "convSteady": 0.044,
+    "rampEnd": 24,
+    "footfallGrowth": 0.01,
+    "maxTurns": 2,
+    "sites": [
+     {
+      "name": "Frankfurt Hbf",
+      "footfall": 493000,
+      "automats": 2,
+      "live": 8,
+      "rent": 800,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Hauptwache",
+      "footfall": 93000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Konstablerwache",
+      "footfall": 98000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Mannheim Hbf",
+      "footfall": 100000,
+      "automats": 1,
+      "live": 8,
+      "rent": 500,
+      "on": true
+     },
+     {
+      "name": "MyZeil mall",
+      "footfall": 35890,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Q 6 Q 7 mall",
+      "footfall": 19726,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Airport arrivals",
+      "footfall": 45000,
+      "automats": 1,
+      "live": 13,
+      "rent": 1000,
+      "on": true
+     },
+     {
+      "name": "Next city cluster (6 automats)",
+      "footfall": 420000,
+      "automats": 6,
+      "live": 25,
+      "rent": 400,
+      "on": true
+     }
+    ],
+    "priceS": 5,
+    "priceL": 10,
+    "laptopShare": 0,
+    "vatIncl": true,
+    "lateShare": 0.1,
+    "lateDays": 1,
+    "lateFeeS": 1,
+    "lateFeeL": 1.5,
+    "lossRate": 0.01,
+    "holdS": 15,
+    "holdL": 25,
+    "delay": 0,
+    "automatPrice": 3500,
+    "install": 800,
+    "banksPerAutomat": 36,
+    "bankCostS": 15,
+    "bankCostL": 30,
+    "bankCycles": 500,
+    "automatLife": 5,
+    "maintPct": 0.07,
+    "payPct": 0.015,
+    "payFix": 0.25,
+    "hostShare": 0.15,
+    "energyPerRental": 0.01,
+    "supportPerRental": 0.1,
+    "rentFactor": 1,
+    "platformPerAutomat": 25,
+    "simPerAutomat": 10,
+    "fieldPerAutomat": 300,
+    "legal": 8000,
+    "platformSetup": 5000,
+    "prototype": 10000,
+    "launchMkt": 31000,
+    "laterSiteMkt": 3000,
+    "eventAutomat": 6000,
+    "founders": 3,
+    "founderCost": 3500,
+    "automatsPerFTE": 12,
+    "fteCost": 5000,
+    "adminPerMonth": 1500,
+    "insurancePerYear": 6000,
+    "mktPerMonth": 1500,
+    "events": [
+     1,
+     2,
+     4,
+     6,
+     8
+    ],
+    "eventDays": 5,
+    "eventPricePerDay": 500,
+    "eventCostPerDay": 150,
+    "adSlots": [
+     0.5,
+     1.5,
+     2.5,
+     3,
+     3
+    ],
+    "adPricePerDay": 30,
+    "adCampaigns": [
+     2,
+     6,
+     10,
+     12,
+     14
+    ],
+    "adSetup": 400,
+    "corp": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "corpEmployees": 150,
+    "corpRentals": 2,
+    "corpDiscount": 0.1,
+    "b2bFactor": 1,
+    "rate": 0.08,
+    "tv": true,
+    "fundBuffer": 0.2,
+    "ranges": {
+     "convY1": [
+      0.0132,
+      0.0352
+     ],
+     "convSteady": [
+      0.0264,
+      0.0528
+     ],
+     "need": [
+      0.01,
+      0.03
+     ],
+     "pass": [
+      0.35,
+      0.6
+     ],
+     "maxTurns": [
+      1,
+      3
+     ],
+     "delay": [
+      4,
+      0
+     ],
+     "rentFactor": [
+      1.5,
+      0.7
+     ],
+     "hostShare": [
+      0.3,
+      0.1
+     ],
+     "automatPrice": [
+      5500,
+      2000
+     ],
+     "bankCostS": [
+      25,
+      10
+     ],
+     "lossRate": [
+      0.03,
+      0.005
+     ],
+     "fieldPerAutomat": [
+      450,
+      200
+     ],
+     "adPricePerDay": [
+      1,
+      30
+     ],
+     "b2bFactor": [
+      0.5,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "D: benchmark 5 rentals per automat a day",
+   "note": "Decision 1, 8 Dec 2026: variant D, kept for comparison. Capacity cut to 5 rentals per automat a day (0.14 turns a power bank), as published operators report 1–5 a station; ChargeSPOT about 1.3 (INFORICH FY2025). Demand funnel as in the deck. Worst and best ranges of the changed drivers are moved by the same ratio as their base value.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "version": 1,
+    "pass": 0.5,
+    "smart": 0.86,
+    "noPB": 0.76,
+    "need": 0.02,
+    "convY1": 0.05,
+    "convSteady": 0.1,
+    "rampEnd": 24,
+    "footfallGrowth": 0.01,
+    "maxTurns": 0.1388888888888889,
+    "sites": [
+     {
+      "name": "Frankfurt Hbf",
+      "footfall": 493000,
+      "automats": 2,
+      "live": 8,
+      "rent": 800,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Hauptwache",
+      "footfall": 93000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Konstablerwache",
+      "footfall": 98000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Mannheim Hbf",
+      "footfall": 100000,
+      "automats": 1,
+      "live": 8,
+      "rent": 500,
+      "on": true
+     },
+     {
+      "name": "MyZeil mall",
+      "footfall": 35890,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Q 6 Q 7 mall",
+      "footfall": 19726,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Airport arrivals",
+      "footfall": 45000,
+      "automats": 1,
+      "live": 13,
+      "rent": 1000,
+      "on": true
+     },
+     {
+      "name": "Next city cluster (6 automats)",
+      "footfall": 420000,
+      "automats": 6,
+      "live": 25,
+      "rent": 400,
+      "on": true
+     }
+    ],
+    "priceS": 5,
+    "priceL": 10,
+    "laptopShare": 0,
+    "vatIncl": true,
+    "lateShare": 0.1,
+    "lateDays": 1,
+    "lateFeeS": 1,
+    "lateFeeL": 1.5,
+    "lossRate": 0.01,
+    "holdS": 15,
+    "holdL": 25,
+    "delay": 0,
+    "automatPrice": 3500,
+    "install": 800,
+    "banksPerAutomat": 36,
+    "bankCostS": 15,
+    "bankCostL": 30,
+    "bankCycles": 500,
+    "automatLife": 5,
+    "maintPct": 0.07,
+    "payPct": 0.015,
+    "payFix": 0.25,
+    "hostShare": 0.15,
+    "energyPerRental": 0.01,
+    "supportPerRental": 0.1,
+    "rentFactor": 1,
+    "platformPerAutomat": 25,
+    "simPerAutomat": 10,
+    "fieldPerAutomat": 300,
+    "legal": 8000,
+    "platformSetup": 5000,
+    "prototype": 10000,
+    "launchMkt": 31000,
+    "laterSiteMkt": 3000,
+    "eventAutomat": 6000,
+    "founders": 3,
+    "founderCost": 3500,
+    "automatsPerFTE": 12,
+    "fteCost": 5000,
+    "adminPerMonth": 1500,
+    "insurancePerYear": 6000,
+    "mktPerMonth": 1500,
+    "events": [
+     1,
+     2,
+     4,
+     6,
+     8
+    ],
+    "eventDays": 5,
+    "eventPricePerDay": 500,
+    "eventCostPerDay": 150,
+    "adSlots": [
+     0.5,
+     1.5,
+     2.5,
+     3,
+     3
+    ],
+    "adPricePerDay": 30,
+    "adCampaigns": [
+     2,
+     6,
+     10,
+     12,
+     14
+    ],
+    "adSetup": 400,
+    "corp": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "corpEmployees": 150,
+    "corpRentals": 2,
+    "corpDiscount": 0.1,
+    "b2bFactor": 1,
+    "rate": 0.08,
+    "tv": true,
+    "fundBuffer": 0.2,
+    "ranges": {
+     "convY1": [
+      0.03,
+      0.08
+     ],
+     "convSteady": [
+      0.06,
+      0.12
+     ],
+     "need": [
+      0.01,
+      0.03
+     ],
+     "pass": [
+      0.35,
+      0.6
+     ],
+     "maxTurns": [
+      0.0694444,
+      0.208333
+     ],
+     "delay": [
+      4,
+      0
+     ],
+     "rentFactor": [
+      1.5,
+      0.7
+     ],
+     "hostShare": [
+      0.3,
+      0.1
+     ],
+     "automatPrice": [
+      5500,
+      2000
+     ],
+     "bankCostS": [
+      25,
+      10
+     ],
+     "lossRate": [
+      0.03,
+      0.005
+     ],
+     "fieldPerAutomat": [
+      450,
+      200
+     ],
+     "adPricePerDay": [
+      1,
+      30
+     ],
+     "b2bFactor": [
+      0.5,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "E: benchmark via conversion 0.45 %",
+   "note": "Decision 1, 8 Dec 2026: variant E, kept for comparison. Steady conversion 0.45 % (first 12 months 0.23 %), so that rentals per automat land in the published 1–5 range on average (about 2.8), without the capacity limit doing the work. Worst and best ranges of the changed drivers are moved by the same ratio as their base value.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "version": 1,
+    "pass": 0.5,
+    "smart": 0.86,
+    "noPB": 0.76,
+    "need": 0.02,
+    "convY1": 0.0023,
+    "convSteady": 0.0045,
+    "rampEnd": 24,
+    "footfallGrowth": 0.01,
+    "maxTurns": 2,
+    "sites": [
+     {
+      "name": "Frankfurt Hbf",
+      "footfall": 493000,
+      "automats": 2,
+      "live": 8,
+      "rent": 800,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Hauptwache",
+      "footfall": 93000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Konstablerwache",
+      "footfall": 98000,
+      "automats": 1,
+      "live": 8,
+      "rent": 400,
+      "on": true
+     },
+     {
+      "name": "Mannheim Hbf",
+      "footfall": 100000,
+      "automats": 1,
+      "live": 8,
+      "rent": 500,
+      "on": true
+     },
+     {
+      "name": "MyZeil mall",
+      "footfall": 35890,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Q 6 Q 7 mall",
+      "footfall": 19726,
+      "automats": 1,
+      "live": 8,
+      "rent": 300,
+      "on": true
+     },
+     {
+      "name": "Frankfurt Airport arrivals",
+      "footfall": 45000,
+      "automats": 1,
+      "live": 13,
+      "rent": 1000,
+      "on": true
+     },
+     {
+      "name": "Next city cluster (6 automats)",
+      "footfall": 420000,
+      "automats": 6,
+      "live": 25,
+      "rent": 400,
+      "on": true
+     }
+    ],
+    "priceS": 5,
+    "priceL": 10,
+    "laptopShare": 0,
+    "vatIncl": true,
+    "lateShare": 0.1,
+    "lateDays": 1,
+    "lateFeeS": 1,
+    "lateFeeL": 1.5,
+    "lossRate": 0.01,
+    "holdS": 15,
+    "holdL": 25,
+    "delay": 0,
+    "automatPrice": 3500,
+    "install": 800,
+    "banksPerAutomat": 36,
+    "bankCostS": 15,
+    "bankCostL": 30,
+    "bankCycles": 500,
+    "automatLife": 5,
+    "maintPct": 0.07,
+    "payPct": 0.015,
+    "payFix": 0.25,
+    "hostShare": 0.15,
+    "energyPerRental": 0.01,
+    "supportPerRental": 0.1,
+    "rentFactor": 1,
+    "platformPerAutomat": 25,
+    "simPerAutomat": 10,
+    "fieldPerAutomat": 300,
+    "legal": 8000,
+    "platformSetup": 5000,
+    "prototype": 10000,
+    "launchMkt": 31000,
+    "laterSiteMkt": 3000,
+    "eventAutomat": 6000,
+    "founders": 3,
+    "founderCost": 3500,
+    "automatsPerFTE": 12,
+    "fteCost": 5000,
+    "adminPerMonth": 1500,
+    "insurancePerYear": 6000,
+    "mktPerMonth": 1500,
+    "events": [
+     1,
+     2,
+     4,
+     6,
+     8
+    ],
+    "eventDays": 5,
+    "eventPricePerDay": 500,
+    "eventCostPerDay": 150,
+    "adSlots": [
+     0.5,
+     1.5,
+     2.5,
+     3,
+     3
+    ],
+    "adPricePerDay": 30,
+    "adCampaigns": [
+     2,
+     6,
+     10,
+     12,
+     14
+    ],
+    "adSetup": 400,
+    "corp": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "corpEmployees": 150,
+    "corpRentals": 2,
+    "corpDiscount": 0.1,
+    "b2bFactor": 1,
+    "rate": 0.08,
+    "tv": true,
+    "fundBuffer": 0.2,
+    "ranges": {
+     "convY1": [
+      0.00138,
+      0.00368
+     ],
+     "convSteady": [
+      0.0027,
+      0.0054
+     ],
+     "need": [
+      0.01,
+      0.03
+     ],
+     "pass": [
+      0.35,
+      0.6
+     ],
+     "maxTurns": [
+      1,
+      3
+     ],
+     "delay": [
+      4,
+      0
+     ],
+     "rentFactor": [
+      1.5,
+      0.7
+     ],
+     "hostShare": [
+      0.3,
+      0.1
+     ],
+     "automatPrice": [
+      5500,
+      2000
+     ],
+     "bankCostS": [
+      25,
+      10
+     ],
+     "lossRate": [
+      0.03,
+      0.005
+     ],
+     "fieldPerAutomat": [
+      450,
+      200
+     ],
+     "adPricePerDay": [
+      1,
+      30
+     ],
+     "b2bFactor": [
+      0.5,
+      1.5
+     ]
+    }
+   }
+  }
+ ]
+}

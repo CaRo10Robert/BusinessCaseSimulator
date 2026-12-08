@@ -221,7 +221,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
   </div>
 
   <div id="h-settings" hidden>
-   <p class="lead">Every value the simulation uses, with its default beside it. Keep variants as named data sets, export them as files and import them on another computer. Base case with the active data set:</p>
+   <p class="lead">Every value the simulation uses, with its default beside it. Keep variants as named data sets, export them as files and import them on another computer. Below: the base case with the active data set.</p>
    <div class="kpis" id="live"></div>
   </div>
  </div>
@@ -375,11 +375,13 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const minus = (x, s) => (x < 0 ? '−' : '') + s;
 const eur = (x) => { const a = Math.abs(x); return minus(x, a >= 1e6 ? '€' + (a / 1e6).toFixed(1) + 'm' : a >= 1e3 ? '€' + Math.round(a / 1e3) + 'k' : '€' + Math.round(a)); };
 const tk = (x) => minus(Math.round(x / 1000) === 0 ? 0 : x, Math.abs(Math.round(x / 1000)).toLocaleString('en-GB'));
-const pct = (x, d = 1) => +(x * 100).toFixed(d) + ' %';
-const num = (x, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d });
+const pct = (x, d = 1) => { const v = +(x * 100).toFixed(d); return minus(v, Math.abs(v) + ' %'); };
+const num = (x, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d, signDisplay: 'negative' }).replace(/^-/, '−');
+// Unit after a number: no line break, and singular for exactly 1 ('1 day', '2 days').
+const unit = (v, u) => ' ' + (v === 1 && u.endsWith('s') ? u.slice(0, -1) : u);
 const delta = (x) => (x >= 0 ? '+' : '−') + eur(Math.abs(x));
 const fmtD = (d, x) => d.fmt === 'pct' ? pct(x) : d.fmt === 'eur' ? '€' + num(x, 2) : d.fmt === 'x' ? num(x, 2) + '×' : num(x, 1);
-const yrs = (p) => p === null ? 'after year 5' : p === 0 ? 'within year 1' : num(p, 1) + ' years';
+const yrs = (p) => p === null ? 'after year 5' : p === 0 ? 'within year 1' : num(p, 1) + unit(+p.toFixed(1), 'years');
 const when = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? 'not yet changed' : new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); };
 
 /* ---------- Data sets: one store in the browser, every set sanitised on load and import ---------- */
@@ -443,12 +445,7 @@ LABEL.sites = 'Sites'; LABEL.ranges = 'Uncertainty: worst and best';
 const q = (...a) => esc(a.join(' ').toLowerCase());
 const pib = (k, l) => `<button type="button" class="ib pib" data-pinfo="${k}" aria-expanded="false" aria-label="What ${esc(l)} means and changes" title="What this is, how to set it, what it changes">i</button>`;
 const resetBtn = (k, l) => `<button type="button" class="x rs" data-reset="${k}" title="Reset to default" aria-label="Reset ${esc(l)} to default">↺</button>`;
-function fmtDefault(x) {
- const v = D[x.k];
- if (x.cb) return v ? 'yes' : 'no';
- if (x.u === '%') return +(v * 100).toFixed(4) + ' %';
- return num(v, 4) + (x.u ? ' ' + x.u : '');
-}
+const fmtDefault = (x) => valText(x.k, D[x.k], 4);
 function fieldRow(x, g) {
  const lab = `<label for="f-${x.k}">${x.l}</label>${pib(x.k, x.l)}${x.h ? `<small>${x.h}</small>` : ''}`;
  let inp;
@@ -679,12 +676,13 @@ function pinfoHTML(k) {
 const SLIDERS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const ibHTML = (k) => `<span class="ibs"><button type="button" class="ib" data-lit="${k}" aria-expanded="false" aria-label="Explanation: ${INFO[k].t}" title="Explanation from the literature">i</button><button type="button" class="ib" data-uses="${k}" aria-expanded="false" aria-label="Settings used: ${INFO[k].t}">${SLIDERS}</button></span>`;
 const expandKeys = (keys) => keys.flatMap((k) => (k === 'ranges' ? PL.DRIVERS.map((d) => 'ranges.' + d.key) : [k]));
-function valText(k, v) {
+// The one place that writes a setting with its unit (settings page, defaults column, info pop-ups).
+function valText(k, v, d = 2) {
  const x = META[k];
- if (Array.isArray(v)) return v.map((y) => num(y, 2)).join(' · ');
- if (!x) return num(v, 2);
+ if (Array.isArray(v)) return v.map((y) => num(y, d)).join(' · ');
+ if (!x) return num(v, d);
  if (x.cb) return v ? 'yes' : 'no';
- return x.u === '%' ? pct(v, 2) : (x.u === '€' ? '€' + num(v, 2) : num(v, 2) + (x.u ? ' ' + x.u : ''));
+ return x.u === '%' ? pct(v, d) : (x.u === '€' ? '€' + num(v, d) : num(v, d) + (x.u ? unit(+v.toFixed(d), x.u) : ''));
 }
 function litHTML(k) {
  const x = INFO[k];
@@ -882,7 +880,7 @@ function tornado() {
  const t = PL.tornado(P), base = t[0].base;
  const vals = t.flatMap((r) => [r.worst, r.best]).concat(base), lo = Math.min(...vals), hi = Math.max(...vals), pos = (v) => (v - lo) / (hi - lo || 1) * 100;
  const seg = (cls, v) => `<span class="s ${cls}" style="left:${Math.min(pos(v), pos(base))}%;width:${Math.abs(pos(v) - pos(base))}%"></span>`;
- $('#tor').innerHTML = t.map((r) => `<div class="tr" title="NPV ${eur(r.worst)} (worst) to ${eur(r.best)} (best)"><div>${r.label}<small>${fmtD(r, r.worstVal)} to ${fmtD(r, r.bestVal)}</small></div><div class="tt">${seg('w', r.worst)}${seg('b', r.best)}<span class="mid" style="left:${pos(base)}%"></span></div><div class="tv">${delta(r.worst - base)} / ${delta(r.best - base)}</div></div>`).join('') + `<p class="note">Black line: base NPV ${eur(base)}. Red: driver at worst, green: at best.</p>`;
+ $('#tor').innerHTML = t.map((r) => `<div class="tr" title="NPV ${eur(r.worst)} (worst) to ${eur(r.best)} (best)"><div>${r.label}<small>${fmtD(r, r.worstVal)} to ${fmtD(r, r.bestVal)}</small></div><div class="tt">${seg('w', r.worst)}${seg('b', r.best)}<span class="mid" style="left:${pos(base)}%"></span></div><div class="tv">${delta(r.worst - base)} / ${delta(r.best - base)}</div></div>`).join('') + `<p class="note">Vertical line: base NPV ${eur(base)}. Red: driver at worst, green: at best.</p>`;
 }
 
 const svgHist = $('#hist svg');
@@ -905,8 +903,8 @@ function breakEven(b) {
  const rows = b.rows;
  const mx = Math.max(1, ...rows.flatMap((r) => [r.demand, r.breakEven].filter(isFinite)));
  const w = (x) => Math.min(100, x / mx * 100);
- $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Utilisation</th><th>Payback per automat</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${pct(r.utilisation, 0)}</td><td class="${isFinite(r.paybackMonths) && r.paybackMonths <= 60 ? '' : 'neg'}">${isFinite(r.paybackMonths) ? num(r.paybackMonths, 0) + ' months' : 'never'}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td><td></td><td></td></tr></tbody>`;
- $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife} years. Blue: served, pale red: demand above capacity, black tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.`;
+ $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Utilisation</th><th>Payback per automat</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${pct(r.utilisation, 0)}</td><td class="${isFinite(r.paybackMonths) && r.paybackMonths <= 60 ? '' : 'neg'}">${isFinite(r.paybackMonths) ? num(r.paybackMonths, 0) + unit(Math.round(r.paybackMonths), 'months') : 'never'}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td><td></td><td></td></tr></tbody>`;
+ $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife}${unit(P.automatLife, 'years')}. Blue: served, pale red: demand above capacity, tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.`;
 }
 
 function compare(sc) {
@@ -990,15 +988,15 @@ function drawFund() {
  const { mc, R } = LAST, need = [...mc.need].sort((a, b) => a - b), n = need.length;
  const raise = mc.needP[2] * (1 + P.fundBuffer), b = PL.burn(R);
  const tiles = [['P50 funding need', eur(mc.needP[1])], ['P90 funding need', eur(mc.needP[2])], [`Raise, P90 + ${pct(P.fundBuffer, 0)}`, eur(raise)],
-  [`Average burn, ${SCN}`, b.avg ? eur(b.avg) + '/mo' : '–'], [`Peak burn, ${SCN}`, b.peak ? eur(b.peak) + '/mo' : '–'], ['Runway of the raise', b.avg ? num(raise / b.avg, 0) + ' months' : '–']];
+  [`Average burn, ${SCN}`, b.avg ? eur(b.avg) + '/mo' : '–'], [`Peak burn, ${SCN}`, b.peak ? eur(b.peak) + '/mo' : '–'], ['Runway of the raise', b.avg ? num(raise / b.avg, 0) + unit(Math.round(raise / b.avg), 'months') : '–']];
  $('#fund-k').innerHTML = tiles.map(([a, v]) => `<div class="mini"><span>${a}</span><b>${v}</b></div>`).join('');
  $('#fund-note').textContent = `Each Monte Carlo run has its own funding need; the line shows the share of runs that need at most each amount. ${cap(SCN)} scenario: ${eur(R.fundingNeed)}${R.troughMonth ? ', lowest in month ' + R.troughMonth : ''}.`;
  const [s, W, H] = dims('#fund'); if (!W || !H) return;
  const m = { l: 44, r: 16, t: 44, b: 28 }, top = Math.max(raise, need[n - 1], R.fundingNeed, 1);
  const ticks = niceTicks(0, top, W < 520 ? 3 : 5), hi = ticks[ticks.length - 1];
  const X = (v) => m.l + v / hi * (W - m.l - m.r), Yp = (f) => m.t + (1 - f) * (H - m.t - m.b);
- let g = [0, 0.5, 1].map((f) => `<line class="${f ? 'grid' : 'zero'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(f)}" y2="${Yp(f)}"/><text x="${m.l - 6}" y="${Yp(f) + 4}" text-anchor="end">${f * 100} %</text>`).join('');
- g += ticks.map((t) => `<text x="${X(t)}" y="${H - 8}" text-anchor="middle">${eur(t)}</text>`).join('');
+ let g = [0, 0.5, 1].map((f) => `<line class="${f ? 'grid' : 'zero'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(f)}" y2="${Yp(f)}"/><text x="${m.l - 6}" y="${Yp(f) + 4}" text-anchor="end">${pct(f, 0)}</text>`).join('');
+ g += ticks.map((t, i) => `<text x="${X(t)}" y="${H - 8}" text-anchor="${i === ticks.length - 1 ? 'end' : 'middle'}">${eur(t)}</text>`).join('');
  g += `<path class="curve" d="M${X(0)},${Yp(0)}${need.map((v, i) => `L${X(v).toFixed(1)},${Yp(i / n).toFixed(1)}L${X(v).toFixed(1)},${Yp((i + 1) / n).toFixed(1)}`).join('')}L${X(hi)},${Yp(1)}"/>`;
  const marks = [['P50', mc.needP[1]], ['P90', mc.needP[2]], ['Raise', raise], [cap(SCN), R.fundingNeed]].sort((a, c) => a[1] - c[1]);
  marks.forEach(([l, v], j) => { const x = X(v), end = x > W * 0.7; g += `<line class="vl" x1="${x}" x2="${x}" y1="${m.t - 34 + j * 0 + (j % 2) * 16}" y2="${H - m.b}"/><text class="lab" x="${x + (end ? -4 : 4)}" y="${m.t - 26 + (j % 2) * 16}" text-anchor="${end ? 'end' : 'start'}">${l} ${eur(v)}</text>`; });
@@ -1019,7 +1017,7 @@ function drawCurve() {
  const ys = pts.map((x) => x[1]).concat(0), ticks = niceTicks(Math.min(...ys), Math.max(...ys), 5), lo = ticks[0], hi = ticks[ticks.length - 1];
  const X = (r) => m.l + (r - from) / (to - from) * (W - m.l - m.r), Yp = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
  let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
- for (let r = 0; r <= to + 1e-9; r += 0.1) if (r >= from) g += `<text x="${X(r)}" y="${H - 8}" text-anchor="middle">${Math.round(r * 100)} %</text>`;
+ for (let r = 0; r <= to + 1e-9; r += 0.1) if (r >= from) g += `<text x="${X(r)}" y="${H - 8}" text-anchor="middle">${pct(r, 0)}</text>`;
  g += `<path class="curve" d="${pts.map(([r, v], i) => (i ? 'L' : 'M') + X(r).toFixed(1) + ',' + Yp(v).toFixed(1)).join('')}"/>`;
  if (P.rate >= from && P.rate <= to) { const v = PL.npvAt(R.cf, P.rate, tv), x = X(P.rate), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(v)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(v) - 10}" text-anchor="${end ? 'end' : 'start'}">i = ${pct(P.rate)}: ${eur(v)}</text>`; }
  if (R.irr !== null && R.irr >= from && R.irr <= to) { const x = X(R.irr), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(0)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(0) + 20}" text-anchor="${end ? 'end' : 'start'}">IRR ${pct(R.irr, 0)}</text>`; }

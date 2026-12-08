@@ -67,3 +67,13 @@ Wortlaut: „Eine Seite mit den Einstellwerten und Vorgaben, damit ich alle Simu
 | BC-52 | NBW-Profil: NBW des gewählten Szenarios über Zinssätzen bis 60 %, mit Markierung von Zinssatz und IKV; mit Endwert ab 3 %. | Probelauf mit nachgebautem DOM; Aussehen: Sicht |
 | BC-53 | Heatmap: NBW für zwei wählbare Treiber auf einem Raster über ihre Bandbreite, Basis markiert; ganze Zahlen ohne Dopplungen. | `two-way grid: NPV never falls when steady conversion rises` |
 | BC-54 | Break-even-Tabelle mit Auslastung und Amortisation je Automat; Szenarienvergleich mit operativer Marge 2031, Cashflow 2031 ÷ Finanzierungsbedarf, Deckungsbeitrag je Ausleihe, Burn-Rate. | `payback per automat is its investment over its monthly cash margin` |
+
+## Entscheidungen und Sichtprüfung (08.12.2026)
+
+Entscheidung 1, Wortlaut: „A bleibt Base“ mit dem Zusatz der Empfehlung „Benchmarks C–E zusätzlich als eigene Datensätze“.
+
+| ID | Anforderung | Test |
+| --- | --- | --- |
+| BC-55 | Die Varianten C (Conversion 4,4 %), D (5 Ausleihen je Automat und Tag) und E (Conversion 0,45 %) liegen als importierbare Datensätze in `datasets/kapazitaet-varianten.json`; Base bleibt der Trichter des Decks mit Kapazitätsgrenze. Die Worst/Best-Bandbreite jedes geänderten Treibers ist im selben Verhältnis verschoben wie sein Basiswert, sodass der Basiswert in ihr liegt. | `shipped capacity variants import unchanged and rank below the base case (decision 1)` |
+| BC-56 | Berechnete Zahlen mit Einheit brechen nicht um (geschütztes Leerzeichen), bei genau 1 steht die Einzahl („1 day“), negative Werte tragen „−“; Zahl und Einheit verbinden nur die Helfer `pct`, `num`, `unit` und `valText`. Die letzte Achsenbeschriftung des Finanzierungs-Diagramms bleibt im Bild; Texte nennen keine Farbe, die sich im Dunkelmodus ändert; der Kopf der Settings-Seite endet nicht mit Doppelpunkt. Fester Fließtext (zum Beispiel in `help.js`) ist ausgenommen. | teilweise: `the page joins numbers and units only through its helpers …`; Achse, Farbe, Minus, Kopf: Sicht und DOM-Prüfung am 08.12.2026 |
+
