@@ -329,7 +329,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
      <li><b>IRR:</b> the rate at which that NPV is zero. It exists only if cash flow starts negative and turns positive exactly once; with a terminal value only rates above 0 are defined.</li>
      <li><b>Discounted payback:</b> the point after which the cumulated discounted cash flow stays at or above zero, interpolated within the year, without terminal value.</li>
      <li><b>Funding need:</b> the lowest point of the monthly cumulated cash flow. Seed rounds run €1–4m, pre-seed below €1m (dealroom, lecture).</li>
-     <li><b>Uncertainty:</b> one table of worst and best values drives the scenarios, the tornado and the Monte Carlo (triangular distribution worst–base–best, drivers independent, seed 42). Independent drivers narrow the spread; the worst scenario is all drivers at worst at once.</li>
+     <li><b>Uncertainty:</b> one table of worst and best values drives the scenarios, the tornado and the Monte Carlo (triangular distribution worst–base–best, drivers linked by one common factor with correlation ρ, default 0.5; seed 42). Independent drivers (ρ = 0) narrow the spread; the worst scenario is all drivers at worst at once.</li>
      <li>Allowed values are the same whether typed, pasted or imported: shares 0–100 %, counts as whole numbers; a rejected value is outlined in red and the last valid one stays.</li>
      <li>Pre-tax, nominal euros. No working capital, financing cost or depreciation in the cash flow. Card holds count as revenue only when kept.</li>
     </ul>
@@ -431,7 +431,7 @@ function msg(t) { $('#setMsg').textContent = t; clearTimeout(msg.t); msg.t = set
 /* ---------- Settings: groups of fields; each row shows value, default and a reset ---------- */
 const f = (k, l, u = '', st = 1, h = '', min = 0) => ({ k, l, u, st, h, min });
 const GROUPS = [
- { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }, f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo')] },
+ { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }, f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo'), f('mcCorr', 'Correlation of drivers (Monte Carlo)', '', 0.1, '0 = independent, 1 = all drivers equally good or bad')] },
  { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
  { t: 'Sites', sites: true },
  { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5, 'Price the customer pays, incl. VAT'), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', h: 'Ticked: revenue is calculated net of VAT (agreed). Untick only if prices are entered net.', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
@@ -607,15 +607,15 @@ const INFO = {
   p: ['Total risk analysis: the lowest point of the cumulated cash flow is the loss if the business were stopped at the worst moment. It is the capital that must be raised before cash break-even.',
    'Monthly figures show the true trough; yearly figures hide it. A financing round adds a buffer for delays on top: compare the worst case and the Monte Carlo P90.'],
   src: [LIT.lecture] },
- mc: { t: 'Monte Carlo simulation', uses: ['ranges'],
+ mc: { t: 'Monte Carlo simulation', uses: ['ranges', 'mcCorr'],
   p: ['Instead of one forecast, each uncertain driver is drawn from a distribution, here triangular between worst, base and best, and the business case is calculated 1,000 times. The result is a distribution: P10, P50, P90 and the share of runs with NPV above zero.',
-   'Plans built on single “average” inputs are biased when the result depends on them non-linearly, for example through the capacity limit. Limit here: drivers are drawn independently, so joint bad outcomes are understated.'],
+   'Plans built on single “average” inputs are biased when the result depends on them non-linearly, for example through the capacity limit. Drivers share one common factor (Gaussian copula; @RISK offers rank correlations for the same purpose): with correlation ρ = 0 they are drawn independently and good and bad values cancel out, which understates joint bad outcomes; with ρ = 1 all drivers sit at the same quantile. Default 0.5.'],
   src: ['Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review', 'Savage, S. L. (2009): The Flaw of Averages. Wiley'] },
  gate: { t: 'KPI gate', uses: ['convY1', 'pass', 'need', 'sites'],
   p: ['A milestone agreed before launch: if rentals a day in month 11 stay below 70 % of plan, the rollout of further sites is reviewed before money is spent on it.',
    'Staged investment keeps the option to stop or to expand. That option has value that a single NPV does not show.'],
   src: ['PowerLoop deck, roadmap', 'Dixit, Pindyck (1994): Investment under Uncertainty. Princeton University Press'] },
- fan: { t: 'Cumulated cash flow over time', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges'],
+ fan: { t: 'Cumulated cash flow over time', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges', 'mcCorr'],
   p: ['Investment and launch cost push the line down, rentals pull it back up (J-curve). The lowest point is the funding need, the crossing of zero the cash break-even.',
    'The three lines are the scenarios; the band shows where 80 % of the Monte Carlo runs lie (P10 to P90).'],
   src: [LIT.lecture] },
@@ -649,7 +649,7 @@ Object.assign(INFO, {
   p: ['Cash-in by revenue stream of the business model: B2C rentals, events, advertising and corporate accounts. A plan that relies on one uncertain stream is riskier than its total suggests.',
    'Operating margin here = (cash-in − recurrent cost) ÷ cash-in, before investment. It shows when the running business pays for itself.'],
   src: ['Osterwalder, Pigneur (2010): Business Model Generation. Wiley (revenue streams)', LIT.lecture + ' (revenue models)'] },
- fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'ranges'],
+ fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'ranges', 'mcCorr'],
   p: ['The funding need of every Monte Carlo run, sorted: the curve shows the share of runs whose need stays below each amount. P90 means 9 of 10 runs need less.',
    'Raise = P90 plus the safety buffer. Burn rate = average monthly cash outflow until the lowest point; the runway says how many months of that burn the raise covers.'],
   src: [LIT.lecture + ' (total risk analysis)', 'Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review'] },
@@ -898,7 +898,7 @@ function drawHist() {
  ['P10', 'P50', 'P90'].forEach((l, j) => { const x = X(mc.npvP[j]); g += `<line class="vl" x1="${x}" x2="${x}" y1="${m.t - 6 + (j === 1 ? 14 : 0)}" y2="${H - m.b}"/><text class="lab" x="${x}" y="${m.t - 10 + (j === 1 ? 14 : 0)}" text-anchor="middle">${l} ${eur(mc.npvP[j])}</text>`; });
  g += `<text x="${m.l}" y="${H - 10}">${eur(lo)}</text><text x="${W - m.r}" y="${H - 10}" text-anchor="end">${eur(hi)}</text>`;
  s.innerHTML = g;
- $('#mc-note').textContent = `NPV across 1,000 runs, each driver drawn between its worst and best value. Funding need P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}.`;
+ $('#mc-note').textContent = `NPV across 1,000 runs, each driver drawn between its worst and best value, correlation ${num(P.mcCorr, 2)}. Funding need P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}.`;
 }
 
 function breakEven(b) {

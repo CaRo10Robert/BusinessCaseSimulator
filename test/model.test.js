@@ -241,3 +241,16 @@ test('payback per automat is its investment over its monthly cash margin', () =>
   near(r.paybackMonths * r.margin, p.automatPrice + p.install + p.banksPerAutomat * u.bankCost, 1e-6);
   assert.ok(r.utilisation > 0 && r.utilisation <= 1);
 });
+
+test('Monte Carlo: a higher correlation of drivers widens the spread', () => {
+  assert.equal(PL.DEFAULTS.mcCorr, 0.5);
+  const set = (rho) => { const p = PL.clone(PL.DEFAULTS); p.mcCorr = rho; return p; };
+  const [r0, r5, r1] = [0, 0.5, 1].map((rho) => PL.monteCarlo(set(rho), 400, 7));
+  // With ρ = 1 low draws put every driver on its worst side, so the lowest run comes close to the worst scenario.
+  assert.ok(Math.min(...r1.npv) < PL.simulate(PL.scenario(set(1), 'worst')).npv / 2, 'low draws must lean to the worst side');
+  assert.ok(r1.npvP[0] < r5.npvP[0] && r5.npvP[0] < r0.npvP[0], `P10 of NPV should fall: ${[r0, r5, r1].map((r) => Math.round(r.npvP[0]))}`);
+  assert.ok(r1.needP[2] > r5.needP[2] && r5.needP[2] > r0.needP[2], `P90 of funding need should rise: ${[r0, r5, r1].map((r) => Math.round(r.needP[2]))}`);
+  assert.ok(Number.isNaN(PL.bound('mcCorr', 1.5)) && Number.isNaN(PL.bound('mcCorr', -0.2)), 'ρ outside 0–1 is rejected');
+  assert.equal(PL.bound('mcCorr', 0.3), 0.3);
+});
+

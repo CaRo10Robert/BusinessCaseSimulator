@@ -45,7 +45,7 @@
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
     // Valuation
-    rate: 0.08, tv: true, fundBuffer: 0.20,
+    rate: 0.08, tv: true, fundBuffer: 0.20, mcCorr: 0.5,
     // Uncertain drivers: [worst, best]; base is the input value itself
     ranges: {
       convY1: [0.03, 0.08], convSteady: [0.06, 0.12], need: [0.01, 0.03], pass: [0.35, 0.60],
@@ -270,20 +270,29 @@
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
-  function triangular(r, a, c, b) {                    // min a, mode c, max b
+  function triangular(u, a, c, b) {                    // quantile u of min a, mode c, max b
     if (b <= a) return c;
-    const u = r(), fc = (c - a) / (b - a);
+    const fc = (c - a) / (b - a);
     return u < fc ? a + Math.sqrt(u * (b - a) * (c - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - c));
   }
 
+  const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());   // Box-Muller
+  function phi(z) {                                    // standard normal CDF (Abramowitz-Stegun 7.1.26)
+    const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+    const e = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z / 2);
+    return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+  }
   function monteCarlo(p, runs, seed) {
     const r = rng(seed);
     const npv = [], need = [], paths = [];
     for (let k = 0; k < runs; k++) {
-      const q = clone(p);
+      // One common factor for all drivers (Gaussian copula): mcCorr 0 = independent, 1 = every
+      // driver at the same quantile. Low draws lean towards each driver's worst value.
+      const q = clone(p), rho = p.mcCorr, z0 = normal(r);
       for (const d of DRIVERS) {
         const [w, b] = p.ranges[d.key];
-        let x = triangular(r, Math.min(w, b, p[d.key]), p[d.key], Math.max(w, b, p[d.key]));
+        const u = phi(Math.sqrt(rho) * z0 + Math.sqrt(1 - rho) * normal(r));
+        let x = triangular(w > b ? 1 - u : u, Math.min(w, b, p[d.key]), p[d.key], Math.max(w, b, p[d.key]));
         if (d.fmt === 'int') x = Math.round(x);
         q[d.key] = x;
       }
@@ -327,7 +336,7 @@
 
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
      counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
-  const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer',
+  const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer', 'mcCorr',
     'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct']);
   const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live']);
   const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1 };

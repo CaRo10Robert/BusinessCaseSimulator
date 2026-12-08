@@ -78,8 +78,10 @@ Entscheidung 3, Wortlaut: „10 €, Bandbreite 1,15–30 €“. Startwert Werb
 
 Entscheidung 5, Wortlaut: „500 € bleibt, Backup-Folie angleichen“. Startwert Event-Preis je Tag bleibt 500 €; Marktpreise siehe [recherche.md](recherche.md). Daraus folgt keine neue Anforderung.
 
+Entscheidung 6, Wortlaut: „Eine Einstellung ρ, Start 0,5“; umgesetzt als BC-57.
+
 | ID | Anforderung | Test |
 | --- | --- | --- |
 | BC-55 | Die Varianten C (Conversion 4,4 %), D (5 Ausleihen je Automat und Tag) und E (Conversion 0,45 %) liegen als importierbare Datensätze in `datasets/kapazitaet-varianten.json`. Die Datei enthält nur die Werte, in denen eine Variante von den Startwerten abweicht; alles andere kommt beim Import aus den aktuellen Startwerten. Base bleibt der Trichter des Decks mit Kapazitätsgrenze. Die Worst/Best-Bandbreite jedes geänderten Treibers ist im selben Verhältnis verschoben wie sein Basiswert, sodass der Basiswert in ihr liegt. | `shipped capacity variants differ from the defaults only in their own drivers and rank below the base case (decision 1)` |
 | BC-56 | Berechnete Zahlen mit Einheit brechen nicht um (geschütztes Leerzeichen), bei genau 1 steht die Einzahl („1 day“), negative Werte tragen „−“; Zahl und Einheit verbinden nur die Helfer `pct`, `num`, `unit` und `valText`. Die letzte Achsenbeschriftung des Finanzierungs-Diagramms bleibt im Bild; Texte nennen keine Farbe, die sich im Dunkelmodus ändert; der Kopf der Settings-Seite endet nicht mit Doppelpunkt. Fester Fließtext (zum Beispiel in `help.js`) ist ausgenommen. | teilweise: `the page joins numbers and units only through its helpers …`; Achse, Farbe, Minus, Kopf: Sicht und DOM-Prüfung am 08.12.2026 |
-
+| BC-57 | Monte-Carlo zieht die Treiber über einen gemeinsamen Faktor (Gauß-Copula): Einstellung „Correlation of drivers“ ρ von 0 (unabhängig) bis 1 (alle Treiber am selben Quantil), Startwert 0,5. Kleine Ziehungen liegen bei allen Treibern auf der Worst-Seite. Je größer ρ, desto breiter die Verteilung (P10 des NBW sinkt, P90 des Finanzierungsbedarfs steigt). | `Monte Carlo: a higher correlation of drivers widens the spread`, derselbe Test prüft, dass ρ außerhalb von 0–1 abgewiesen wird |

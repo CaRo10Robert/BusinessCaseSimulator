@@ -37,4 +37,4 @@ Ein Prüfer hat alle Zahlen in [STATUS.md](../STATUS.md) nachgerechnet: alle sti
 
 ## Offen aus den Reviews
 
-Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Offene Entscheidungen“.
+Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.
