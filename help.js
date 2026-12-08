@@ -11,6 +11,9 @@
     tv: H('Adds a terminal value: the cash flow of 2031 as a perpetuity for all years after the plan.',
       'On when PowerLoop is meant to keep running after 2031. Off to judge the five-year plan on its own.',
       'NPV and IRR. With it on, most of the NPV usually comes from the terminal value.'),
+    mcCorr: H('How strongly the uncertain drivers move together in the Monte Carlo. One common factor drives all of them: 0 means independent, 1 means all drivers are equally good or bad in a run.',
+      'Default 0.5 (decision of 8 Dec 2026). Independent drivers cancel out and make the result look safer than it is; demand, conversion and ad sales are likely to move together.',
+      'Monte Carlo only: share of runs with NPV above zero, the P10–P90 band in the cash-flow chart, the histogram and the funding need P50/P90 and raise.'),
     fundBuffer: H('A safety margin added to the P90 funding need from the Monte Carlo, for delays and surprises outside the ranges.',
       '10–30 % is common. Higher when the go-live date depends on contracts not yet signed.',
       'Only the “raise” figure in the funding chart.'),
@@ -62,11 +65,11 @@
     adCampaigns: H('Ad campaigns a year, each paying a set-up fee.', 'Deck funnel: 2 to 14 a year.', 'Advertising revenue.'),
     corp: H('Companies with a contract for their employees.', 'Deck funnel: 0 to 4.', 'Corporate revenue.'),
     eventDays: H('Days per event package.', 'Deck: 5 days.', 'Event revenue and cost.'),
-    eventPricePerDay: H('Price per event day.', 'Deck slide 5: €500 a day. The backup slide says €2,500 a day: an open question.', 'Event revenue.'),
+    eventPricePerDay: H('Price per event day.', 'Deck slide 5: €500 a day; decision of 8 Dec 2026: it stays. Event stations rent for €149–499 a day (Rechargy, Fully Reloaded). The backup slide’s €2,500 a day is to be aligned.', 'Event revenue.'),
     eventCostPerDay: H('Own cost per event day: transport, staff, set-up.', 'Estimate per event.', 'Event cost.'),
     adPricePerDay: H('Price per ad slot and day on an automat’s screen.',
-      'Deck: €30. The only benchmark found is £30 per station a month, about €1.15 a day.',
-      'Advertising revenue. Largest downside in the tornado when set to the benchmark.'),
+      'Deck: €30. Default €10 (decision of 8 Dec 2026): station screens sell at about €9–10 per 1,000 contacts (Ströer 2026); counting a third of the passers-by as real contacts gives about €12 per slot-day; the default stays below that, because a small screen on an automat draws less attention than a station screen. Range €1.15 (small venues, voozaa: £30 per station a month) to €30 (deck).',
+      'Advertising revenue; see its bar in the tornado.'),
     adSetup: H('Set-up fee per ad campaign.', 'Deck: €400.', 'Advertising revenue.'),
     corpEmployees: H('Employees who rent under one corporate contract.', 'Deck: 150.', 'Corporate revenue.'),
     corpRentals: H('Rentals per employee a month.', 'Deck: 2.', 'Corporate revenue and wear.'),
@@ -114,6 +117,9 @@
       'Demand, capacity, investment, rent, the top-down market and the break-even per site.'),
     ranges: H('For each uncertain driver, the value in a bad and in a good case. Base is the value set in its group above.',
       'Set worst and best so that you would be surprised to see the real value outside them: roughly a 10 % and a 90 % case.',
-      'The worst and best scenarios (all drivers at once), the tornado (one at a time), the Monte Carlo (random draws between worst, base and best) and the two-driver heatmap.')
+      'The worst and best scenarios (all drivers at once), the tornado (one at a time) and the two-driver heatmap. The Monte Carlo has its own limits.'),
+    mcRanges: H('For each uncertain driver, the limits and the shape of the Monte Carlo draws. Triangle: peak at base. Uniform: every value between the limits equally likely. Normal: median at base, the limits are the 5 % and 95 % quantiles. Limits that do not include base are widened to base.',
+      'Start with the worst and best values and the triangle. Choose normal if values beyond the limits are possible, uniform if no value is more likely than another.',
+      'Monte Carlo only: share of runs with NPV above zero, the P10–P90 band, the histogram, the funding need P50/P90 and the Monte Carlo column of the scenario table.')
   };
 })(typeof window !== 'undefined' ? window : globalThis);

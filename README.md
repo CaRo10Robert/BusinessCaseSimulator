@@ -9,7 +9,7 @@ Oberfläche und Beschriftungen sind auf Englisch, passend zur Präsentation.
 `index.html` im Browser öffnen. Es braucht keinen Server und keinen Build. Die Datei hat zwei Seiten:
 
 - **Results** (`index.html#results`): Kennzahlen, Fächer des kumulierten Cashflows, Business-Case-Tabelle, Tornado, Monte-Carlo, Break-even je Standort, Szenarienvergleich, Plausibilitätsprüfungen.
-- **Settings** (`index.html#settings`): alle Einstellwerte mit dem Startwert daneben. Geänderte Werte sind markiert und lassen sich einzeln zurücksetzen. Mit einem Filter findet man jeden Wert, auf Wunsch nur die geänderten. Darüber werden **Datensätze** verwaltet: anlegen, duplizieren, umbenennen, mit Notiz versehen, löschen, als JSON-Datei exportieren und importieren, als Text kopieren und einfügen.
+- **Settings** (`index.html#settings`): alle Einstellwerte mit dem Startwert daneben, nach den Datensätzen in sechs Clustern: Costs, B2C, B2B, Best case / worst case, Monte Carlo, Valuation. Geänderte Werte sind markiert und lassen sich einzeln zurücksetzen. Mit einem Filter findet man jeden Wert, auf Wunsch nur die geänderten. Darüber werden **Datensätze** verwaltet: anlegen, duplizieren, umbenennen, mit Notiz versehen, löschen, als JSON-Datei exportieren und importieren, als Text kopieren und einfügen.
 
 Datensätze bleiben im Browser gespeichert. Für einen anderen Rechner oder das Team: „Export this set“ oder „Export all sets“, dort „Import file“. Einstellungen, die mit der früheren Version kopiert wurden, lassen sich weiter einfügen; ein früher im Browser gespeicherter Stand erscheint beim ersten Öffnen als eigener Datensatz.
 
@@ -26,7 +26,7 @@ Datensätze bleiben im Browser gespeichert. Für einen anderen Rechner oder das 
 
 Zusätzlich gibt es:
 
-- Szenarien Worst, Base und Best.
+- Szenarien Worst, Base und Best, im Vergleich daneben die Monte-Carlo-Simulation (Median, P10–P90).
 - Ein Tornado-Diagramm, das zeigt, welche Annahme den NBW am stärksten bewegt.
 - Eine Monte-Carlo-Simulation mit 1.000 Läufen: Fächer des kumulierten Cashflows und Histogramm des NBW.
 - Break-even je Standort mit Auslastung und Amortisation je Automat.
@@ -37,7 +37,7 @@ Zusätzlich gibt es:
 - Heatmap: NBW für zwei frei wählbare Treiber zugleich.
 - Plausibilitätsprüfungen gegen veröffentlichte Werte von Betreibern.
 
-Alle Unsicherheitsanalysen hängen an **einer** Tabelle mit Worst- und Best-Werten je Treiber.
+Szenarien, Tornado und Heatmap nutzen die Worst- und Best-Werte je Treiber. Die Monte-Carlo-Simulation hat je Treiber eigene Grenzen und eine Verteilungsform (Dreieck, Gleichverteilung, Normal); Startwerte sind die Worst/Best-Werte und das Dreieck.
 
 Jeder Abschnitt und jede Kennzahl hat zwei Info-Knöpfe: „i“ erklärt die Methode nach Vorlesung und Literatur, das Regler-Symbol zeigt die verwendeten Einstellwerte. Auf der Seite Settings erklärt ein „i“ an jedem Wert, was er bedeutet, wie man ihn einstellt und was er verändert (Texte in `help.js`).
 
@@ -51,8 +51,10 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
 - `help.js`: Erklärungen zu jedem Einstellwert
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
-- `test/browser.html`: führt die Tests im Browser aus, ohne Node.js
-- [STATUS.md](STATUS.md): Stand, Ergebnisse, offene Entscheidungen, nächste Schritte
+- `test/page.test.js`: prüft den Quelltext der Seite und die mitgelieferten Datensätze (nur in Node)
+- `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
+- `datasets/kapazitaet-varianten.json`: Vergleichsvarianten zur Kapazität (Entscheidung 1), in Settings über „Import file“ laden; die Datei enthält nur die abweichenden Werte, alles andere kommt aus den aktuellen Startwerten
+- [STATUS.md](STATUS.md): Stand, Ergebnisse, Entscheidungen zum Modell, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
 - [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten
 - [docs/reviews.md](docs/reviews.md): Befunde der Reviews und ihre Korrektur

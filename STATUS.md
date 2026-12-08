@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 07.12.2026, 23:12 (Systemuhr).
+Stand: 08.12.2026, 22:56 (Systemuhr).
 
 ## Ziel
 
@@ -20,22 +20,24 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value). Gerechnet mit dem Code von `cfae5f9`; ändern sich Startwerte, ist die Tabelle neu zu rechnen.
+Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Entscheidung 3 (Werbepreis 10 € je Slot-Tag) und 6 (Korrelation ρ = 0,5); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −3,34 Mio. € | 9,97 Mio. € | 22,65 Mio. € |
-| davon 5 Jahre | −1,11 Mio. € | 1,82 Mio. € | 4,82 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 232 % | – (Jahres-CF nie negativ) |
-| Abgezinste Amortisation | nicht in 5 Jahren | 1,9 Jahre | sofort |
-| Finanzierungsbedarf (max. negativer kum. CF) | 1,40 Mio. € (Monat 60, fällt weiter) | 157 T€ (Monat 8) | 140 T€ (Monat 7) |
-| Cash-Break-even | nicht in 5 Jahren | Monat 21 | Monat 11 |
+| NBW gesamt | −3,33 Mio. € | 6,64 Mio. € | 22,65 Mio. € |
+| davon 5 Jahre | −1,11 Mio. € | 1,09 Mio. € | 4,82 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 153 % | – (Jahres-CF nie negativ) |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,2 Jahre | sofort |
+| Finanzierungsbedarf (max. negativer kum. CF) | 1,40 Mio. € (Monat 60, fällt weiter) | 162 T€ (Monat 10) | 140 T€ (Monat 7) |
+| Cash-Break-even | nicht in 5 Jahren | Monat 27 | Monat 11 |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 258 (Ziel ≈ 192) | 545 |
 
-- Monte-Carlo (1.000 Läufe, Seed 42): P(NBW > 0) = 100 %. NBW P10 4,13 / P50 6,83 / P90 9,63 Mio. €.
-- NBW Base bei 25 %: 2,25 Mio. €; bei 50 %: 0,72 Mio. €.
-- Größte Hebel im Tornado (Abstand Worst bis Best): Anteil mit kritischem Akku (−3,50 / +2,43 Mio. €), B2B-Faktor (±2,82 Mio. €), Werbepreis je Slot-Tag (−4,83 / 0 Mio. €), Umläufe je Tag (−2,88 / +0,93 Mio. €).
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 95 %. NBW P10 1,10 / P50 6,02 / P90 12,05 Mio. €. Finanzierungsbedarf P50 187 T€, P90 368 T€, mit 20 % Sicherheitszuschlag zu beschaffen 441 T€.
+- NBW Base bei 15 %: 2,99 Mio. €; bei 25 %: 1,43 Mio. €; bei 50 %: 0,42 Mio. € (Monte-Carlo dort 81 %). Bei 8 % stammen 84 % des NBW aus dem Endwert.
+- Werbung 2031: 159 T€, 12 % des Cash-in.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Anteil mit kritischem Akku (−3,50 / +2,43 Mio. €), Werbepreis (−1,47 / +3,33 Mio. €), Umläufe je Tag (−2,88 / +0,93 Mio. €), Conversion Dauerzustand (−2,59 / +1,03 Mio. €), Anteil Passanten (−2,08 / +1,10 Mio. €).
 - Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 280 Ausleihen/Tag, bedient im Base-Fall 685/Tag.
+- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,70 Mio. € NBW, Bedarf 302 T€, Break-even Monat 45, Monte-Carlo 78 %; D −1,27 Mio. €, 755 T€, kein Break-even, 32 %; E −1,68 Mio. €, 913 T€, kein Break-even, 24 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
 
 ## Erledigt am 08.12.2026
 
@@ -46,29 +48,36 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Gerechnet mit dem Code von `cfae5
 | Umsetzung | `index.html` hat zwei Seiten, `#results` und `#settings`. Settings: benannte Datensätze mit Notiz, Export und Import als JSON-Datei, Startwert neben jedem Wert, Markierung und Zurücksetzen geänderter Werte, Filter. Anforderungen BC-40 bis BC-44. |
 | Auftrag 2 | Worst rot, Best grün; Business-Case-Tabelle einklappbar; Info-Knöpfe mit Literatur und mit den verwendeten Einstellwerten. Umgesetzt als BC-45 bis BC-47. |
 | Auftrag 3 | Info-Knöpfe an allen Einstellwerten; neue Diagramme und Kennzahlen: Wasserfall je Ausleihe, Umsatzmix mit Marge, Finanzierungsbedarf mit Burn-Rate und Reichweite, NBW-Profil, Heatmap zweier Treiber, Auslastung und Amortisation je Automat, weitere Zeilen im Szenarienvergleich. Neue Einstellung: Sicherheitszuschlag auf den Finanzierungsbedarf (20 %). Umgesetzt als BC-48 bis BC-54. |
-| Tests ohne Node.js | `test/browser.html` führt die Tests im Browser aus; die Node-Laufzeit von VS Code führt `--test` aus (siehe README). 27 Tests grün. Die Oberfläche wurde mit einem nachgebauten DOM durchgespielt (50 Prüfungen); auf diesem Rechner startet Edge nicht ohne Fenster, Aussehen und Bedienung sind darum noch per Sicht zu prüfen. |
+| Tests ohne Node.js | `test/browser.html` führt die Tests im Browser aus; die Node-Laufzeit von VS Code führt `--test` aus (siehe README). 27 Tests grün. Die Oberfläche wurde mit einem nachgebauten DOM durchgespielt (50 Prüfungen); auf diesem Rechner startet Edge nicht ohne Fenster, Aussehen und Bedienung sind darum noch per Sicht zu prüfen. (Nachtrag 16:36: auf dem Hauptrechner läuft Edge ohne Fenster, die Sichtprüfung ist nachgeholt, siehe unten.) |
+| 16:36 Sichtprüfung | Beide Seiten mit Edge ohne Fenster in Hell, Dunkel und 400 px Breite angesehen (auf diesem Rechner geht das). Sechs Darstellungsfehler gefunden und behoben: Umbruch vor „%“, „1 months“/„1 days“, abgeschnittene Achse „€400k“, „Black line“ im Dunkelmodus, Bindestrich statt Minus, Doppelpunkt am Ende des Settings-Kopfs. Ursache: Zahl und Einheit wurden an zehn Stellen von Hand mit normalem Leerzeichen verbunden, und zwei Funktionen schrieben Einstellwerte doppelt. Jetzt gibt es eine Stelle je Regel (`pct`, `num`, `unit`, `valText`). Schutz: Test `the page joins numbers and units only through its helpers …` in `test/page.test.js` (gegen die alte Seite rot mit 10 Treffern). Anforderung BC-56. |
+| 16:36 Entscheidung 1 | „A bleibt Base“: Trichter des Decks mit Kapazitätsgrenze (2 Umläufe je Powerbank und Tag). Die Benchmark-Varianten C, D und E liegen als Datensätze in `datasets/kapazitaet-varianten.json` (Settings → Import file). Ihre Worst/Best-Bandbreiten sind im selben Verhältnis verschoben wie der Basiswert, sonst läge der Basiswert außerhalb seiner Bandbreite. Monte-Carlo P(NBW > 0) damit: C 98 %, D 57 %, E 46 %. Anforderung BC-55. |
+| 17:58 Entscheidung 2 | „8 %, VC-Satz als Gegenprobe“: Base rechnet mit 8 % (WACC), das Risiko steckt in Szenarien und Monte-Carlo. In der Präsentation zeigt das NBW-Profil die Gegenprobe: auch bei 50 % bleibt der NBW Base positiv (0,7 Mio. €). Keine Code-Änderung nötig. |
+| 18:08 Entscheidung 3 | „10 €, Bandbreite 1,15–30 €“: Startwert und Bandbreite in `model.js` geändert, Texte in Settings, Hilfe und Plausibilitätsprüfung auf die Herleitung über Tausend-Kontakt-Preise umgestellt, Quellen ergänzt. Die Vergleichsdatensätze C–E enthalten jetzt nur noch ihre eigenen Werte; alles andere kommt beim Import aus den aktuellen Startwerten, damit sie bei geänderten Startwerten nicht veralten (Test prüft das, gegen die alte Datei rot). Ergebnistabelle neu gerechnet. |
+| 20:48 Entscheidung 5 | „500 € bleibt, Backup-Folie angleichen“: Startwert unverändert; Hilfe, Plausibilitätsprüfung und Quellen nennen jetzt die Marktpreise. Aufgabe fürs Deck: Backup-Folie auf 500 € je Tag ändern. |
+| 21:02 Entscheidung 6 | „Eine Einstellung ρ, Start 0,5“: `model.js` zieht die Treiber über einen gemeinsamen Faktor; neue Einstellung „Correlation of drivers (Monte Carlo)“ unter Valuation, Hilfe und Info-Texte angepasst. Test `Monte Carlo: a higher correlation of drivers widens the spread` (vorher rot). Monte-Carlo-Zahlen in „Ergebnisse“ neu gerechnet. |
+| 22:56 Settings und Monte Carlo | Auftrag vom Abend: KPI-Zeile auf Settings entfernt; Settings in Clustern Costs, B2C, B2B, Best case / worst case, Monte Carlo, Valuation (BC-58). Monte Carlo mit eigenen Grenzen und Verteilungsform je Treiber (Dreieck, Gleichverteilung, Normal mit Grenzen als 5-/95-%-Quantil, BC-59). Startwerte = Worst/Best und Dreieck, deshalb bleiben alle Ergebnisse unten gleich (Test prüft 95,4 % und P10/P50/P90 exakt). Szenarienvergleich mit Spalte Monte Carlo: Median und P10–P90 je Zeile (BC-60). Ein Datensatz ohne eigene MC-Grenzen startet mit seinen Worst/Best-Werten. Zwei unabhängige Reviews mit Ausführen: alle Befunde behoben, u. a. Tests, die falsche Grenzen, eine übergangene Form, fehlendes Kappen und fehlende Erweiterung bis zum Basiswert nicht erkannten (jetzt je in einer Kopie rot gesehen), ein „[object Object]“ im Info-Fenster der MC-Karte (Regel nach Werttyp, alle 99 Info-Fenster in Edge geprüft) und `notDeepEqual` in der Browser-Testseite (neuer Test gleicht die assert-Methoden ab). Sprachwahl Deutsch/Englisch folgt als BC-61 in einem eigenen PR. |
 
-## Offene Entscheidungen
+## Entscheidungen zum Modell
 
-Diese Punkte entscheidet der Auftraggeber. Der Simulator kann jede Variante schon rechnen; offen ist, welche als Base gilt.
+Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschieden; die Zahlen nennen den Stand zum Zeitpunkt der Entscheidung.
 
-1. **Kapazität gegen Trichter.** Der Trichter des Decks ergibt am Frankfurter Hbf rund 164 Ausleihen je Automat und Tag (329 je Tag auf 2 Automaten). Benchmarks liegen bei 1–5 (siehe [docs/recherche.md](docs/recherche.md)). Startwert ist jetzt 2 Umläufe je Powerbank und Tag, also 72 Ausleihen je Automat mit 36 Powerbanks. Frage: Trichter senken (zum Beispiel Conversion) oder Kapazitätsgrenze als Hauptannahme zeigen?
-2. **Diskontsatz.** 8 % entspricht WACC nach Damodaran, VCs rechnen für Start-ups mit 50–70 % (siehe Recherche). Ein VC-Satz zusammen mit Szenarien zählt das Risiko doppelt. NBW bei 25 % und 50 % siehe oben.
-3. **Werbepreis.** Das Deck setzt 30 € je Slot und Tag an. Der einzige gefundene Benchmark liegt bei 30 £ je Station und Monat (rund 1,15 € je Station und Tag). Dieser Treiber hat im Worst-Fall den größten Ausschlag (siehe Tornado oben).
+1. ~~**Kapazität gegen Trichter.**~~ Entschieden am 08.12.2026: Variante A bleibt Base. Vergleich zum Zeitpunkt der Entscheidung (Base-Fall, 8 %, Werbepreis noch 30 €): A Trichter mit Grenze 10,0 Mio. € NBW, 157 T€ Bedarf, Break-even Monat 21; B ohne Grenze 12,4 Mio. €; C Conversion 4,4 % 6,0 Mio. €, 212 T€, Monat 31; D 5 Ausleihen je Automat 2,1 Mio. €, 363 T€, Monat 50; E Conversion 0,45 % 1,6 Mio. €, 403 T€, Monat 57. Auch D und E bleiben positiv, weil B2B und Werbung tragen; das hängt an Entscheidung 3. Mit dem Werbepreis aus Entscheidung 3 siehe „Ergebnisse“.
+2. ~~**Diskontsatz.**~~ Entschieden am 08.12.2026: 8 % (WACC) im Base-Fall, ein VC-Satz nur als Gegenprobe über das NBW-Profil. Vergleich zum Zeitpunkt der Entscheidung (Werbepreis noch 30 €): 8 % → 10,0 Mio. € (82 % aus dem Endwert), 15 % → 4,6 Mio. €, 25 % → 2,3 Mio. €, 50 % → 0,7 Mio. €; Monte-Carlo P(NBW > 0) bei 50 % noch 99 %. Mit 10 € Werbepreis bleibt der NBW auch bei 50 % positiv (0,42 Mio. €).
+3. ~~**Werbepreis.**~~ Entschieden am 08.12.2026: 10 € je Slot-Tag, Bandbreite 1,15–30 €. Herleitung: Bildschirme an Bahnhöfen kosten etwa 9–10 € je 1.000 Kontakte (Ströer Media Guide City 2026); im Netz sehen im Mittel etwa 46.600 Passanten je Automat und Tag den Automaten, auf 12 Slots rund 3.900 je Slot-Tag; zählt ein Drittel als echter Kontakt, ergibt das etwa 12 €. Korrektur 20:48: In der Entscheidungsvorlage stand „10–12 €“; nachgerechnet sind es 12,30 €. Auf Rückfrage bleibt es bei 10 € („10 € bleibt“), bewusst vorsichtig unter der Herleitung, weil ein kleiner Bildschirm am Automaten schwächer wahrgenommen wird als ein Bahnhofs-Bildschirm. Vergleich: ein Bildschirm am Ulmer Hbf kostete 187 € je Woche und Werbekunde, also etwa 27 € je Slot-Tag (Goldbach 2022); kleine Standorte 30 £ je Station und Monat (voozaa). Zum Zeitpunkt der Entscheidung: 30 € → NBW 10,0 Mio. €, 10 € → 6,6 Mio. €, 1,15 € → 5,2 Mio. €.
 4. ~~**Mehrwertsteuer.**~~ Entschieden am 08.12.2026: Es bleibt bei der Nettorechnung. Der Preis von 5 € ist der Bruttopreis, der Simulator rechnet mit 4,20 € netto. Die 501 T€ im Deck sind brutto.
-5. **Event-Paket.** Folie 5 des Decks nennt 500 € je Tag, die Backup-Folie 2.500 € je Tag für 32 Powerbanks. Startwert ist 500 €.
-6. **Monte-Carlo 100 %.** Das Ergebnis heißt nur, dass innerhalb der angesetzten Bandbreiten kein Lauf negativ wird. Die Treiber sind unabhängig gezogen. Frage: Bandbreiten weiter fassen oder Korrelation (zum Beispiel Nachfrage und Conversion) ergänzen?
+5. ~~**Event-Paket.**~~ Entschieden am 08.12.2026: 500 € je Tag (Folie 5) bleibt; die Backup-Folie des Decks (2.500 € je Tag für 32 Powerbanks) wird angeglichen. Markt: Event-Stationen kosten 149–499 € je Tag (Rechargy 399 €, Fully Reloaded 149/299/499 €, netto mit Lieferung und Aufbau); SHARE arbeitet mit Umsatzbeteiligung. Vergleich: 500 € → NBW 6,64 Mio. €, 1.000 € → 6,85 Mio. €, 2.500 € → 7,47 Mio. €; Events sind rund 1,5 % des Cash-in 2031.
+6. ~~**Monte-Carlo 100 %.**~~ Entschieden am 08.12.2026: eine Einstellung ρ für die Abhängigkeit der Treiber, Startwert 0,5 (BC-57). Ursache der 100 %: Die Treiber wurden unabhängig gezogen, gute und schlechte Werte hoben sich auf. Mit gemeinsamem Faktor (Gauß-Copula; @RISK bietet dafür Rangkorrelationen): ρ 0 → 100 %, NBW P10 3,39 Mio. €, Bedarf P90 237 T€; ρ 0,3 → 98 %, 1,80 Mio. €, 321 T€; ρ 0,5 → 95 %, 1,10 Mio. €, 368 T€; ρ 1 → 88 %, −0,38 Mio. €, 556 T€.
 
 ## Nächste Schritte
 
-1. Entscheidungen 1–3, 5 und 6 klären, dann Startwerte und Bandbreiten anpassen, am besten je Variante als eigener Datensatz.
-2. Folien für den Business-Case-Teil der Präsentation entwerfen (Tabelle, Fächer, Tornado, Finanzierungsbedarf).
+1. Sprachwahl Deutsch/Englisch (BC-61) als eigener PR nach dem Merge des PR „Settings in Clustern, Monte Carlo je Treiber“.
+2. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
 3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (27 Tests); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (38 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Namen aus dem Team, keine Matrikelnummern.

@@ -1,0 +1,59 @@
+{
+ "app": "PowerLoop business case",
+ "format": 2,
+ "exported": "2026-12-08T15:36:00.000Z",
+ "sets": [
+  {
+   "name": "C: conversion 4.4 % (demand = capacity)",
+   "note": "Decision 1, 8 Dec 2026: variant C, kept for comparison; base stays the deck funnel with the capacity cap. Steady conversion 4.4 % instead of 10 % (first 12 months 2.2 %), so that demand at Frankfurt Hbf matches the capacity of 2 automats at 2 turns a power bank a day. Worst and best ranges of the changed drivers are moved by the same ratio as their base value; all other values are the current defaults.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "ranges": {
+     "convSteady": [
+      0.0264,
+      0.0528
+     ],
+     "convY1": [
+      0.0132,
+      0.0352
+     ]
+    },
+    "convSteady": 0.044,
+    "convY1": 0.022
+   }
+  },
+  {
+   "name": "D: benchmark 5 rentals per automat a day",
+   "note": "Decision 1, 8 Dec 2026: variant D, kept for comparison. Capacity cut to 5 rentals per automat a day (0.14 turns a power bank), as published operators report 1–5 a station; ChargeSPOT about 1.3 (INFORICH FY2025). Demand funnel as in the deck. Worst and best ranges of the changed drivers are moved by the same ratio as their base value; all other values are the current defaults.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "ranges": {
+     "maxTurns": [
+      0.0694444,
+      0.208333
+     ]
+    },
+    "maxTurns": 0.1388888888888889
+   }
+  },
+  {
+   "name": "E: benchmark via conversion 0.45 %",
+   "note": "Decision 1, 8 Dec 2026: variant E, kept for comparison. Steady conversion 0.45 % (first 12 months 0.23 %), so that rentals per automat land in the published 1–5 range on average (about 2.8), without the capacity limit doing the work. Worst and best ranges of the changed drivers are moved by the same ratio as their base value; all other values are the current defaults.",
+   "updated": "2026-12-08T15:36:00.000Z",
+   "p": {
+    "ranges": {
+     "convSteady": [
+      0.0027,
+      0.0054
+     ],
+     "convY1": [
+      0.00138,
+      0.00368
+     ]
+    },
+    "convSteady": 0.0045,
+    "convY1": 0.0023
+   }
+  }
+ ]
+}
