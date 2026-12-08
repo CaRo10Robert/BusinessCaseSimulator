@@ -41,7 +41,7 @@
     adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
     // B2B revenue lines by year 1..5 (slide 5 funnels)
     events: [1, 2, 4, 6, 8], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
-    adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 30, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
+    adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 10, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
     // Valuation
@@ -50,7 +50,7 @@
     ranges: {
       convY1: [0.03, 0.08], convSteady: [0.06, 0.12], need: [0.01, 0.03], pass: [0.35, 0.60],
       maxTurns: [1, 3], delay: [4, 0], rentFactor: [1.5, 0.7], hostShare: [0.30, 0.10], automatPrice: [5500, 2000], bankCostS: [25, 10],
-      lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1, 30], b2bFactor: [0.5, 1.5]
+      lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1.15, 30], b2bFactor: [0.5, 1.5]
     }
   };
 

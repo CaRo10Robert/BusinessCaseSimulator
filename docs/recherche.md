@@ -1,6 +1,6 @@
 # Recherche
 
-Abgerufen am 07.12.2026. Die Links stehen auch im Abschnitt „Method and sources“ der Seite. Alle Werte gelten, bis Angebote vorliegen.
+Abgerufen am 07.12.2026, Bildschirmwerbung und Event-Stationen am 08.12.2026. Die Links stehen auch im Abschnitt „Method and sources“ der Seite. Alle Werte gelten, bis Angebote vorliegen.
 
 ## Ähnliche Werkzeuge und was übernommen wurde
 
@@ -27,7 +27,8 @@ Abgerufen am 07.12.2026. Die Links stehen auch im Abschnitt „Method and source
 | Ladezyklen je Powerbank | etwa 500 | 500 | – |
 | Wartung | 5–10 % des Kaufpreises im Jahr | 7 % | – |
 | Auslastung | ChargeSPOT im Mittel etwa 1,3 Ausleihen je Stand und Tag (INFORICH, Geschäftsjahr 2025); je nach Standort 1–5 | Kapazitätsgrenze 2 Umläufe je Powerbank und Tag | 1 – 3 |
-| Bildschirmwerbung | voozaa: 30 £ je Station und Monat | 30 € je Slot und Tag (Wert des Decks) | 1 – 30 € |
+| Bildschirmwerbung | Bahnhofs-Bildschirme 9–10 € je 1.000 Kontakte ([Ströer Media Guide City 2026, Düsseldorf](https://www.stroeer.de/media/02_downloads/planen_und_buchen/aussenwerbung/media_guides_city/media_guide_city_duesseldorf_2026.pdf)); Netze an Bahnhöfen 5–23 € je 1.000 Kontakte ([mediamixag 2026](https://mediamixag.de/blog/plakatwerbung-kosten)); ein Bildschirm am Ulmer Hbf 187 € je Woche und Werbekunde bei etwa 2.800 Kontakten am Tag (Goldbach 2022); kleine Standorte 30 £ je Station und Monat (voozaa) | 10 € je Slot und Tag (Entscheidung 3 vom 08.12.2026; Deck: 30 €) | 1,15 – 30 € |
+| Event-Station | 149–499 € je Tag netto mit Lieferung und Aufbau (Rechargy 2026: 399 €; Fully Reloaded: 149/299/499 €); SHARE mit Umsatzbeteiligung | 500 € je Tag (Folie 5; Entscheidung 5 vom 08.12.2026) | über B2B-Faktor 0,5–1,5 |
 | Kapitalkosten | Damodaran: Dienstleistungen 7,23 %, Einzelhandel (Spezial) 8,01 % | 8 % | – (kein Treiber; Knöpfe für 25 % und 50 %) |
 | Zielrendite VC | Start-up 50–70 % | – | – |
 

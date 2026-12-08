@@ -14,11 +14,17 @@ test('the page joins numbers and units only through its helpers (no line break b
   assert.deepEqual(loose, [], 'use pct(), unit() or valText() instead of a plain space before the unit');
 });
 
-test('shipped capacity variants import unchanged and rank below the base case (decision 1)', () => {
+test('shipped capacity variants differ from the defaults only in their own drivers and rank below the base case (decision 1)', () => {
   const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'datasets', 'kapazitaet-varianten.json'), 'utf8'));
   const sets = PL.sanitizeStore(file).sets;
   assert.equal(sets.length, 3);
-  sets.forEach((s, i) => assert.deepEqual(s.p, file.sets[i].p, `${s.name}: a value is dropped or changed on import`));
+  // The file holds only each variant's own drivers (value and range); the import fills the rest
+  // from the current defaults, so a later change of a default carries over to the variants.
+  const own = [['convSteady', 'convY1'], ['maxTurns'], ['convSteady', 'convY1']];
+  file.sets.forEach(({ name, p }, i) => {
+    assert.deepEqual(Object.keys(p).sort(), [...own[i], 'ranges'].sort(), name);
+    assert.deepEqual(Object.keys(p.ranges).sort(), own[i], name);
+  });
   const [c, d, e] = sets.map((s) => s.p);
   assert.deepEqual([c.convSteady, c.convY1, d.maxTurns, e.convSteady, e.convY1], [0.044, 0.022, 5 / 36, 0.0045, 0.0023]);
   sets.forEach((s) => PL.DRIVERS.forEach(({ key }) => {
