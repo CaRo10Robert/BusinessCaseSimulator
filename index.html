@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PowerLoop Business Case</title>
-<meta name="claude:search" content="Interactive business case simulator for a power bank rental network. Adjust demand, prices, sites, investment and running cost and see a five-year cash-in and cash-out table, NPV with terminal value, IRR, payback and funding need. Worst, base and best scenarios, a tornado sensitivity chart, a Monte Carlo fan chart and break-even per site. Similar to a startup financial model or DCF calculator.">
+<meta name="claude:search" content="Interactive business case simulator for a power bank rental network. A settings page manages named data sets of demand, prices, sites, investment and running cost; a results page shows a five-year cash-in and cash-out table, NPV with terminal value, IRR, payback and funding need, worst, base and best scenarios, a tornado sensitivity chart, a Monte Carlo fan chart and break-even per site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap">
 <style>
 /* VOICE work: a money tool shown to a professor and investors, financial-desk graphics
    IDEA the lecture's business-case sheet, printed in PowerLoop's navy-and-blue automat livery
    PICTURE cumulated cash flow fan: three scenario lines inside a Monte Carlo band, funding trough marked
-   COLOUR white / night #0f1722, navy band #16263a, PowerLoop blue, red for worst, teal for best
+   COLOUR white / night #0f1722, navy band #16263a, PowerLoop blue, red for worst, green for best
    TYPE Public Sans 800 display + Public Sans text
-   LAYOUT navy band with finding and KPIs; inputs left, chart and sheet right; phone: KPIs, chart, inputs, rest */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#14202e,#e8eef5);--mute:light-dark(#566475,#9fb0c2);--line:light-dark(#dde4ec,#263548);--panel:light-dark(#f2f6fa,#152131);--navy:light-dark(#16263a,#0a121c);--blue:light-dark(#1f78c8,#4f8ff0);--worst:light-dark(#d64550,#ec6a74);--base:light-dark(#1f78c8,#4f8ff0);--best:light-dark(#00a39a,#14b088);--cyan:#22c3f0}
+   LAYOUT two pages in one file: #results (navy band with finding and KPIs, chart, sheet) and
+   #settings (data sets, then one card per group of settings with its default beside each value) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#14202e,#e8eef5);--mute:light-dark(#566475,#9fb0c2);--line:light-dark(#dde4ec,#263548);--panel:light-dark(#f2f6fa,#152131);--navy:light-dark(#16263a,#0a121c);--blue:light-dark(#1f78c8,#4f8ff0);--worst:light-dark(#d64550,#ec6a74);--base:light-dark(#1f78c8,#4f8ff0);--best:light-dark(#15803d,#2fbf71);--c1:light-dark(#1f78c8,#4f8ff0);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--mid:light-dark(#efefef,#383838);--cyan:#22c3f0}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
@@ -26,48 +28,49 @@ h3{font-size:17px;font-weight:800;margin:0 0 8px}
 a{color:var(--blue)}
 .band{padding-block:clamp(22px,3vw,40px);padding-inline:max(4vw,16px)}
 .top{background:var(--navy);color:#f3f7fb}
-.top .wrap,.layout,.method .wrap{max-width:1400px;margin-inline:auto}
+.top .wrap,.layout,.settings,.method .wrap{max-width:1400px;margin-inline:auto}
 .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .brand h1{font-size:clamp(28px,4vw,46px);font-weight:800;display:flex;align-items:center;gap:14px}
 .brand h1 span{min-width:0}
 .brand svg{flex:none}
+.tabs{display:inline-flex;border:1px solid #3d5675;border-radius:10px;overflow:hidden}
+.tabs a{font:600 15px "Public Sans",sans-serif;color:#d6e3f0;text-decoration:none;padding:0 20px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:#f3f7fb;color:#16263a}
+.bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px}
+.setchip{font-size:14px;color:#c3d3e3}
+.setchip b{color:#fff}
+.setchip a{color:#9fd0ff}
 .lead{font-size:clamp(17px,1.6vw,20px);max-width:70ch;margin:12px 0 18px;color:#d6e3f0}
 .lead b{color:#fff}
 .seg{display:inline-flex;border:1px solid #3d5675;border-radius:10px;overflow:hidden}
 .seg button{font:600 15px "Public Sans",sans-serif;background:transparent;color:#d6e3f0;border:0;padding:0 18px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#f3f7fb;color:#16263a}
-.seg button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.seg button[data-scn=worst][aria-pressed=true]{background:#c22f3d;color:#fff}
+.seg button[data-scn=best][aria-pressed=true]{background:#15803d;color:#fff}
+.seg button:focus-visible,.tabs a:focus-visible,.btn:focus-visible,.x:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));gap:1px;background:#2c4260;border:1px solid #2c4260;border-radius:12px;overflow:hidden}
 .kpi{background:var(--navy);padding:14px 16px}
 .kpi>span{display:block;font-size:13px;color:#a9bdd2}
 .kpi b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:#fff}
 .kpi small{display:block;font-size:13px;color:#c3d3e3}
 .kpi .ok{color:#5fe0b5}.kpi .miss{color:#ff9aa2}
-.layout{display:grid;grid-template-columns:minmax(320px,450px) minmax(0,1fr);grid-template-areas:"inp fan" "inp rest";gap:20px 32px;padding:24px max(4vw,16px) 40px}
-#fanbox{grid-area:fan}#rest{grid-area:rest;display:grid;gap:36px}#inputs{grid-area:inp}
-@media(min-width:901px){#inputs{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding-right:6px}}
-@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"fan" "inp" "rest"}}
+.kpi a{color:#9fd0ff;font-weight:600}
+.layout{display:grid;gap:36px;padding:24px max(4vw,16px) 40px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
-details.g{border-bottom:1px solid var(--line)}
-details.g>summary{cursor:pointer;font-weight:800;padding:12px 14px;min-height:44px;list-style-position:inside}
-.gb{padding:0 14px 14px;display:grid;gap:8px}
-.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;font-size:14px}
-.f small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
 .in{display:flex;align-items:center;gap:6px}
-.in em{font-style:normal;font-size:13px;color:var(--mute);min-width:3.2em}
-input[type=number],input[type=text],textarea{font:16px "Public Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;min-height:40px}
+.in em{font-style:normal;font-size:13px;color:var(--mute);min-width:3.2em;text-align:left}
+input[type=number],input[type=text],input[type=search],select,textarea{font:16px "Public Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;min-height:40px}
+textarea{resize:vertical}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 input[aria-invalid=true]{border-color:var(--worst);outline:2px solid var(--worst)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .cb{display:flex;gap:10px;align-items:center;font-size:14px;min-height:40px}
-.yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.yrs input{padding:6px 4px}
-.yl{font-size:14px;margin-top:4px}
-.btn{font:600 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.btn{font:600 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .btn.ghost{background:transparent;color:var(--blue)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
-.presets{display:flex;gap:6px;flex-wrap:wrap}
-.presets .btn{min-height:36px;padding:0 10px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.top .btn.ghost{color:#9fd0ff;border-color:#3d5675}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fig{position:relative;min-height:380px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:6px 0 4px}
@@ -97,11 +100,7 @@ tr.t td{background:var(--panel);font-weight:800}
 tr.k td{font-weight:800;border-top:2px solid var(--ink)}
 tr.m td{color:var(--mute)}
 td.neg{color:var(--worst)}
-.sites th,.sites td{padding:4px 2px;font-size:13px}
-.sites input[type=number],.sites input[type=text]{font-size:14px;padding:6px 4px;min-height:36px}
-.sites td:nth-child(2) input{width:8.5em}.sites td:nth-child(3) input{width:6.6em}.sites td:nth-child(4) input,.sites td:nth-child(5) input{width:3.4em}.sites td:nth-child(6) input{width:4.4em}
-.x{background:none;border:0;color:var(--mute);font-size:20px;min-width:36px;min-height:36px;cursor:pointer}
-.ranges th,.ranges td{padding:4px 3px;font-size:13px}.ranges input{min-width:4.5em;padding:6px 4px}
+.x{background:none;border:0;color:var(--mute);font-size:20px;min-width:36px;min-height:36px;cursor:pointer;border-radius:7px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
 .tr{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
 .tr small{display:block;color:var(--mute);font-size:13px}
@@ -122,9 +121,83 @@ td.neg{color:var(--worst)}
 .method .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
 .method p,.method li{font-size:15px;max-width:72ch}
 .method code{font-size:14px;overflow-wrap:anywhere}
-#io{display:none;padding:0 14px 14px;gap:8px}
+
+/* Settings page */
+.settings{display:grid;gap:24px;padding:24px max(4vw,16px) 40px}
+.sets{padding:18px;display:grid;gap:12px}
+.setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.setgrid .wide{grid-column:1/-1}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:600}
+.fld span{color:var(--mute)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin-inline:4px}
+#io{display:none;gap:8px}
 #io.on{display:grid}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.tr{grid-template-columns:minmax(0,1fr) 8.5em}.tr .tt{grid-column:1/-1;grid-row:2}.f{grid-template-columns:minmax(0,1fr) 8em}}
+.warnbox{border-left:3px solid var(--worst);padding:4px 10px;font-size:14px}
+.sbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.sbar .fld{width:min(100%,22em)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:24px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px}
+.card.wide{grid-column:1/-1}
+.cardh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cardh h2{margin:0;font-size:21px}
+.badge{font-size:12px;font-weight:600;background:var(--blue);color:#fff;border-radius:99px;padding:2px 9px}
+.ptable td{vertical-align:middle}
+.ptable td small,.yt td small,.ranges td small{display:block;color:var(--mute);font-size:13px;line-height:1.3;white-space:normal}
+.ptable td.v{width:11em}
+.ptable td.v .in{justify-content:flex-end}
+.ptable td.v input[type=number]{width:7.2em}
+td.def{color:var(--mute);font-size:13px}
+td.rc{width:40px;padding:0}
+.rs{visibility:hidden}
+tr.chg .rs,.card.chg>.cardh .rs{visibility:visible}
+tr.chg>td:first-child{box-shadow:inset 3px 0 0 var(--blue);padding-left:11px}
+tr.chg td.def{color:var(--ink)}
+.yt input,.ranges input{min-width:4.6em;padding:6px 4px}
+.sites th,.sites td{padding:4px 3px}
+.sites input[type=number],.sites input[type=text]{font-size:14px;padding:6px 4px;min-height:36px}
+.sites td:nth-child(2) input{min-width:11em}.sites td:nth-child(3) input{width:7.5em}.sites td:nth-child(4) input,.sites td:nth-child(5) input{width:4.2em}.sites td:nth-child(6) input{width:5.5em}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+/* Info buttons: i = explanation from the literature, sliders = settings used here */
+.hd{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px}
+.hd h2{margin:0}
+.ibs{display:inline-flex;gap:4px;vertical-align:middle}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mute);font:700 13px/1 "Public Sans",sans-serif;cursor:pointer;flex:none}
+.ib:hover,.ib[aria-expanded=true]{color:var(--blue);border-color:var(--blue)}
+.ib svg{width:13px;height:13px}
+.kpi>span .ibs{margin-left:6px}
+.kpi .ib{width:22px;height:22px;background:transparent;border-color:#3d5675;color:#a9bdd2}
+.kpi .ib:hover,.kpi .ib[aria-expanded=true]{color:#fff;border-color:#9fd0ff}
+.pop{position:absolute;z-index:30;width:min(440px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px 10px;box-shadow:0 10px 28px rgb(0 0 0/.2);font-size:14px;line-height:1.5}
+.pop h4{margin:0 30px 6px 0;font-size:15px}
+.pop p{margin:0 0 8px}
+.pop .src{color:var(--mute);font-size:13px}
+.pop table{font-size:13px;margin-bottom:8px}.pop th,.pop td{padding:3px 4px}
+.pop td.cg{color:var(--blue);font-weight:600}
+.pop .pclose{position:absolute;top:4px;right:4px}
+.tg{font:inherit;font-weight:800;background:none;border:0;color:inherit;cursor:pointer;padding:2px 0;min-height:32px;text-align:left}
+.tg:focus-visible,.ib:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+tr.h.col td{color:var(--mute)}
+tr.h.col td:first-child{color:var(--ink)}
+.focus{display:inline-flex;gap:8px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--blue);border-radius:9px;padding:2px 4px 2px 10px}
+/* More charts: revenue mix (categorical slots 1-4, validated light and dark), heatmap (diverging red-grey-blue) */
+.s1{fill:var(--c1)}.s2{fill:var(--c2)}.s3{fill:var(--c3)}.s4{fill:var(--c4)}
+.legend i.c{width:12px;height:12px;border:0;border-radius:3px}
+.curve{fill:none;stroke:var(--blue);stroke-width:2}
+.dot{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.hc{stroke:var(--bg);stroke-width:2}
+.hb{fill:none;stroke:var(--ink);stroke-width:2.5}
+svg text.cv{font-size:12px;fill:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:8px 0 10px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.mini span{display:block;font-size:13px;color:var(--mute)}
+.mini b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.heatctl{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0 4px}
+.heatctl .fld{width:min(100%,19em)}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.scale i{display:inline-block;width:140px;height:10px;border-radius:3px;background:linear-gradient(90deg,color-mix(in oklab,var(--worst) 80%,var(--mid)),var(--mid),color-mix(in oklab,var(--blue) 80%,var(--mid)))}
+.pib{width:22px;height:22px;margin-left:6px;vertical-align:middle;font-size:12px}
+@media(max-width:700px){.setgrid{grid-template-columns:minmax(0,1fr)}.sep{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.tr{grid-template-columns:minmax(0,1fr) 8.5em}.tr .tt{grid-column:1/-1;grid-row:2}.ptable td.v input[type=number]{width:5.8em}.sbar{position:static}}
 @media(prefers-reduced-motion:no-preference){.ln.sel{transition:stroke-width .2s}}
 </style>
 </head>
@@ -133,48 +206,113 @@ td.neg{color:var(--worst)}
  <div class="wrap">
   <div class="brand">
    <h1><svg width="46" height="28" viewBox="0 0 46 28" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#1f86f0"/><stop offset="1" stop-color="#22d3f5"/></linearGradient></defs><path d="M13 4a10 10 0 1 0 0 20c4 0 6-2.5 10-10s6-10 10-10a10 10 0 1 1 0 20" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round"/></svg><span>PowerLoop business case</span></h1>
-   <div class="seg" role="group" aria-label="Scenario shown">
-    <button type="button" data-scn="worst" aria-pressed="false">Worst</button><button type="button" data-scn="base" aria-pressed="true">Base</button><button type="button" data-scn="best" aria-pressed="false">Best</button>
-   </div>
+   <nav class="tabs" aria-label="Pages"><a href="#results" data-view="results">Results</a><a href="#settings" data-view="settings">Settings</a></nav>
   </div>
-  <p class="lead" id="finding">Calculating the business case…</p>
-  <div class="kpis" id="kpis"></div>
+
+  <div id="h-results">
+   <div class="bar2">
+    <div class="seg" role="group" aria-label="Scenario shown">
+     <button type="button" data-scn="worst" aria-pressed="false">Worst</button><button type="button" data-scn="base" aria-pressed="true">Base</button><button type="button" data-scn="best" aria-pressed="false">Best</button>
+    </div>
+    <span class="setchip" id="setchip"></span>
+   </div>
+   <p class="lead" id="finding">Calculating the business case…</p>
+   <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div id="h-settings" hidden>
+   <p class="lead">Every value the simulation uses, with its default beside it. Keep variants as named data sets, export them as files and import them on another computer. Base case with the active data set:</p>
+   <div class="kpis" id="live"></div>
+  </div>
  </div>
 </header>
 
-<main class="layout">
+<main id="v-results" class="layout">
  <section id="fanbox" aria-labelledby="fan-h">
-  <h2 id="fan-h">Cumulated cash flow, month by month</h2>
+  <div class="hd"><h2 id="fan-h">Cumulated cash flow, month by month</h2><span class="ibs" data-info="fan"></span></div>
   <div class="legend"><span><i style="border-color:var(--worst);border-top-style:dashed"></i>Worst</span><span><i style="border-color:var(--base)"></i>Base</span><span><i style="border-color:var(--best)"></i>Best</span><span><i class="sw"></i>Monte Carlo P10–P90 around base</span></div>
   <div class="fig" id="fan"><svg role="img" aria-label="Cumulated cash flow over 60 months for three scenarios"></svg><div class="tip" id="tip"></div></div>
   <p class="note">The lowest point of the selected scenario is the maximum loss if the business were stopped at the worst moment: the funding need (lecture: total risk analysis).</p>
  </section>
 
- <aside id="inputs" class="panel" aria-label="Assumptions"></aside>
+ <section aria-labelledby="bc-h">
+  <div class="hd"><h2 id="bc-h">Business case, T€</h2><span class="ibs" data-info="bc"></span></div>
+  <p class="note" id="bc-note"></p>
+  <div class="scroll"><table id="bc"></table></div>
+  <div class="tools" style="margin-top:10px"><button type="button" class="btn ghost" id="bcAll">Show totals only</button><button type="button" class="btn ghost" id="copyTable">Copy table for Excel</button><span class="note" id="copied" aria-live="polite"></span></div>
+ </section>
 
- <div id="rest">
-  <section aria-labelledby="bc-h">
-   <h2 id="bc-h">Business case, T€</h2>
-   <p class="note" id="bc-note"></p>
-   <div class="scroll"><table id="bc"></table></div>
-   <div class="tools" style="padding-inline:0"><button type="button" class="btn ghost" id="copyTable">Copy table for Excel</button><span class="note" id="copied" aria-live="polite"></span></div>
-  </section>
-
-  <div class="two">
-   <section aria-labelledby="tor-h"><h2 id="tor-h">What moves NPV most</h2><p class="note">Each driver from its worst to its best value, all others at base.</p><div id="tor"></div></section>
-   <section aria-labelledby="mc-h"><h2 id="mc-h" >Monte Carlo, 1,000 runs</h2><p class="note" id="mc-note"></p><div class="fig" id="hist" style="min-height:300px"><svg role="img" aria-label="Histogram of NPV across Monte Carlo runs"></svg></div></section>
-  </div>
-
-  <section aria-labelledby="be-h">
-   <h2 id="be-h">Break-even per site</h2>
-   <p class="note" id="be-note"></p>
-   <div class="scroll"><table id="be"></table></div>
-  </section>
-
-  <section aria-labelledby="cmp-h"><h2 id="cmp-h">Scenarios side by side</h2><div class="scroll"><table id="cmp"></table></div></section>
-
-  <section aria-labelledby="pl-h"><h2 id="pl-h">Plausibility checks</h2><p class="note">Bottom-up against top-down and against what operators publish.</p><div class="plaus" id="plaus"></div></section>
+ <div class="two">
+  <section aria-labelledby="wf-h"><div class="hd"><h2 id="wf-h">One rental, from price to contribution</h2><span class="ibs" data-info="wf"></span></div><p class="note" id="wf-note"></p><div class="fig" id="wf" style="min-height:330px"><svg role="img" aria-label="Waterfall from the price paid to the contribution per rental"></svg><div class="tip"></div></div></section>
+  <section aria-labelledby="mix-h"><div class="hd"><h2 id="mix-h">Revenue mix and operating margin</h2><span class="ibs" data-info="mix"></span></div><div class="legend" id="mix-leg"></div><div class="fig" id="mix" style="min-height:330px"><svg role="img" aria-label="Cash-in by revenue stream and year, with operating margin"></svg><div class="tip"></div></div><p class="note" id="mix-note"></p></section>
  </div>
+
+ <div class="two">
+  <section aria-labelledby="tor-h"><div class="hd"><h2 id="tor-h">What moves NPV most</h2><span class="ibs" data-info="tor"></span></div><p class="note">Each driver from its worst to its best value, all others at base. Ranges are set on the Settings page.</p><div id="tor"></div></section>
+  <section aria-labelledby="mc-h"><div class="hd"><h2 id="mc-h">Monte Carlo, 1,000 runs</h2><span class="ibs" data-info="mc"></span></div><p class="note" id="mc-note"></p><div class="fig" id="hist" style="min-height:300px"><svg role="img" aria-label="Histogram of NPV across Monte Carlo runs"></svg></div></section>
+ </div>
+
+ <div class="two">
+  <section aria-labelledby="fund-h"><div class="hd"><h2 id="fund-h">Funding need and runway</h2><span class="ibs" data-info="fund"></span></div><div class="minis" id="fund-k"></div><div class="fig" id="fund" style="min-height:280px"><svg role="img" aria-label="Share of Monte Carlo runs whose funding need stays below each amount"></svg><div class="tip"></div></div><p class="note" id="fund-note"></p></section>
+  <section aria-labelledby="curve-h"><div class="hd"><h2 id="curve-h">NPV against the discount rate</h2><span class="ibs" data-info="curve"></span></div><div class="fig" id="curve" style="min-height:330px"><svg role="img" aria-label="NPV of the selected scenario at discount rates up to 60 percent"></svg><div class="tip"></div></div><p class="note" id="curve-note"></p></section>
+ </div>
+
+ <section aria-labelledby="heat-h">
+  <div class="hd"><h2 id="heat-h">Two drivers at once</h2><span class="ibs" data-info="heat"></span></div>
+  <div class="heatctl"><label class="fld"><span>Across</span><select id="heatX"></select></label><label class="fld"><span>Up</span><select id="heatY"></select></label></div>
+  <div class="fig" id="heat" style="min-height:400px"><svg role="img" aria-label="NPV for combinations of two drivers"></svg><div class="tip"></div></div>
+  <p class="scale"><span>NPV below zero</span><i></i><span>above zero</span><span id="heat-note"></span></p>
+ </section>
+
+ <section aria-labelledby="be-h">
+  <div class="hd"><h2 id="be-h">Break-even per site</h2><span class="ibs" data-info="be"></span></div>
+  <p class="note" id="be-note"></p>
+  <div class="scroll"><table id="be"></table></div>
+ </section>
+
+ <section aria-labelledby="cmp-h"><div class="hd"><h2 id="cmp-h">Scenarios side by side</h2><span class="ibs" data-info="cmp"></span></div><div class="scroll"><table id="cmp"></table></div></section>
+
+ <section aria-labelledby="pl-h"><div class="hd"><h2 id="pl-h">Plausibility checks</h2><span class="ibs" data-info="pl"></span></div><p class="note">Bottom-up against top-down and against what operators publish.</p><div class="plaus" id="plaus"></div></section>
+</main>
+
+<main id="v-settings" class="settings" hidden>
+ <section class="panel sets" aria-labelledby="ds-h">
+  <h2 id="ds-h">Data sets</h2>
+  <div class="setgrid">
+   <label class="fld"><span>Active data set</span><select id="setSel"></select></label>
+   <label class="fld"><span>Name</span><input type="text" id="setName" maxlength="80"></label>
+   <label class="fld wide"><span>Note: sources, status, what differs and why</span><textarea id="setNote" rows="2" maxlength="4000"></textarea></label>
+  </div>
+  <p class="note" id="setInfo" style="margin:0"></p>
+  <div class="tools">
+   <button type="button" class="btn ghost" id="newSet">New from defaults</button>
+   <button type="button" class="btn ghost" id="dupSet">Duplicate</button>
+   <button type="button" class="btn ghost" id="delSet">Delete</button>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="btn ghost" id="expSet">Export this set</button>
+   <button type="button" class="btn ghost" id="expAll">Export all sets</button>
+   <button type="button" class="btn ghost" id="impBtn">Import file</button>
+   <input type="file" id="impFile" accept=".json,application/json" hidden>
+   <span class="sep" aria-hidden="true"></span>
+   <button type="button" class="btn ghost" id="copyJson">Copy as text</button>
+   <button type="button" class="btn ghost" id="showIo">Paste text</button>
+  </div>
+  <div id="io"><textarea id="ioText" rows="5" aria-label="Paste a data set copied from this tool"></textarea><div class="tools"><button type="button" class="btn" id="applyIo">Add pasted data set</button></div></div>
+  <p class="note" id="setMsg" aria-live="polite" style="margin:0"></p>
+  <p class="warnbox" id="storeWarn" hidden>This browser does not keep data for this page. Export the data set as a file before you close the page.</p>
+ </section>
+
+ <div class="sbar">
+  <label class="fld"><span>Find a setting</span><input type="search" id="filt" placeholder="e.g. rent, conversion, Mannheim"></label>
+  <label class="cb"><input type="checkbox" id="onlyChg"><span>Only settings changed from defaults</span></label>
+  <span class="note" id="chg" aria-live="polite"></span>
+  <span class="focus" id="focusChip" hidden>Showing the settings for <b></b> <button type="button" class="btn ghost sm" id="focusClear">Show all</button></span>
+  <button type="button" class="btn ghost sm" id="resetAll">Reset all to defaults</button>
+  <a class="btn sm" href="#results">See results</a>
+ </div>
+
+ <div class="cards" id="cards"></div>
+ <p class="note" id="noHit" hidden>No setting matches.</p>
 </main>
 
 <section class="band method" aria-labelledby="m-h">
@@ -186,12 +324,13 @@ td.neg{color:var(--worst)}
     <ul>
      <li><b>Revenue bottom-up:</b> rentals a day = passengers × share passing the automat × smartphone users × without own power bank × battery critically low × conversion, capped at automats × power banks × max. rentals per bank. Conversion holds its first-year value for 12 months, then rises to steady state.</li>
      <li><b>Business case table:</b> quantity × price plus other revenue models = cash-in; non-recurrent cost (invest) and recurrent cost by category = cash-out; cash flow and cumulated cash flow by year.</li>
+     <li><b>Net of VAT:</b> B2C prices are entered as the customer pays them, incl. 19 % VAT; revenue in the business case is net.</li>
      <li><b>NPV:</b> <code>NPV = Σ CF<sub>t</sub>/(1+i)<sup>t</sup> + CF<sub>5</sub>/(i·(1+i)<sup>5</sup>)</code>. Investment sits in the yearly cash flows when it is paid, so I<sub>0</sub> = 0; CF<sub>const</sub> is the cash flow of year 5.</li>
      <li><b>IRR:</b> the rate at which that NPV is zero. It exists only if cash flow starts negative and turns positive exactly once; with a terminal value only rates above 0 are defined.</li>
      <li><b>Discounted payback:</b> the point after which the cumulated discounted cash flow stays at or above zero, interpolated within the year, without terminal value.</li>
      <li><b>Funding need:</b> the lowest point of the monthly cumulated cash flow. Seed rounds run €1–4m, pre-seed below €1m (dealroom, lecture).</li>
      <li><b>Uncertainty:</b> one table of worst and best values drives the scenarios, the tornado and the Monte Carlo (triangular distribution worst–base–best, drivers independent, seed 42). Independent drivers narrow the spread; the worst scenario is all drivers at worst at once.</li>
-     <li>Allowed values are the same whether typed or pasted: shares 0–100 %, counts as whole numbers; a rejected value is outlined in red and the last valid one stays.</li>
+     <li>Allowed values are the same whether typed, pasted or imported: shares 0–100 %, counts as whole numbers; a rejected value is outlined in red and the last valid one stays.</li>
      <li>Pre-tax, nominal euros. No working capital, financing cost or depreciation in the cash flow. Card holds count as revenue only when kept.</li>
     </ul>
    </div>
@@ -224,58 +363,183 @@ td.neg{color:var(--worst)}
 </section>
 
 <script src="model.js"></script>
+<script src="help.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KEY = 'bcs-powerloop-v1';
+const D = PL.DEFAULTS;
+const KEY = 'bcs-powerloop-v2', OLD_KEY = 'bcs-powerloop-v1';
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const minus = (x, s) => (x < 0 ? '−' : '') + s;
 const eur = (x) => { const a = Math.abs(x); return minus(x, a >= 1e6 ? '€' + (a / 1e6).toFixed(1) + 'm' : a >= 1e3 ? '€' + Math.round(a / 1e3) + 'k' : '€' + Math.round(a)); };
 const tk = (x) => minus(Math.round(x / 1000) === 0 ? 0 : x, Math.abs(Math.round(x / 1000)).toLocaleString('en-GB'));
-const pct = (x, d = 1) => +(x * 100).toFixed(d) + ' %';
+const pct = (x, d = 1) => +(x * 100).toFixed(d) + ' %';
 const num = (x, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d });
 const delta = (x) => (x >= 0 ? '+' : '−') + eur(Math.abs(x));
 const fmtD = (d, x) => d.fmt === 'pct' ? pct(x) : d.fmt === 'eur' ? '€' + num(x, 2) : d.fmt === 'x' ? num(x, 2) + '×' : num(x, 1);
 const yrs = (p) => p === null ? 'after year 5' : p === 0 ? 'within year 1' : num(p, 1) + ' years';
+const when = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? 'not yet changed' : new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); };
 
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.version === 1) return PL.sanitize(s); } catch (e) { /* no storage */ } return PL.clone(PL.DEFAULTS); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* no storage */ } }
-let P = load(), SCN = 'base', LAST = null;
+/* ---------- Data sets: one store in the browser, every set sanitised on load and import ---------- */
+const now = () => new Date().toISOString();
+const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function loadStore() {
+ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.sets)) return PL.sanitizeStore(s); } catch (e) { /* no storage */ }
+ try { const o = JSON.parse(localStorage.getItem(OLD_KEY)); if (o && o.version === 1) return PL.sanitizeStore({ sets: [{ id: 'earlier', name: 'My settings (earlier version)', updated: now(), p: o }] }); } catch (e) { /* no storage */ }
+ return PL.sanitizeStore(null);
+}
+let S = loadStore();
+const cur = () => S.sets.find((s) => s.id === S.active);
+let P = cur().p, SCN = 'base', LAST = null, DIRTY = true;
+function save(touch = true) {
+ if (touch) cur().updated = now();
+ DIRTY = true;
+ let ok = true;
+ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; }
+ $('#storeWarn').hidden = ok;
+}
+function uniqueName(n) { let name = n, k = 2; while (S.sets.some((s) => s.name === name)) name = `${n} (${k++})`; return name; }
+function addSet(set) { const s = { ...set, id: newId(), name: uniqueName(set.name) }; S.sets.push(s); return s; }
+function activate(id) { S.active = id; P = cur().p; save(false); renderSettings(); }
+const exportText = (sets) => JSON.stringify({ app: 'PowerLoop business case', format: 2, exported: now(),
+ sets: sets.map(({ name, note, updated, p }) => ({ name, note, updated, p })) }, null, 1);
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'data-set';
+function download(name, text) {
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+ document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+/* Accepts an export of this page (one or more sets) and the single-settings text of the earlier version. */
+function importText(text, fallbackName) {
+ const o = JSON.parse(text);
+ let list;
+ if (o && Array.isArray(o.sets) && o.sets.some((x) => x && typeof x === 'object')) list = PL.sanitizeStore(o).sets;
+ else if (o && o.version === 1) list = [{ name: fallbackName, note: '', updated: now(), p: PL.sanitize(o) }];
+ else throw new Error('not a data set');
+ const added = list.map(addSet);
+ activate(added[0].id);
+ return added;
+}
+function msg(t) { $('#setMsg').textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => { $('#setMsg').textContent = ''; }, 6000); }
 
+/* ---------- Settings: groups of fields; each row shows value, default and a reset ---------- */
 const f = (k, l, u = '', st = 1, h = '', min = 0) => ({ k, l, u, st, h, min });
 const GROUPS = [
- { t: 'Valuation', open: true, presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }] },
- { t: 'Demand funnel', open: true, f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
- { t: 'Sites', open: true, sites: true },
- { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
+ { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }, f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo')] },
+ { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
+ { t: 'Sites', sites: true },
+ { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5, 'Price the customer pays, incl. VAT'), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', h: 'Ticked: revenue is calculated net of VAT (agreed). Untick only if prices are entered net.', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
  { t: 'B2B revenue', years: [['events', 'Event packages a year'], ['adSlots', 'Booked ad slots per automat (of 12)'], ['adCampaigns', 'Ad campaigns a year (set-up fee)'], ['corp', 'Corporate contracts']], f: [f('eventDays', 'Days per event package', 'days', 1), f('eventPricePerDay', 'Event price a day', '€', 50), f('eventCostPerDay', 'Event cost a day', '€', 10), f('adPricePerDay', 'Ad price per slot-day', '€', 1, 'Only benchmark: £30 per station a month (voozaa)'), f('adSetup', 'Campaign set-up fee', '€', 50), f('corpEmployees', 'Renting employees per contract', '', 10), f('corpRentals', 'Rentals per employee a month', '', 0.5), f('corpDiscount', 'Corporate volume discount', '%', 1, 'On the smartphone price, net of VAT like B2C'), f('b2bFactor', 'Factor on all B2B volumes', '×', 0.1)] },
  { t: 'One-off investment', f: [f('automatPrice', 'Automat, 48 slots, screen', '€', 100, 'Wholesale $735–1,520; turnkey $4,999'), f('install', 'Installation per automat', '€', 50), f('banksPerAutomat', 'Power banks per automat', '', 1), f('bankCostS', 'Power bank, smartphone', '€', 1, 'Wholesale about $11, retail $20–40'), f('bankCostL', 'Power bank, laptop', '€', 1), f('legal', 'Formation, legal check', '€', 500), f('platformSetup', 'Platform set-up', '€', 500), f('prototype', 'Prototype and test', '€', 500), f('launchMkt', 'Launch marketing incl. vouchers', '€', 1000, 'Deck: €31,000'), f('laterSiteMkt', 'Launch per later automat', '€', 500), f('eventAutomat', 'Mobile event automat', '€', 500)] },
  { t: 'Running cost', f: [f('founders', 'Founders', '', 1), f('founderCost', 'Cost per founder a month', '€', 100), f('automatsPerFTE', 'Automats per operations FTE', '', 1, 'First FTE once this many automats run; founders cover the rest', 1), f('fteCost', 'Cost per FTE a month', '€', 100), f('hostShare', 'Host revenue share', '%', 1, 'Operators 15–30 %, airports and malls 30–60 %'), f('rentFactor', 'Factor on fixed site rents', '×', 0.1), f('platformPerAutomat', 'Platform per automat a month', '€', 5), f('simPerAutomat', 'SIM and data per automat a month', '€', 1), f('fieldPerAutomat', 'Field service per automat a month', '€', 10), f('maintPct', 'Maintenance a year, of automat price', '%', 1), f('payPct', 'Payment fee', '%', 0.1, 'Stripe, stored card: 1.5 % + €0.25'), f('payFix', 'Payment fee per transaction', '€', 0.01), f('energyPerRental', 'Energy per rental', '€', 0.01), f('supportPerRental', 'Support per rental', '€', 0.01), f('bankCycles', 'Power bank life', 'cycles', 50, 'About 500 cycles', 1), f('automatLife', 'Automat life (break-even only)', 'years', 1, '', 1), f('adminPerMonth', 'Admin, accounting a month', '€', 100), f('insurancePerYear', 'Insurance a year', '€', 500), f('mktPerMonth', 'Ongoing marketing a month', '€', 100)] }
 ];
+const LABEL = {};
+GROUPS.forEach((g) => { (g.f || []).forEach((x) => { LABEL[x.k] = x.l; }); (g.years || []).forEach(([k, l]) => { LABEL[k] = l; }); });
+PL.DRIVERS.forEach((d) => { LABEL['ranges.' + d.key] = 'Range: ' + d.label; });
+LABEL.sites = 'Sites'; LABEL.ranges = 'Uncertainty: worst and best';
 
-function fieldHTML(x) {
- if (x.cb) return `<label class="cb"><input type="checkbox" id="f-${x.k}" data-k="${x.k}" ${P[x.k] ? 'checked' : ''}><span>${x.l}</span></label>`;
- const v = x.u === '%' ? +(P[x.k] * 100).toFixed(4) : P[x.k];
- return `<label class="f" for="f-${x.k}"><span>${x.l}${x.h ? `<small>${x.h}</small>` : ''}</span><span class="in"><input type="number" id="f-${x.k}" data-k="${x.k}" data-u="${x.u}" data-min="${x.min}" step="${x.st}" min="${x.min}" value="${v}"><em>${x.u}</em></span></label>`;
+const q = (...a) => esc(a.join(' ').toLowerCase());
+const pib = (k, l) => `<button type="button" class="ib pib" data-pinfo="${k}" aria-expanded="false" aria-label="What ${esc(l)} means and changes" title="What this is, how to set it, what it changes">i</button>`;
+const resetBtn = (k, l) => `<button type="button" class="x rs" data-reset="${k}" title="Reset to default" aria-label="Reset ${esc(l)} to default">↺</button>`;
+function fmtDefault(x) {
+ const v = D[x.k];
+ if (x.cb) return v ? 'yes' : 'no';
+ if (x.u === '%') return +(v * 100).toFixed(4) + ' %';
+ return num(v, 4) + (x.u ? ' ' + x.u : '');
 }
-function yearsHTML([k, l]) {
- return `<div class="yl">${l}</div><div class="yrs">${P[k].map((v, y) => `<input type="number" id="y-${k}-${y}" data-arr="${k}" data-y="${y}" min="0" step="any" value="${v}" aria-label="${l}, ${2027 + y}">`).join('')}</div>`;
+function fieldRow(x, g) {
+ const lab = `<label for="f-${x.k}">${x.l}</label>${pib(x.k, x.l)}${x.h ? `<small>${x.h}</small>` : ''}`;
+ let inp;
+ if (x.cb) inp = `<input type="checkbox" id="f-${x.k}" data-k="${x.k}" ${P[x.k] ? 'checked' : ''}>`;
+ else {
+  const v = x.u === '%' ? +(P[x.k] * 100).toFixed(4) : P[x.k];
+  inp = `<span class="in"><input type="number" id="f-${x.k}" data-k="${x.k}" data-u="${x.u}" step="${x.st}" min="${x.min}" value="${v}"><em>${x.u}</em></span>`;
+ }
+ return `<tr data-ck="${x.k}" data-q="${q(x.l, x.h || '', g.t, x.k)}"><td>${lab}</td><td class="v">${inp}</td><td class="def">${fmtDefault(x)}</td><td class="rc">${resetBtn(x.k, x.l)}</td></tr>`;
 }
-function sitesHTML() {
- const n = (i, k, st) => `<input type="number" id="s-${i}-${k}" data-s="${i}" data-sk="${k}" min="${k === 'live' ? 1 : 0}" step="${st}" value="${P.sites[i][k]}">`;
- return `<div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>Pass./day</th><th>Aut.</th><th>Live</th><th>Rent €</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="Include site"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove site">×</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="btn ghost" id="addSite">Add site</button><p class="note">Pass./day: passengers or visitors a day (malls: a year ÷ 365). Aut.: automats. Live: go-live month, 1 = January 2027. Rent: fixed rent per automat a month.</p>`;
+function yearsTable(g) {
+ return `<div class="scroll" style="margin-top:14px"><table class="yt"><thead><tr><th>By year</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th></th></tr></thead><tbody>${g.years.map(([k, l]) => `<tr data-ck="${k}" data-q="${q(l, g.t, k)}"><td>${l}${pib(k, l)}<small>Default ${D[k].map((v) => num(v, 2)).join(' · ')}</small></td>${P[k].map((v, y) => `<td><input type="number" id="y-${k}-${y}" data-arr="${k}" data-y="${y}" min="0" step="any" value="${v}" aria-label="${l}, ${2027 + y}"></td>`).join('')}<td class="rc">${resetBtn(k, l)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function rangesHTML() {
- return `<p class="note" style="margin:0">One table drives the worst and best scenarios, the tornado and the Monte Carlo.</p><div class="scroll"><table class="ranges"><thead><tr><th>Driver</th><th>Worst</th><th>Base</th><th>Best</th></tr></thead><tbody>${PL.DRIVERS.map((d) => { const m = d.fmt === 'pct' ? 100 : 1; const inp = (j) => `<input type="number" id="r-${d.key}-${j}" data-r="${d.key}" data-j="${j}" data-m="${m}" step="any" value="${+(P.ranges[d.key][j] * m).toFixed(4)}" aria-label="${d.label}, ${j ? 'best' : 'worst'}">`; return `<tr><td>${d.label}</td><td>${inp(0)}</td><td id="rb-${d.key}" class="num"></td><td>${inp(1)}</td></tr>`; }).join('')}</tbody></table></div>`;
+function sitesCard() {
+ const n = (i, k, st) => `<input type="number" id="s-${i}-${k}" data-s="${i}" data-sk="${k}" min="${k === 'live' ? 1 : 0}" step="${st}" value="${P.sites[i][k]}" aria-label="${esc(P.sites[i].name)}: ${k}">`;
+ const def = D.sites.map((s) => `${s.name} (${num(s.footfall)}/day, ${s.automats} aut., month ${s.live}, €${num(s.rent)})`).join('; ');
+ return `<section class="card wide" data-ck="sites" data-q="${q('sites site passengers footfall automats go-live rent', ...P.sites.map((s) => s.name))}">
+  <div class="cardh"><h2>Sites</h2>${pib('sites', 'Sites')}<span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
+  <div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>Passengers a day</th><th>Automats</th><th>Go-live month</th><th>Rent €/automat/month</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="Include ${esc(s.name)}"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}" maxlength="80" aria-label="Site name"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(s.name)}">×</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="tools" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addSite">Add site</button></div>
+  <p class="note">Passengers a day: passengers or visitors a day (malls: a year ÷ 365). Go-live month: 1 = January 2027. Rent: fixed rent per automat a month. Defaults: ${esc(def)}.</p>
+ </section>`;
 }
-function renderInputs() {
- const open = new Set([...document.querySelectorAll('#inputs details[open]')].map((d) => d.dataset.t));
- const first = !document.querySelector('#inputs details');
- const g = GROUPS.map((x) => `<details class="g" data-t="${x.t}" ${(first ? x.open : open.has(x.t)) ? 'open' : ''}><summary>${x.t}</summary><div class="gb">${x.sites ? sitesHTML() : ''}${(x.f || []).map(fieldHTML).join('')}${x.presets ? `<div class="presets"><button type="button" class="btn ghost" data-rate="0.08">8 % WACC</button><button type="button" class="btn ghost" data-rate="0.25">25 %</button><button type="button" class="btn ghost" data-rate="0.5">50 % VC</button></div>` : ''}${(x.years || []).map(yearsHTML).join('')}${x.years ? '<p class="note">Values for 2027 to 2031.</p>' : ''}</div></details>`).join('');
- $('#inputs').innerHTML = g + `<details class="g" data-t="ranges" ${open.has('ranges') ? 'open' : ''}><summary>Uncertainty: worst and best</summary><div class="gb">${rangesHTML()}</div></details>
-  <div class="tools"><button type="button" class="btn ghost" id="reset">Reset to defaults</button><button type="button" class="btn ghost" id="copyJson">Copy settings</button><button type="button" class="btn ghost" id="showIo">Load settings</button></div>
-  <div id="io"><textarea id="ioText" rows="5" aria-label="Paste settings JSON"></textarea><button type="button" class="btn" id="applyIo">Apply pasted settings</button><span class="note" id="ioMsg" aria-live="polite"></span></div>`;
+function rangesCard() {
+ return `<section class="card wide" data-card="ranges"><div class="cardh"><h2>Uncertainty: worst and best</h2>${pib('ranges', 'Uncertainty ranges')}<span class="badge" hidden></span></div>
+  <p class="note" style="margin-top:0">One table drives the worst and best scenarios, the tornado and the Monte Carlo. Base is the value set above.</p>
+  <div class="scroll"><table class="ranges"><thead><tr><th>Driver</th><th>Worst</th><th>Base</th><th>Best</th><th>Default worst – best</th><th></th></tr></thead><tbody>${PL.DRIVERS.map((d) => {
+   const m = d.fmt === 'pct' ? 100 : 1;
+   const inp = (j) => `<input type="number" id="r-${d.key}-${j}" data-r="${d.key}" data-j="${j}" data-m="${m}" step="any" value="${+(P.ranges[d.key][j] * m).toFixed(4)}" aria-label="${d.label}, ${j ? 'best' : 'worst'}">`;
+   return `<tr data-ck="ranges.${d.key}" data-q="${q(d.label, 'range worst best uncertainty', d.key)}"><td>${d.label}${pib('ranges.' + d.key, 'Range: ' + d.label)}</td><td>${inp(0)}</td><td id="rb-${d.key}"></td><td>${inp(1)}</td><td class="def">${fmtD(d, D.ranges[d.key][0])} – ${fmtD(d, D.ranges[d.key][1])}</td><td class="rc">${resetBtn('ranges.' + d.key, 'range of ' + d.label)}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
+}
+function renderCards() {
+ $('#cards').innerHTML = GROUPS.map((g) => g.sites ? sitesCard() : `<section class="card${g.years ? ' wide' : ''}" data-card="${g.t}"><div class="cardh"><h2>${g.t}</h2><span class="badge" hidden></span></div>
+  <div class="scroll"><table class="ptable"><thead><tr><th>Setting</th><th>Value</th><th>Default</th><th></th></tr></thead><tbody>${g.f.map((x) => fieldRow(x, g)).join('')}</tbody></table></div>
+  ${g.presets ? '<div class="presets"><button type="button" class="btn ghost sm" data-rate="0.08">8 % WACC</button><button type="button" class="btn ghost sm" data-rate="0.25">25 %</button><button type="button" class="btn ghost sm" data-rate="0.5">50 % VC</button></div>' : ''}
+  ${g.years ? yearsTable(g) : ''}</section>`).join('') + rangesCard();
+}
+function renderSets() {
+ const c = cur();
+ $('#setSel').innerHTML = S.sets.map((s) => `<option value="${esc(s.id)}" ${s.id === S.active ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+ $('#setName').value = c.name;
+ $('#setNote').value = c.note;
+ $('#delSet').disabled = S.sets.length < 2;
+ $('#delSet').title = S.sets.length < 2 ? 'The last data set cannot be deleted' : '';
+ setInfo();
+}
+function setInfo() {
+ const n = PL.changes(P).length;
+ $('#setInfo').textContent = `${S.sets.length} data set${S.sets.length === 1 ? '' : 's'} in this browser. Active set last changed: ${when(cur().updated)}; ${n ? `${n} setting${n === 1 ? '' : 's'} differ from the defaults` : 'all settings at their defaults'}.`;
+}
+function renderSettings() { renderSets(); renderCards(); markChanges(); }
+
+function markChanges() {
+ const ch = PL.changes(P), set = new Set(ch);
+ $$('#cards [data-ck]').forEach((el) => {
+  const on = set.has(el.dataset.ck);
+  el.classList.toggle('chg', on);
+  const r = el.querySelector(':scope > td.rc .rs, :scope > .cardh .rs');
+  if (r) r.title = on ? 'Reset to default' : '';
+ });
+ $$('#cards .card').forEach((c) => {
+  const n = c.dataset.ck ? (c.classList.contains('chg') ? 1 : 0) : c.querySelectorAll('tr.chg').length;
+  const b = c.querySelector('.badge');
+  b.hidden = !n; b.textContent = c.dataset.ck ? 'changed' : n + ' changed';
+ });
+ for (const d of PL.DRIVERS) { const el = document.getElementById('rb-' + d.key); if (el) el.textContent = fmtD(d, P[d.key]); }
+ $('#chg').textContent = ch.length ? `${ch.length} setting${ch.length === 1 ? '' : 's'} differ from the defaults: ${ch.slice(0, 4).map((k) => LABEL[k] || k).join(', ')}${ch.length > 4 ? ', …' : ''}` : 'All settings at their defaults.';
+ setInfo(); filter(); live();
+}
+function filter() {
+ const s = $('#filt').value.trim().toLowerCase(), only = $('#onlyChg').checked;
+ const hide = (el) => (s && !el.dataset.q.includes(s)) || (only && !el.classList.contains('chg')) || (FOCUS && !FOCUS.has(el.dataset.ck));
+ $$('#cards tr[data-q]').forEach((tr) => { tr.hidden = hide(tr); });
+ $$('#cards .card').forEach((c) => {
+  if (c.dataset.ck) { c.hidden = hide(c); return; }
+  c.hidden = [...c.querySelectorAll('tr[data-q]')].every((tr) => tr.hidden);
+  c.querySelectorAll('.presets').forEach((x) => { x.hidden = !!(s || only || FOCUS); });
+ });
+ $('#noHit').hidden = $$('#cards .card').some((c) => !c.hidden);
+}
+function live() {
+ const R = PL.simulate(P);
+ const k = [
+  ['NPV at ' + pct(P.rate), eur(R.npv), P.tv ? 'incl. terminal value' : 'without terminal value'],
+  ['Funding need', eur(R.fundingNeed), R.troughMonth ? 'lowest in month ' + R.troughMonth : 'never negative'],
+  ['Cash break-even', R.breakEvenMonth ? 'month ' + R.breakEvenMonth : '–', R.breakEvenMonth ? `${2027 + Math.floor((R.breakEvenMonth - 1) / 12)}` : 'not within 5 years'],
+  ['IRR', irrText(R), irrNote(R)],
+  ['Full analysis', 'Results', '<a href="#results">Scenarios, tornado, Monte Carlo →</a>']
+ ];
+ $('#live').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
 }
 
 function onInput(e) {
@@ -290,23 +554,212 @@ function onInput(e) {
  } else if (d.arr) { b = ok(d.arr, v); if (Number.isNaN(b)) return; P[d.arr][+d.y] = b; }
  else if (d.s) {
   const s = P.sites[+d.s];
-  if (d.sk === 'on') s.on = t.checked; else if (d.sk === 'name') s.name = t.value;
+  if (d.sk === 'on') s.on = t.checked; else if (d.sk === 'name') s.name = t.value.slice(0, 80);
   else { b = ok(d.sk, v); if (Number.isNaN(b)) return; s[d.sk] = b; }
  } else if (d.r) { b = ok(d.r, v / +d.m); if (Number.isNaN(b)) return; P.ranges[d.r][+d.j] = b; }
  else return;
  if (e.type === 'change' && b !== undefined && d.u !== '%' && !d.r && b !== v) t.value = b;   // show the rounded whole number
- save(); schedule();
+ save(); clearTimeout(onInput.t); onInput.t = setTimeout(markChanges, 120);
 }
-let timer = 0;
-function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+$('#cards').addEventListener('input', onInput);
+$('#cards').addEventListener('change', onInput);
+$('#setSel').addEventListener('change', (e) => activate(e.target.value));
+$('#setName').addEventListener('input', (e) => {
+ cur().name = e.target.value.slice(0, 80) || 'Data set'; save();
+ const o = $('#setSel').selectedOptions[0]; if (o) o.textContent = cur().name;
+});
+$('#setName').addEventListener('change', () => { const c = cur(), others = S.sets.filter((s) => s !== c); let n = c.name, k = 2; while (others.some((s) => s.name === n)) n = `${c.name} (${k++})`; c.name = n; save(); renderSets(); });
+$('#setNote').addEventListener('input', (e) => { cur().note = e.target.value.slice(0, 4000); save(); });
+$('#filt').addEventListener('input', filter);
+$('#onlyChg').addEventListener('change', filter);
+$('#impFile').addEventListener('change', (e) => {
+ const file = e.target.files[0]; if (!file) return;
+ const r = new FileReader();
+ r.onload = () => {
+  try { const a = importText(String(r.result), file.name.replace(/\.json$/i, '')); msg(`Imported ${a.length} data set${a.length === 1 ? '' : 's'}: ${a.map((s) => s.name).join(', ')}.`); }
+  catch (err) { msg('That file is not a data set exported from this tool.'); }
+  e.target.value = '';
+ };
+ r.readAsText(file);
+});
 
+/* ---------- Info buttons: explanation from the literature (i) and the settings a part uses (sliders) ---------- */
+const META = {};
+GROUPS.forEach((g) => (g.f || []).forEach((x) => { META[x.k] = x; }));
+const LIT = {
+ lecture: 'Lecture Business Model Development, “Draft the Business Case”',
+ bma: 'Brealey, Myers, Allen: Principles of Corporate Finance (McGraw-Hill)',
+ damo: 'Damodaran: The Dark Side of Valuation (valuing young and start-up companies)'
+};
+const INFO = {
+ npv: { t: 'Net present value (NPV)', uses: ['rate', 'tv'], more: 'and every setting that changes the cash flow',
+  p: ['Each year’s cash flow is discounted at the risk-adjusted rate i and summed. A terminal value adds the years after the plan as a perpetuity of the last year’s cash flow: NPV = Σ CF<sub>t</sub>/(1+i)<sup>t</sup> + CF<sub>5</sub>/(i·(1+i)<sup>5</sup>).',
+   'NPV above zero means the business earns more than the rate i. For start-ups the terminal value is often most of the value, so it is shown separately: check whether the five-year part alone is positive.'],
+  src: [LIT.lecture, LIT.bma + ', chapter on NPV', LIT.damo] },
+ irr: { t: 'Internal rate of return (IRR)', uses: ['tv'], more: 'and every setting that changes the cash flow',
+  p: ['The rate at which the NPV is exactly zero. IRR above the cost of capital means value is created.',
+   'It is unique only if the cash flow changes sign once, negative first, then positive. With several sign changes there can be several IRRs or none; then the NPV decides. A very high IRR on a small investment says little about the absolute value.'],
+  src: [LIT.lecture, LIT.bma + ', chapter on NPV and other investment criteria'] },
+ payback: { t: 'Discounted payback', uses: ['rate'], more: 'and every setting that changes the cash flow',
+  p: ['The time until the cumulated discounted cash flow turns positive for good. It shows how long capital is at risk.',
+   'It ignores everything after payback, so it measures liquidity and risk, not value. Use it next to the NPV, not instead of it.'],
+  src: [LIT.lecture, LIT.bma] },
+ funding: { t: 'Funding need (total risk)', uses: ['automatPrice', 'install', 'banksPerAutomat', 'bankCostS', 'legal', 'platformSetup', 'prototype', 'launchMkt', 'founders', 'founderCost', 'delay', 'convY1', 'sites'],
+  p: ['Total risk analysis: the lowest point of the cumulated cash flow is the loss if the business were stopped at the worst moment. It is the capital that must be raised before cash break-even.',
+   'Monthly figures show the true trough; yearly figures hide it. A financing round adds a buffer for delays on top: compare the worst case and the Monte Carlo P90.'],
+  src: [LIT.lecture] },
+ mc: { t: 'Monte Carlo simulation', uses: ['ranges'],
+  p: ['Instead of one forecast, each uncertain driver is drawn from a distribution, here triangular between worst, base and best, and the business case is calculated 1,000 times. The result is a distribution: P10, P50, P90 and the share of runs with NPV above zero.',
+   'Plans built on single “average” inputs are biased when the result depends on them non-linearly, for example through the capacity limit. Limit here: drivers are drawn independently, so joint bad outcomes are understated.'],
+  src: ['Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review', 'Savage, S. L. (2009): The Flaw of Averages. Wiley'] },
+ gate: { t: 'KPI gate', uses: ['convY1', 'pass', 'need', 'sites'],
+  p: ['A milestone agreed before launch: if rentals a day in month 11 stay below 70 % of plan, the rollout of further sites is reviewed before money is spent on it.',
+   'Staged investment keeps the option to stop or to expand. That option has value that a single NPV does not show.'],
+  src: ['PowerLoop deck, roadmap', 'Dixit, Pindyck (1994): Investment under Uncertainty. Princeton University Press'] },
+ fan: { t: 'Cumulated cash flow over time', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges'],
+  p: ['Investment and launch cost push the line down, rentals pull it back up (J-curve). The lowest point is the funding need, the crossing of zero the cash break-even.',
+   'The three lines are the scenarios; the band shows where 80 % of the Monte Carlo runs lie (P10 to P90).'],
+  src: [LIT.lecture] },
+ bc: { t: 'Business case table', uses: ['priceS', 'vatIncl', 'laptopShare', 'hostShare', 'payPct', 'payFix', 'rentFactor', 'fieldPerAutomat', 'events', 'adSlots', 'adPricePerDay', 'corp', 'rate'],
+  p: ['Cash-in by revenue model (quantity × price, bottom-up), non-recurrent cost (invest) and recurrent cost by category, then cash flow and cumulated cash flow by year.',
+   'Cash basis: payments when they happen, without depreciation; investment shows in the year it is paid. Revenue is net of VAT. The discounted rows lead to the NPV.'],
+  src: [LIT.lecture] },
+ tor: { t: 'Sensitivity analysis (tornado)', uses: ['ranges'],
+  p: ['One driver at a time moves from its worst to its best value while all others stay at base. The longest bars are the assumptions to validate first: pilot, quotes, contracts.',
+   'It does not show how drivers act together; the scenarios and the Monte Carlo do.'],
+  src: ['Clemen, Reilly: Making Hard Decisions (sensitivity analysis, tornado diagrams)', LIT.bma + ', chapter on project analysis'] },
+ be: { t: 'Break-even per site', uses: ['convSteady', 'maxTurns', 'banksPerAutomat', 'hostShare', 'rentFactor', 'platformPerAutomat', 'simPerAutomat', 'fieldPerAutomat', 'maintPct', 'automatPrice', 'automatLife', 'sites'],
+  p: ['Cost-volume-profit analysis: the rentals a day at which the contribution covers a site’s fixed cost. Contribution per rental = net price minus variable cost (host share, payment, wear, loss, energy, support).',
+   'Fixed cost per automat includes rent, platform, service and the hardware spread over its life. A site below break-even loses money even when the network earns; the network line adds founders and overhead.'],
+  src: ['Horngren, Datar, Rajan: Cost Accounting, A Managerial Emphasis (cost-volume-profit analysis)'] },
+ cmp: { t: 'Scenario analysis', uses: ['ranges'],
+  p: ['Consistent sets of assumptions instead of single changes. Worst sets every driver to its worst value at once: a stress test, not a likely case.',
+   'The spread between worst and best shows how strongly the result depends on the assumptions.'],
+  src: [LIT.lecture, LIT.bma + ', chapter on project analysis'] },
+ pl: { t: 'Plausibility checks', uses: ['priceS', 'maxTurns', 'adPricePerDay', 'hostShare', 'rate'],
+  p: ['The bottom-up forecast (customers × quantity × price) is checked against a top-down view, the share of the serviceable market (SAM), and against figures that operators publish.',
+   'A market share far above a few per cent, or rentals far above benchmarks, needs a reason.'],
+  src: [LIT.lecture + ' (top-down and bottom-up)'] }
+};
+Object.assign(INFO, {
+ wf: { t: 'Unit economics per rental', uses: ['priceS', 'vatIncl', 'laptopShare', 'hostShare', 'payPct', 'payFix', 'bankCostS', 'bankCycles', 'lossRate', 'holdS', 'lateShare', 'lateFeeS', 'energyPerRental', 'supportPerRental'],
+  p: ['The contribution per unit is what one sale leaves to pay for fixed cost: price minus VAT and every cost that comes with the sale.',
+   'If it is small, many rentals are needed to cover rent, staff and hardware; if it is negative, more volume makes the loss bigger. Payment fees and the host share are the largest items here.'],
+  src: ['Horngren, Datar, Rajan: Cost Accounting, A Managerial Emphasis (contribution margin)', LIT.lecture] },
+ mix: { t: 'Revenue mix and operating margin', uses: ['priceS', 'events', 'eventPricePerDay', 'adSlots', 'adPricePerDay', 'adCampaigns', 'corp', 'b2bFactor'],
+  p: ['Cash-in by revenue stream of the business model: B2C rentals, events, advertising and corporate accounts. A plan that relies on one uncertain stream is riskier than its total suggests.',
+   'Operating margin here = (cash-in − recurrent cost) ÷ cash-in, before investment. It shows when the running business pays for itself.'],
+  src: ['Osterwalder, Pigneur (2010): Business Model Generation. Wiley (revenue streams)', LIT.lecture + ' (revenue models)'] },
+ fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'ranges'],
+  p: ['The funding need of every Monte Carlo run, sorted: the curve shows the share of runs whose need stays below each amount. P90 means 9 of 10 runs need less.',
+   'Raise = P90 plus the safety buffer. Burn rate = average monthly cash outflow until the lowest point; the runway says how many months of that burn the raise covers.'],
+  src: [LIT.lecture + ' (total risk analysis)', 'Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review'] },
+ curve: { t: 'NPV profile', uses: ['rate', 'tv'],
+  p: ['NPV of the same cash flows at every discount rate. Where the curve crosses zero is the IRR. The steeper the curve, the more the valuation depends on the rate chosen.',
+   'It answers the open question of the rate: read off the NPV at the 8 % cost of capital and at a VC rate of 40–60 %.'],
+  src: [LIT.bma + ', chapter on NPV and other investment criteria (NPV profile)'] },
+ heat: { t: 'Two-way sensitivity', uses: ['ranges'],
+  p: ['NPV for every combination of two drivers, each from the lower to the upper end of its range, all other drivers at base. The tornado moves one driver at a time; this shows how two act together.',
+   'Useful where drivers interact, for example conversion and the capacity per power bank: more demand helps only while capacity is free.'],
+  src: ['Clemen, Reilly: Making Hard Decisions (two-way sensitivity analysis)'] }
+});
+function pinfoHTML(k) {
+ const isRange = k.startsWith('ranges.'), key = isRange ? k.slice(7) : k, h = window.PL_HELP[key];
+ if (!h) return '<p>No description yet.</p>';
+ const d = PL.DRIVERS.find((x) => x.key === key);
+ const usedBy = Object.values(INFO).filter((x) => x.uses.includes(key) || (d && x.uses.includes('ranges'))).map((x) => x.t);
+ let cur = '';
+ if (isRange) cur = `Worst ${fmtD(d, P.ranges[key][0])}, base ${fmtD(d, P[key])}, best ${fmtD(d, P.ranges[key][1])}. Default range ${fmtD(d, D.ranges[key][0])} to ${fmtD(d, D.ranges[key][1])}.`;
+ else if (key in D && key !== 'sites' && key !== 'ranges') cur = `Now ${valText(key, P[key])}; default ${valText(key, D[key])}.`;
+ return `<h4>${isRange ? 'Range: ' : ''}${esc(LABEL[key] && !isRange ? LABEL[key] : d ? d.label : LABEL[key] || key)}</h4>
+  ${isRange ? '<p>The value of this driver in a bad case (worst) and a good case (best). The scenarios, tornado, Monte Carlo and the two-driver heatmap use them.</p>' : ''}
+  <p><b>What it is.</b> ${h.what}</p><p><b>How to set it.</b> ${h.how}</p><p><b>What it changes.</b> ${h.changes}</p>
+  ${cur ? `<p class="src">${cur}</p>` : ''}${usedBy.length ? `<p class="src">Used on the results page in: ${usedBy.join(', ')}.</p>` : ''}`;
+}
+const SLIDERS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const ibHTML = (k) => `<span class="ibs"><button type="button" class="ib" data-lit="${k}" aria-expanded="false" aria-label="Explanation: ${INFO[k].t}" title="Explanation from the literature">i</button><button type="button" class="ib" data-uses="${k}" aria-expanded="false" aria-label="Settings used: ${INFO[k].t}">${SLIDERS}</button></span>`;
+const expandKeys = (keys) => keys.flatMap((k) => (k === 'ranges' ? PL.DRIVERS.map((d) => 'ranges.' + d.key) : [k]));
+function valText(k, v) {
+ const x = META[k];
+ if (Array.isArray(v)) return v.map((y) => num(y, 2)).join(' · ');
+ if (!x) return num(v, 2);
+ if (x.cb) return v ? 'yes' : 'no';
+ return x.u === '%' ? pct(v, 2) : (x.u === '€' ? '€' + num(v, 2) : num(v, 2) + (x.u ? ' ' + x.u : ''));
+}
+function litHTML(k) {
+ const x = INFO[k];
+ return `<h4>${x.t}</h4>${x.p.map((t) => `<p>${t}</p>`).join('')}<p class="src">Sources: ${x.src.map(esc).join('; ')}.</p>`;
+}
+function usesHTML(k) {
+ const x = INFO[k], ch = new Set(PL.changes(P));
+ let rows = '';
+ for (const key of x.uses) {
+  if (key === 'ranges') {
+   rows += PL.DRIVERS.map((d) => `<tr><td>${d.label}</td><td class="${ch.has('ranges.' + d.key) ? 'cg' : ''}">${fmtD(d, P.ranges[d.key][0])} / ${fmtD(d, P[d.key])} / ${fmtD(d, P.ranges[d.key][1])}</td></tr>`).join('');
+   continue;
+  }
+  if (key === 'sites') {
+   const on = P.sites.filter((s) => s.on);
+   rows += `<tr><td>Sites on</td><td class="${ch.has('sites') ? 'cg' : ''}">${on.length}, ${on.reduce((a, s) => a + s.automats, 0)} automats</td></tr>`;
+   continue;
+  }
+  const c = ch.has(key);
+  rows += `<tr><td>${LABEL[key] || key}</td><td class="${c ? 'cg' : ''}" title="${c ? 'Default: ' + esc(valText(key, D[key])) : 'Default'}">${valText(key, P[key])}</td></tr>`;
+ }
+ const head = x.uses.includes('ranges') ? '<thead><tr><th>Setting</th><th>Worst / base / best</th></tr></thead>' : '';
+ return `<h4>Settings used: ${x.t}</h4><table>${head}<tbody>${rows}</tbody></table>${x.more ? `<p class="src">…${x.more}.</p>` : ''}<p class="src">Data set “${esc(cur().name)}”. Blue: changed from the default. <a href="#settings" data-focus="${k}">Edit these settings →</a></p>`;
+}
+const pop = document.createElement('div');
+pop.className = 'pop'; pop.hidden = true; pop.id = 'pop';
+document.body.append(pop);
+let popFor = null, pinned = false, hideT = 0;
+function showPop(btn, html, pin) {
+ clearTimeout(hideT);
+ if (popFor && popFor !== btn) popFor.setAttribute('aria-expanded', 'false');
+ pop.innerHTML = html + (pin ? '<button type="button" class="x pclose" aria-label="Close">×</button>' : '');
+ pop.hidden = false; popFor = btn; pinned = pin;
+ btn.setAttribute('aria-expanded', String(pin));
+ const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+ const left = Math.max(8, Math.min(r.left - 12, innerWidth - w - 8));
+ const top = r.bottom + h + 8 > innerHeight && r.top > h + 8 ? r.top - h - 8 : r.bottom + 8;
+ pop.style.left = left + scrollX + 'px'; pop.style.top = top + scrollY + 'px';
+}
+function hidePop(back) {
+ if (pop.hidden) return;
+ pop.hidden = true; pinned = false;
+ if (popFor) { popFor.setAttribute('aria-expanded', 'false'); if (back) popFor.focus(); }
+ popFor = null;
+}
+const hideSoon = () => { if (!pinned) { clearTimeout(hideT); hideT = setTimeout(hidePop, 250); } };
+document.addEventListener('mouseover', (e) => {
+ if (e.target.closest('#pop')) { clearTimeout(hideT); return; }
+ const b = e.target.closest('[data-uses]');
+ if (b && !pinned) showPop(b, usesHTML(b.dataset.uses), false);
+});
+document.addEventListener('mouseout', (e) => { if (e.target.closest('[data-uses], #pop')) hideSoon(); });
+document.addEventListener('focusin', (e) => { const b = e.target.closest('[data-uses]'); if (b && !pinned) showPop(b, usesHTML(b.dataset.uses), false); });
+document.addEventListener('focusout', (e) => { if (e.target.closest('[data-uses]')) hideSoon(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePop(true); });
+$$('.ibs[data-info]').forEach((s) => { s.outerHTML = ibHTML(s.dataset.info); });
+
+/* Settings page opened from an info button: show only the settings of that part */
+let FOCUS = null;
+function setFocus(k) {
+ FOCUS = k ? new Set(expandKeys(INFO[k].uses)) : null;
+ $('#focusChip').hidden = !k;
+ if (k) $('#focusChip b').textContent = INFO[k].t;
+}
+
+/* ---------- Results ---------- */
 function render() {
  const sc = { worst: PL.simulate(PL.scenario(P, 'worst')), base: PL.simulate(P), best: PL.simulate(PL.scenario(P, 'best')) };
- const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42), q = PL.scenario(P, SCN), be = PL.siteBreakEven(q);
- LAST = { sc, R, mc };
- kpis(R, mc, sc.base.gate.plan); finding(R, mc); drawFan(); table(R); tornado(); drawHist(); breakEven(be); compare(sc); plaus(R, be, q);
- for (const d of PL.DRIVERS) { const c = document.getElementById('rb-' + d.key); if (c) c.textContent = fmtD(d, P[d.key]); }
- document.querySelectorAll('[data-scn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scn === SCN)));
+ const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42), qq = PL.scenario(P, SCN), be = PL.siteBreakEven(qq);
+ LAST = { sc, R, mc, q: qq, be }; DIRTY = false;
+ kpis(R, mc, sc.base.gate.plan); finding(R, mc); drawFan(); table(R); tornado(); drawHist(); breakEven(be); compare(sc); plaus(R, be, qq);
+ drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat();
+ const n = PL.changes(P).length;
+ $('#setchip').innerHTML = `Data set: <b>${esc(cur().name)}</b>${n ? `, ${n} setting${n === 1 ? '' : 's'} changed from defaults` : ', all defaults'} · <a href="#settings">Edit settings</a>`;
+ $$('[data-scn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scn === SCN)));
 }
 
 function seedNote(x) { return x < 0.9e6 ? 'pre-seed size' : x <= 3.7e6 ? 'seed-round size' : 'Series A size'; }
@@ -319,14 +772,14 @@ function irrNote(R) {
 function kpis(R, mc, plan) {
  const gateOk = plan > 0 && R.gate.perDay >= 0.7 * plan;
  const k = [
-  ['NPV at ' + pct(P.rate), eur(R.npv), P.tv ? `5 years ${eur(R.npv5)} + terminal ${eur(R.tvPv)}` : 'without terminal value'],
-  ['IRR', irrText(R), irrNote(R)],
-  ['Discounted payback', yrs(R.payback), R.breakEvenMonth ? 'cash break-even month ' + R.breakEvenMonth : 'no cash break-even in 5 years'],
-  ['Funding need', eur(R.fundingNeed), R.troughMonth ? `lowest in month ${R.troughMonth}, ${seedNote(R.fundingNeed)}` : 'never negative'],
-  ['NPV > 0 in Monte Carlo', pct(mc.pPositive, 0), `P10 ${eur(mc.npvP[0])} to P90 ${eur(mc.npvP[2])}`],
-  ['KPI gate, month 11', plan > 0 ? num(R.gate.perDay) + ' a day' : '–', plan > 0 ? `<span class="${gateOk ? 'ok' : 'miss'}">${gateOk ? '✓ met' : '✗ missed'}</span>, target ≥ ${num(0.7 * plan)} (70 % of plan)` : 'no plan: no launch site on, or zero conversion']
+  ['NPV at ' + pct(P.rate), eur(R.npv), P.tv ? `5 years ${eur(R.npv5)} + terminal ${eur(R.tvPv)}` : 'without terminal value', 'npv'],
+  ['IRR', irrText(R), irrNote(R), 'irr'],
+  ['Discounted payback', yrs(R.payback), R.breakEvenMonth ? 'cash break-even month ' + R.breakEvenMonth : 'no cash break-even in 5 years', 'payback'],
+  ['Funding need', eur(R.fundingNeed), R.troughMonth ? `lowest in month ${R.troughMonth}, ${seedNote(R.fundingNeed)}` : 'never negative', 'funding'],
+  ['NPV > 0 in Monte Carlo', pct(mc.pPositive, 0), `P10 ${eur(mc.npvP[0])} to P90 ${eur(mc.npvP[2])}`, 'mc'],
+  ['KPI gate, month 11', plan > 0 ? num(R.gate.perDay) + ' a day' : '–', plan > 0 ? `<span class="${gateOk ? 'ok' : 'miss'}">${gateOk ? '✓ met' : '✗ missed'}</span>, target ≥ ${num(0.7 * plan)} (70 % of plan)` : 'no plan: no launch site on, or zero conversion', 'gate']
  ];
- $('#kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+ $('#kpis').innerHTML = k.map(([a, b, c, i]) => `<div class="kpi"><span>${a}${ibHTML(i)}</span><b>${b}</b><small>${c}</small></div>`).join('');
 }
 function finding(R, mc) {
  $('#finding').innerHTML = `${cap(SCN)} case: PowerLoop needs <b>${eur(R.fundingNeed)}</b> before cash turns${R.breakEvenMonth ? ` in month ${R.breakEvenMonth}` : ' (not within five years)'}, and is worth <b>${eur(R.npv)}</b> at ${pct(P.rate)}. ${pct(mc.pPositive, 0)} of 1,000 simulated futures end with a positive NPV.`;
@@ -377,32 +830,50 @@ svgFan.addEventListener('pointermove', (e) => {
 });
 svgFan.addEventListener('pointerleave', () => { tip.style.display = 'none'; const c = document.getElementById('cross'); if (c) c.setAttribute('x1', -9), c.setAttribute('x2', -9); });
 
+/* Rows of the business case. Group header rows (cls 'h') fold their item rows; a folded header shows the group sum. */
 function bcRows(R) {
- const rows = [], Yr = R.yearly, add = (label, vals, cls) => rows.push({ label, vals, cls });
- add('Cash-in', null, 'h'); PL.LINES.in.forEach(([k, l]) => add(l, Yr[k], 'i')); add('= Total cash-in', R.cashIn, 't');
- add('− Non-recurrent cost (invest)', null, 'h'); PL.LINES.invest.forEach(([k, l]) => add(l, Yr[k], 'i'));
- add('− Recurrent cost', null, 'h'); PL.LINES.cost.forEach(([k, l]) => add(l, Yr[k], 'i'));
+ const rows = [], Yr = R.yearly, add = (label, vals, cls, grp) => rows.push({ label, vals, cls, grp });
+ const head = (label, grp, lines) => rows.push({ label, vals: null, cls: 'h', grp, head: true,
+  sum: lines ? [0, 1, 2, 3, 4].map((y) => lines.reduce((a, [k]) => a + Yr[k][y], 0)) : null });
+ head('Cash-in', 'in', null); PL.LINES.in.forEach(([k, l]) => add(l, Yr[k], 'i', 'in')); add('= Total cash-in', R.cashIn, 't');
+ head('− Non-recurrent cost (invest)', 'invest', PL.LINES.invest); PL.LINES.invest.forEach(([k, l]) => add(l, Yr[k], 'i', 'invest'));
+ head('− Recurrent cost', 'cost', PL.LINES.cost); PL.LINES.cost.forEach(([k, l]) => add(l, Yr[k], 'i', 'cost'));
  add('= Total cash-out', R.invest.map((v, y) => v + R.cost[y]), 't');
  add('⇒ Cash flow', R.cf, 'k'); add('⇒ Cumulated cash flow', R.cumY, 'c');
- add('Discounted cash flow', R.dcf, ''); add('Cumulated discounted cash flow', R.cumD, 'c');
- add('Memo: B2C rentals a day, average', [0, 1, 2, 3, 4].map((y) => R.perDay.slice(12 * y, 12 * y + 12).reduce((a, b) => a + b, 0) / 12), 'm');
- add('Memo: automats live, year end', [0, 1, 2, 3, 4].map((y) => R.live[12 * y + 11]), 'm');
+ head('Discounting and memo', 'val', null);
+ add('Discounted cash flow', R.dcf, '', 'val'); add('Cumulated discounted cash flow', R.cumD, 'c', 'val');
+ add('Memo: B2C rentals a day, average', [0, 1, 2, 3, 4].map((y) => R.perDay.slice(12 * y, 12 * y + 12).reduce((a, b) => a + b, 0) / 12), 'm', 'val');
+ add('Memo: automats live, year end', [0, 1, 2, 3, 4].map((y) => R.live[12 * y + 11]), 'm', 'val');
  return rows;
 }
+const BC_GROUPS = ['in', 'invest', 'cost', 'val'];
+const UI_KEY = 'bcs-powerloop-ui';
+let FOLD = new Set();
+try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && Array.isArray(u.fold)) FOLD = new Set(u.fold.filter((g) => BC_GROUPS.includes(g))); } catch (e) { /* no storage */ }
+function fold(groups, on) {
+ groups.forEach((g) => (on ? FOLD.add(g) : FOLD.delete(g)));
+ try { localStorage.setItem(UI_KEY, JSON.stringify({ fold: [...FOLD] })); } catch (e) { /* no storage */ }
+ if (LAST) table(LAST.R);
+}
 function table(R) {
- const rows = bcRows(R);
+ const rows = bcRows(R).filter((r) => r.head || !r.grp || !FOLD.has(r.grp));
  const cell = (r, v) => r.cls === 'm' ? num(v) : tk(v);
- $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => `<tr class="${r.cls}"><td>${r.label}</td>${r.vals ? r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${r.cls === 'c' || r.cls === 'm' ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>` : '<td colspan="6"></td>'}</tr>`).join('')}</tbody>`;
+ const headRow = (r) => {
+  const f = FOLD.has(r.grp);
+  const vals = f && r.sum ? r.sum.map((v) => `<td>${tk(v)}</td>`).join('') + `<td>${tk(r.sum.reduce((a, b) => a + b, 0))}</td>` : '<td colspan="6"></td>';
+  return `<tr class="h${f ? ' col' : ''}"><td><button type="button" class="tg" data-grp="${r.grp}" aria-expanded="${!f}">${f ? '▸' : '▾'} ${r.label}</button></td>${vals}</tr>`;
+ };
+ $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => r.head ? headRow(r) : `<tr class="${r.cls}"><td>${r.label}</td>${r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${r.cls === 'c' || r.cls === 'm' ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>`}</tr>`).join('')}</tbody>`;
+ $('#bcAll').textContent = BC_GROUPS.every((g) => FOLD.has(g)) ? 'Show all rows' : 'Show totals only';
  $('#bc-note').textContent = `${cap(SCN)} scenario. Go-live in month ${R.goLive}; discount rate ${pct(P.rate)}; ${P.vatIncl ? 'B2C revenue net of 19 % VAT' : 'B2C prices treated as net'}. NPV = ${eur(R.npv5)} over five years${P.tv ? ` + ${eur(R.tvPv)} terminal value = ${eur(R.npv)}` : ''}.`;
 }
 $('#copyTable').addEventListener('click', () => {
  if (!LAST) return;
  // Whole numbers (no decimal point for German Excel) and no label starting with '=' (Excel reads it as a formula)
  const tsv = [['T€', 2027, 2028, 2029, 2030, 2031].join('\t')].concat(bcRows(LAST.R).map((r) => [r.label.replace(/^=\s*/, ''), ...(r.vals || []).map((v) => Math.round(r.cls === 'm' ? v : v / 1000))].join('\t'))).join('\n');
- copy(tsv, '#copied', 'Copied: paste into Excel or PowerPoint.');
+ copy(tsv, (m) => { $('#copied').textContent = m; setTimeout(() => { $('#copied').textContent = ''; }, 4000); }, 'Copied: paste into Excel or PowerPoint.');
 });
-function copy(text, sel, ok) {
- const show = (m) => { $(sel).textContent = m; setTimeout(() => { $(sel).textContent = ''; }, 4000); };
+function copy(text, show, ok) {
  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => show(ok), () => show('Copy was blocked by the browser.'));
  else show('Copy is not available here.');
 }
@@ -411,7 +882,7 @@ function tornado() {
  const t = PL.tornado(P), base = t[0].base;
  const vals = t.flatMap((r) => [r.worst, r.best]).concat(base), lo = Math.min(...vals), hi = Math.max(...vals), pos = (v) => (v - lo) / (hi - lo || 1) * 100;
  const seg = (cls, v) => `<span class="s ${cls}" style="left:${Math.min(pos(v), pos(base))}%;width:${Math.abs(pos(v) - pos(base))}%"></span>`;
- $('#tor').innerHTML = t.map((r) => `<div class="tr" title="NPV ${eur(r.worst)} (worst) to ${eur(r.best)} (best)"><div>${r.label}<small>${fmtD(r, r.worstVal)} to ${fmtD(r, r.bestVal)}</small></div><div class="tt">${seg('w', r.worst)}${seg('b', r.best)}<span class="mid" style="left:${pos(base)}%"></span></div><div class="tv">${delta(r.worst - base)} / ${delta(r.best - base)}</div></div>`).join('') + `<p class="note">Black line: base NPV ${eur(base)}. Red: driver at worst, teal: at best.</p>`;
+ $('#tor').innerHTML = t.map((r) => `<div class="tr" title="NPV ${eur(r.worst)} (worst) to ${eur(r.best)} (best)"><div>${r.label}<small>${fmtD(r, r.worstVal)} to ${fmtD(r, r.bestVal)}</small></div><div class="tt">${seg('w', r.worst)}${seg('b', r.best)}<span class="mid" style="left:${pos(base)}%"></span></div><div class="tv">${delta(r.worst - base)} / ${delta(r.best - base)}</div></div>`).join('') + `<p class="note">Black line: base NPV ${eur(base)}. Red: driver at worst, green: at best.</p>`;
 }
 
 const svgHist = $('#hist svg');
@@ -434,53 +905,243 @@ function breakEven(b) {
  const rows = b.rows;
  const mx = Math.max(1, ...rows.flatMap((r) => [r.demand, r.breakEven].filter(isFinite)));
  const w = (x) => Math.min(100, x / mx * 100);
- $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td></tr></tbody>`;
- $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife} years. Blue: served, pale red: demand above capacity, black tick: break-even.`;
+ $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Utilisation</th><th>Payback per automat</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${pct(r.utilisation, 0)}</td><td class="${isFinite(r.paybackMonths) && r.paybackMonths <= 60 ? '' : 'neg'}">${isFinite(r.paybackMonths) ? num(r.paybackMonths, 0) + ' months' : 'never'}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td><td></td><td></td></tr></tbody>`;
+ $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife} years. Blue: served, pale red: demand above capacity, black tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.`;
 }
 
 function compare(sc) {
  const k = ['worst', 'base', 'best'];
- const rows = [['NPV', (r) => eur(r.npv)], ['NPV, five years only', (r) => eur(r.npv5)], ['IRR', irrText], ['Discounted payback', (r) => yrs(r.payback)], ['Funding need', (r) => eur(r.fundingNeed)], ['Lowest cash month', (r) => r.troughMonth || '–'], ['Cash-in 2031', (r) => eur(r.cashIn[4])], ['Cash flow 2031', (r) => eur(r.cf[4])], ['B2C rentals a day, month 36', (r) => num(r.perDay[35])]];
+ const rows = [['NPV', (r) => eur(r.npv)], ['NPV, five years only', (r) => eur(r.npv5)], ['IRR', irrText], ['Discounted payback', (r) => yrs(r.payback)], ['Funding need', (r) => eur(r.fundingNeed)], ['Lowest cash month', (r) => r.troughMonth || '–'], ['Cash-in 2031', (r) => eur(r.cashIn[4])], ['Cash flow 2031', (r) => eur(r.cf[4])], ['Operating margin 2031', (r) => r.cashIn[4] > 0 ? pct((r.cashIn[4] - r.cost[4]) / r.cashIn[4], 0) : '–'], ['Cash flow 2031 ÷ funding need', (r) => r.fundingNeed > 0 ? num(r.cf[4] / r.fundingNeed, 1) + '×' : '–'], ['Contribution per rental', (r) => '€' + r.u.contribution.toFixed(2)], ['Average burn until the lowest point', (r) => eur(PL.burn(r).avg) + ' a month'], ['B2C rentals a day, month 36', (r) => num(r.perDay[35])]];
  $('#cmp').innerHTML = `<thead><tr><th></th>${k.map((x) => `<th>${cap(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, fn]) => `<tr><td>${l}</td>${k.map((x) => `<td>${fn(sc[x])}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
-function plaus(R, b, q) {
+function plaus(R, b, qq) {
  const hbf = b.rows[0], unserved = b.rows.reduce((a, r) => a + r.demand - r.forecast, 0);
- const avgAut = b.network.served / Math.max(1, q.sites.filter((s) => s.on).reduce((a, s) => a + s.automats, 0));
+ const avgAut = b.network.served / Math.max(1, qq.sites.filter((s) => s.on).reduce((a, s) => a + s.automats, 0));
  const items = [
-  [false, 'Top-down against bottom-up', `Serviceable market of the sites live by 2029: ${eur(R.topDown.sam)} a year. Bottom-up B2C rentals 2029 at €${num(q.priceS, 2)}: ${eur(R.topDown.y3Gross)} = ${pct(R.topDown.share)} of it.`],
+  [false, 'Top-down against bottom-up', `Serviceable market of the sites live by 2029: ${eur(R.topDown.sam)} a year. Bottom-up B2C rentals 2029 at €${num(qq.priceS, 2)}: ${eur(R.topDown.y3Gross)} = ${pct(R.topDown.share)} of it.`],
   [avgAut > 5, 'Rentals per automat', `${num(avgAut)} a day on average in steady state${hbf ? `, ${num(hbf.perAutomat)} at ${esc(hbf.name)}` : ''}. Operators report 1–5 per station a day; ChargeSPOT about 1.3 (audited). Their stations are smaller than 48 slots.`],
-  [unserved > 1, 'Capacity', `At ${num(q.maxTurns, 1)} rental${q.maxTurns === 1 ? '' : 's'} per power bank a day, ${num(unserved)} rentals a day stay unserved in steady state. More automats at busy sites, or more turns per bank, would serve them.`],
-  [q.adPricePerDay > 5, 'Ad price', `€${num(q.adPricePerDay)} per slot-day, up to 12 slots per automat. The only benchmark found is £30 per station a month, about €1.15 a day (voozaa).`],
-  [q.hostShare < 0.15, 'Host share', `${pct(q.hostShare)} of rental revenue plus fixed rent. Operators report 15–30 %, airports and malls 30–60 %; no published rate for Deutsche Bahn.`],
+  [unserved > 1, 'Capacity', `At ${num(qq.maxTurns, 1)} rental${qq.maxTurns === 1 ? '' : 's'} per power bank a day, ${num(unserved)} rentals a day stay unserved in steady state. More automats at busy sites, or more turns per bank, would serve them.`],
+  [qq.adPricePerDay > 5, 'Ad price', `€${num(qq.adPricePerDay)} per slot-day, up to 12 slots per automat. The only benchmark found is £30 per station a month, about €1.15 a day (voozaa).`],
+  [qq.hostShare < 0.15, 'Host share', `${pct(qq.hostShare)} of rental revenue plus fixed rent. Operators report 15–30 %, airports and malls 30–60 %; no published rate for Deutsche Bahn.`],
   [P.rate > 0.2, 'Discount rate', `${pct(P.rate)}. With scenarios and Monte Carlo, a comparable-company WACC of about 8 % fits; a VC rate of 40–60 % already prices in failure. Using both counts the risk twice.`],
   [false, 'Deck check', 'Event package: slide 5 says €500 a day, €2,500 for 5 days; the backup revenue-model slide says €2,500 a day for 32 banks. The tool uses slide 5.']
  ];
  $('#plaus').innerHTML = items.map(([w, h, t]) => `<div class="${w ? 'warn' : ''}"><b>${w ? '⚠ ' : ''}${h}</b>${t}</div>`).join('');
 }
 
-document.addEventListener('click', (e) => {
- const t = e.target.closest('button'); if (!t) return;
- if (t.dataset.scn) { SCN = t.dataset.scn; render(); }
- else if (t.dataset.rate) { P.rate = +t.dataset.rate; save(); renderInputs(); render(); }
- else if (t.dataset.del) { P.sites.splice(+t.dataset.del, 1); save(); renderInputs(); render(); }
- else if (t.id === 'addSite') { P.sites.push({ name: 'New site', footfall: 50000, automats: 1, live: 13, rent: 400, on: true }); save(); renderInputs(); render(); }
- else if (t.id === 'reset') {
-  if (t.dataset.armed) { P = PL.clone(PL.DEFAULTS); save(); renderInputs(); render(); }
-  else { t.dataset.armed = '1'; t.textContent = 'Click again to reset'; setTimeout(() => { delete t.dataset.armed; t.textContent = 'Reset to defaults'; }, 3000); }
+/* ---------- More charts: waterfall, revenue mix, funding, NPV profile, two-way heatmap ---------- */
+const SERIES = [['B2C rentals', (Y, y) => Y.rentals[y] + Y.extras[y]], ['Events', (Y, y) => Y.events[y]], ['Advertising', (Y, y) => Y.ads[y]], ['Corporate', (Y, y) => Y.corp[y]]];
+$('#mix-leg').innerHTML = SERIES.map(([l], j) => `<span><i class="c" style="background:var(--c${j + 1})"></i>${l}</span>`).join('');
+const dims = (sel) => { const s = $(sel + ' svg'); return [s, s.clientWidth, s.clientHeight]; };
+const tipAttr = (h) => `data-tip="${esc(h)}"`;
+
+function drawWaterfall() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#wf'); if (!W || !H) return;
+ const steps = PL.waterfall(LAST.q), n = steps.length;
+ const m = { l: Math.min(170, W * 0.4), r: 66, t: 4, b: 4 }, bh = (H - m.t - m.b) / n;
+ let run = 0;
+ const bars = steps.map((x) => { const a = x.kind === 'total' ? 0 : run; const b = x.kind === 'total' ? x.v : run + x.v; run = b; return { ...x, a, b }; });
+ const lo = Math.min(0, ...bars.map((x) => Math.min(x.a, x.b))), hi = Math.max(...bars.map((x) => Math.max(x.a, x.b)));
+ const X = (v) => m.l + (v - lo) / (hi - lo || 1) * (W - m.l - m.r);
+ let g = `<line class="zero" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H - m.b}"/>`;
+ bars.forEach((x, i) => {
+  const y = m.t + i * bh, x0 = X(Math.min(x.a, x.b)), w = Math.max(2, Math.abs(X(x.b) - X(x.a)));
+  const cls = x.kind === 'total' ? 'base' : x.kind === 'plus' ? 'best' : 'worst', lab = x.kind === 'total' ? 'lab' : '';
+  const val = (x.kind === 'minus' ? '−' : x.kind === 'plus' ? '+' : '') + '€' + Math.abs(x.v).toFixed(2);
+  g += `<text x="${m.l - 8}" y="${y + bh / 2 + 4}" text-anchor="end" class="${lab}">${x.label}</text><rect class="${cls}" x="${x0}" y="${y + bh * 0.2}" width="${w}" height="${bh * 0.6}" rx="3" ${tipAttr(`${x.label}: <b>${val}</b> per rental`)}/><text x="${x0 + w + 6}" y="${y + bh / 2 + 4}" class="${lab}">${val}</text>`;
+  if (i < n - 1) g += `<line class="vl" x1="${X(x.b)}" x2="${X(x.b)}" y1="${y + bh * 0.8}" y2="${y + bh * 1.2}"/>`;
+ });
+ s.innerHTML = g;
+ $('#wf-note').textContent = `${cap(SCN)} scenario, one B2C rental${LAST.q.laptopShare ? ', average of smartphone and laptop' : ''}. Green adds, red takes away. ${pct(steps[n - 1].v / steps[0].v, 0)} of the price paid is left as contribution to fixed cost.`;
+}
+
+function drawMix() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#mix'); if (!W || !H) return;
+ const R = LAST.R, Y = R.yearly, narrow = W < 520;
+ const m = { l: 56, r: narrow ? 8 : 104, t: 22, b: 46 };
+ const vals = [0, 1, 2, 3, 4].map((y) => SERIES.map(([, f]) => Math.max(0, f(Y, y))));
+ const tot = vals.map((v) => v.reduce((a, b) => a + b, 0));
+ const ticks = niceTicks(0, Math.max(1, ...tot), 4), hi = ticks[ticks.length - 1];
+ const bw = (W - m.l - m.r) / 5, Yp = (v) => m.t + (1 - v / hi) * (H - m.t - m.b);
+ let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
+ g += `<text x="${m.l - 8}" y="${H - 8}" text-anchor="end">Margin</text>`;
+ vals.forEach((v, y) => {
+  let acc = 0; const x = m.l + y * bw + bw * 0.18, w = bw * 0.64;
+  const margin = R.cashIn[y] > 0 ? (R.cashIn[y] - R.cost[y]) / R.cashIn[y] : null;
+  v.forEach((val, j) => {
+   if (val <= 0) return;
+   const y1 = Yp(acc + val), h = Math.max(1, Yp(acc) - y1 - 2);   // 2px surface gap between segments
+   g += `<rect class="s${j + 1}" x="${x}" y="${y1}" width="${w}" height="${h}" rx="2" ${tipAttr(`${2027 + y}, ${SERIES[j][0]}: <b>${eur(val)}</b> (${pct(val / (tot[y] || 1), 0)})`)}/>`;
+   if (y === 4 && !narrow && h >= 14) g += `<text class="lab" x="${x + w + 8}" y="${y1 + h / 2 + 4}">${SERIES[j][0]}</text>`;
+   acc += val;
+  });
+  g += `<text class="lab" x="${x + w / 2}" y="${Yp(tot[y]) - 6}" text-anchor="middle">${eur(tot[y])}</text><text x="${x + w / 2}" y="${H - 27}" text-anchor="middle">${2027 + y}</text><text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" class="${margin !== null && margin < 0 ? 'lab' : ''}">${margin === null ? '–' : pct(margin, 0)}</text>`;
+ });
+ s.innerHTML = g;
+ const b2b = 1 - vals[4][0] / (tot[4] || 1);
+ $('#mix-note').textContent = `${cap(SCN)} scenario. B2B streams make ${pct(b2b, 0)} of cash-in in 2031. Margin = (cash-in − recurrent cost) ÷ cash-in, before investment.`;
+}
+
+function drawFund() {
+ if (!LAST) return;
+ const { mc, R } = LAST, need = [...mc.need].sort((a, b) => a - b), n = need.length;
+ const raise = mc.needP[2] * (1 + P.fundBuffer), b = PL.burn(R);
+ const tiles = [['P50 funding need', eur(mc.needP[1])], ['P90 funding need', eur(mc.needP[2])], [`Raise, P90 + ${pct(P.fundBuffer, 0)}`, eur(raise)],
+  [`Average burn, ${SCN}`, b.avg ? eur(b.avg) + '/mo' : '–'], [`Peak burn, ${SCN}`, b.peak ? eur(b.peak) + '/mo' : '–'], ['Runway of the raise', b.avg ? num(raise / b.avg, 0) + ' months' : '–']];
+ $('#fund-k').innerHTML = tiles.map(([a, v]) => `<div class="mini"><span>${a}</span><b>${v}</b></div>`).join('');
+ $('#fund-note').textContent = `Each Monte Carlo run has its own funding need; the line shows the share of runs that need at most each amount. ${cap(SCN)} scenario: ${eur(R.fundingNeed)}${R.troughMonth ? ', lowest in month ' + R.troughMonth : ''}.`;
+ const [s, W, H] = dims('#fund'); if (!W || !H) return;
+ const m = { l: 44, r: 16, t: 44, b: 28 }, top = Math.max(raise, need[n - 1], R.fundingNeed, 1);
+ const ticks = niceTicks(0, top, W < 520 ? 3 : 5), hi = ticks[ticks.length - 1];
+ const X = (v) => m.l + v / hi * (W - m.l - m.r), Yp = (f) => m.t + (1 - f) * (H - m.t - m.b);
+ let g = [0, 0.5, 1].map((f) => `<line class="${f ? 'grid' : 'zero'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(f)}" y2="${Yp(f)}"/><text x="${m.l - 6}" y="${Yp(f) + 4}" text-anchor="end">${f * 100} %</text>`).join('');
+ g += ticks.map((t) => `<text x="${X(t)}" y="${H - 8}" text-anchor="middle">${eur(t)}</text>`).join('');
+ g += `<path class="curve" d="M${X(0)},${Yp(0)}${need.map((v, i) => `L${X(v).toFixed(1)},${Yp(i / n).toFixed(1)}L${X(v).toFixed(1)},${Yp((i + 1) / n).toFixed(1)}`).join('')}L${X(hi)},${Yp(1)}"/>`;
+ const marks = [['P50', mc.needP[1]], ['P90', mc.needP[2]], ['Raise', raise], [cap(SCN), R.fundingNeed]].sort((a, c) => a[1] - c[1]);
+ marks.forEach(([l, v], j) => { const x = X(v), end = x > W * 0.7; g += `<line class="vl" x1="${x}" x2="${x}" y1="${m.t - 34 + j * 0 + (j % 2) * 16}" y2="${H - m.b}"/><text class="lab" x="${x + (end ? -4 : 4)}" y="${m.t - 26 + (j % 2) * 16}" text-anchor="${end ? 'end' : 'start'}">${l} ${eur(v)}</text>`; });
+ const bins = 60;
+ for (let k = 0; k < bins; k++) {
+  const v = hi * (k + 0.5) / bins, f = need.filter((x) => x <= v).length / n;
+  g += `<rect class="hit" x="${X(hi * k / bins)}" y="${m.t}" width="${(W - m.l - m.r) / bins + 0.5}" height="${H - m.t - m.b}" ${tipAttr(`${pct(f, 0)} of runs need at most <b>${eur(v)}</b>`)}/>`;
  }
- else if (t.id === 'copyJson') { $('#io').classList.add('on'); copy(JSON.stringify(P), '#ioMsg', 'Settings copied. Paste them into Load settings to restore.'); }
- else if (t.id === 'showIo') $('#io').classList.toggle('on');
+ s.innerHTML = g;
+}
+
+function drawCurve() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#curve'); if (!W || !H) return;
+ const R = LAST.R, tv = P.tv, from = tv ? 0.03 : 0, to = 0.6, pts = [];
+ for (let r = from; r <= to + 1e-9; r += 0.005) pts.push([r, PL.npvAt(R.cf, r, tv)]);
+ const m = { l: 62, r: 16, t: 16, b: 30 };
+ const ys = pts.map((x) => x[1]).concat(0), ticks = niceTicks(Math.min(...ys), Math.max(...ys), 5), lo = ticks[0], hi = ticks[ticks.length - 1];
+ const X = (r) => m.l + (r - from) / (to - from) * (W - m.l - m.r), Yp = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+ let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
+ for (let r = 0; r <= to + 1e-9; r += 0.1) if (r >= from) g += `<text x="${X(r)}" y="${H - 8}" text-anchor="middle">${Math.round(r * 100)} %</text>`;
+ g += `<path class="curve" d="${pts.map(([r, v], i) => (i ? 'L' : 'M') + X(r).toFixed(1) + ',' + Yp(v).toFixed(1)).join('')}"/>`;
+ if (P.rate >= from && P.rate <= to) { const v = PL.npvAt(R.cf, P.rate, tv), x = X(P.rate), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(v)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(v) - 10}" text-anchor="${end ? 'end' : 'start'}">i = ${pct(P.rate)}: ${eur(v)}</text>`; }
+ if (R.irr !== null && R.irr >= from && R.irr <= to) { const x = X(R.irr), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(0)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(0) + 20}" text-anchor="${end ? 'end' : 'start'}">IRR ${pct(R.irr, 0)}</text>`; }
+ const step = (W - m.l - m.r) / (pts.length - 1);
+ g += pts.map(([r, v]) => `<rect class="hit" x="${X(r) - step / 2}" y="${m.t}" width="${step + 0.5}" height="${H - m.t - m.b}" ${tipAttr(`At ${pct(r)}: NPV <b>${eur(v)}</b>`)}/>`).join('');
+ s.innerHTML = g;
+ $('#curve-note').textContent = `${cap(SCN)} scenario cash flows${tv ? ', with terminal value. The curve starts at 3 %: towards 0 % the terminal value grows without limit' : ', without terminal value'}. ${R.irr !== null && R.irr > to ? 'The IRR, ' + pct(R.irr, 0) + ', lies beyond the chart.' : R.irr === null ? 'No IRR: ' + irrNote(R) + '.' : ''}`;
+}
+
+const HEAT = { x: 'convSteady', y: 'maxTurns' };
+['#heatX', '#heatY'].forEach((id, j) => { $(id).innerHTML = PL.DRIVERS.map((d) => `<option value="${d.key}" ${d.key === (j ? HEAT.y : HEAT.x) ? 'selected' : ''}>${d.label}</option>`).join(''); });
+function onHeat(e) {
+ const isX = e.target.id === 'heatX', other = isX ? 'y' : 'x', v = e.target.value;
+ if (HEAT[other] === v) { HEAT[other] = HEAT[isX ? 'x' : 'y']; $(isX ? '#heatY' : '#heatX').value = HEAT[other]; }
+ HEAT[isX ? 'x' : 'y'] = v; if (LAST) LAST.grid = null; drawHeat();
+}
+$('#heatX').addEventListener('change', onHeat); $('#heatY').addEventListener('change', onHeat);
+function drawHeat() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#heat'); if (!W || !H) return;
+ if (!LAST.grid) LAST.grid = PL.grid(P, HEAT.x, HEAT.y, 7);
+ const { xs, ys, z } = LAST.grid, dx = PL.DRIVERS.find((d) => d.key === HEAT.x), dy = PL.DRIVERS.find((d) => d.key === HEAT.y);
+ const m = { l: 74, r: 8, t: 8, b: 30 }, cw = (W - m.l - m.r) / xs.length, ch = (H - m.t - m.b) / ys.length;
+ const maxAbs = Math.max(1, ...z.flat().map(Math.abs));
+ const near = (arr, v) => arr.reduce((bi, a, i) => (Math.abs(a - v) < Math.abs(arr[bi] - v) ? i : bi), 0);
+ const bx = near(xs, P[HEAT.x]), by = near(ys, P[HEAT.y]);
+ let g = '';
+ ys.forEach((yv, i) => {
+  const y = m.t + (ys.length - 1 - i) * ch;
+  g += `<text x="${m.l - 8}" y="${y + ch / 2 + 4}" text-anchor="end">${fmtD(dy, yv)}</text>`;
+  xs.forEach((xv, j) => {
+   const v = z[i][j], t = Math.round(10 + 70 * Math.abs(v) / maxAbs), x = m.l + j * cw;
+   g += `<rect class="hc" x="${x}" y="${y}" width="${cw}" height="${ch}" style="fill:color-mix(in oklab,var(${v < 0 ? '--worst' : '--blue'}) ${t}%,var(--mid))" ${tipAttr(`${dx.label} ${fmtD(dx, xv)}<br>${dy.label} ${fmtD(dy, yv)}<br>NPV <b>${eur(v)}</b>`)}/>`;
+   if (cw >= 54 && ch >= 22) g += `<text class="cv" x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" pointer-events="none">${eur(v)}</text>`;
+  });
+ });
+ xs.forEach((xv, j) => { g += `<text x="${m.l + j * cw + cw / 2}" y="${H - 8}" text-anchor="middle">${fmtD(dx, xv)}</text>`; });
+ g += `<rect class="hb" x="${m.l + bx * cw + 1}" y="${m.t + (ys.length - 1 - by) * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="2" pointer-events="none"/>`;
+ s.innerHTML = g;
+ $('#heat-note').textContent = `Base data set, all other drivers at base. Outlined: the cell nearest to the base values. Across: ${dx.label}; up: ${dy.label}.`;
+}
+
+/* Hover tooltips for the charts that mark their parts with data-tip */
+for (const id of ['#wf', '#mix', '#fund', '#curve', '#heat']) {
+ const fig = $(id), tipEl = fig.querySelector('.tip');
+ fig.addEventListener('pointermove', (e) => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tipEl.style.display = 'none'; return; }
+  tipEl.innerHTML = t.dataset.tip; tipEl.style.display = 'block';
+  const r = fig.getBoundingClientRect();
+  let x = e.clientX - r.left + 14; if (x + tipEl.offsetWidth > r.width) x = e.clientX - r.left - tipEl.offsetWidth - 14;
+  tipEl.style.left = Math.max(0, x) + 'px'; tipEl.style.top = Math.max(0, e.clientY - r.top - tipEl.offsetHeight - 10) + 'px';
+ });
+ fig.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+ new ResizeObserver(() => { if (LAST) ({ '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
+}
+
+/* ---------- Buttons on both pages ---------- */
+function armed(t, label, fn) {
+ if (t.dataset.armed) { delete t.dataset.armed; t.textContent = label; fn(); return; }
+ t.dataset.armed = '1'; t.textContent = 'Click again to confirm';
+ setTimeout(() => { if (t.dataset.armed) { delete t.dataset.armed; t.textContent = label; } }, 3000);
+}
+document.addEventListener('click', (e) => {
+ const a = e.target.closest('a[data-focus]');
+ if (a) { setFocus(a.dataset.focus); hidePop(); return; }   // the link then opens #settings
+ const t = e.target.closest('button');
+ if (!e.target.closest('#pop') && !(t && (t.dataset.lit || t.dataset.uses || t.dataset.pinfo))) hidePop();
+ if (!t) return;
+ if (t.dataset.lit || t.dataset.uses) {
+  const k = t.dataset.lit || t.dataset.uses;
+  if (popFor === t && pinned) hidePop(); else showPop(t, t.dataset.lit ? litHTML(k) : usesHTML(k), true);
+  return;
+ }
+ if (t.dataset.pinfo) { if (popFor === t && pinned) hidePop(); else showPop(t, pinfoHTML(t.dataset.pinfo), true); return; }
+ if (t.classList.contains('pclose')) { hidePop(true); return; }
+ if (t.dataset.grp) { const g = t.dataset.grp; fold([g], !FOLD.has(g)); const b = document.querySelector(`[data-grp="${g}"]`); if (b) b.focus(); return; }
+ if (t.id === 'bcAll') { fold(BC_GROUPS, !BC_GROUPS.every((g) => FOLD.has(g))); return; }
+ if (t.id === 'focusClear') { setFocus(null); filter(); return; }
+ if (t.dataset.scn) { SCN = t.dataset.scn; render(); }
+ else if (t.dataset.rate) { P.rate = +t.dataset.rate; save(); renderCards(); markChanges(); }
+ else if (t.dataset.reset) {
+  const k = t.dataset.reset;
+  if (k.startsWith('ranges.')) P.ranges[k.slice(7)] = PL.clone(D.ranges[k.slice(7)]); else P[k] = PL.clone(D[k]);
+  save(); renderCards(); markChanges();
+  const back = document.querySelector(`[data-reset="${k}"]`); if (back) back.focus();
+ }
+ else if (t.dataset.del) { P.sites.splice(+t.dataset.del, 1); save(); renderCards(); markChanges(); }
+ else if (t.id === 'addSite') { P.sites.push({ name: 'New site', footfall: 50000, automats: 1, live: 13, rent: 400, on: true }); save(); renderCards(); markChanges(); }
+ else if (t.id === 'resetAll') armed(t, 'Reset all to defaults', () => { cur().p = PL.clone(D); P = cur().p; save(); renderSettings(); msg('All settings of this data set are back at their defaults.'); });
+ else if (t.id === 'newSet') { const s = addSet({ name: 'New data set', note: '', updated: now(), p: PL.clone(D) }); activate(s.id); $('#setName').select(); msg('New data set with the default values.'); }
+ else if (t.id === 'dupSet') { const c = cur(), s = addSet({ name: c.name + ' (copy)', note: c.note, updated: now(), p: PL.clone(c.p) }); activate(s.id); $('#setName').select(); msg('Copy created: rename it and change what differs.'); }
+ else if (t.id === 'delSet' && S.sets.length > 1) armed(t, 'Delete', () => { const n = cur().name; S.sets = S.sets.filter((s) => s.id !== S.active); activate(S.sets[0].id); msg(`Deleted “${n}”.`); });
+ else if (t.id === 'expSet') { download(`powerloop-${slug(cur().name)}-${now().slice(0, 10)}.json`, exportText([cur()])); msg('Exported the active data set.'); }
+ else if (t.id === 'expAll') { download(`powerloop-all-data-sets-${now().slice(0, 10)}.json`, exportText(S.sets)); msg(`Exported ${S.sets.length} data set${S.sets.length === 1 ? '' : 's'} in one file.`); }
+ else if (t.id === 'impBtn') $('#impFile').click();
+ else if (t.id === 'copyJson') copy(exportText([cur()]), msg, 'Data set copied as text. Paste it with “Paste text” here or on another computer.');
+ else if (t.id === 'showIo') { $('#io').classList.toggle('on'); if ($('#io').classList.contains('on')) $('#ioText').focus(); }
  else if (t.id === 'applyIo') {
-  try { const s = JSON.parse($('#ioText').value); if (!s || s.version !== 1) throw new Error(); P = PL.sanitize(s); save(); renderInputs(); render(); $('#ioMsg').textContent = 'Settings loaded.'; }
-  catch (err) { $('#ioMsg').textContent = 'That is not a settings text copied from this tool.'; }
+  try { const a = importText($('#ioText').value, 'Pasted settings'); $('#ioText').value = ''; $('#io').classList.remove('on'); msg(`Added ${a.length} data set${a.length === 1 ? '' : 's'}: ${a.map((s) => s.name).join(', ')}.`); }
+  catch (err) { msg('That is not a data set copied from this tool.'); }
  }
 });
-$('#inputs').addEventListener('input', onInput);
-$('#inputs').addEventListener('change', onInput);
+
+/* ---------- Two pages in one file: #results and #settings ---------- */
+let settingsDrawn = false;
+function route() {
+ const v = location.hash === '#settings' ? 'settings' : 'results';
+ $('#v-results').hidden = $('#h-results').hidden = v !== 'results';
+ $('#v-settings').hidden = $('#h-settings').hidden = v !== 'settings';
+ $$('.tabs a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+ document.title = (v === 'settings' ? 'Settings' : 'Results') + ' · PowerLoop business case';
+ hidePop();
+ if (v === 'results') { setFocus(null); if (DIRTY) render(); }
+ else if (!settingsDrawn) { renderSettings(); settingsDrawn = true; }
+ else markChanges();
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+window.addEventListener('storage', (e) => { if (e.key === KEY) { S = loadStore(); P = cur().p; DIRTY = true; settingsDrawn = false; route(); } });
 const roFan = new ResizeObserver(drawFan); roFan.observe(svgFan);
 const roHist = new ResizeObserver(drawHist); roHist.observe(svgHist);
-renderInputs(); render();
+route();
 }
 </script>
 </body>

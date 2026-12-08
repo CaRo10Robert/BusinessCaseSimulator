@@ -45,3 +45,25 @@ Wortlaut der Wahl: „Szenarien Worst/Base/Best, Sensitivität (Tornado), Monte-
 | BC-32 | Randfälle (keine Standorte, 0 Automaten, 0 Kapazität) liefern endliche Zahlen. | `edge inputs stay finite …` |
 | BC-33 | Tabelle per Knopf als TSV nach Excel kopierbar, ganze Zahlen, ohne führendes „=“. | Sicht |
 | BC-34 | Hell und Dunkel, Farben mit dem Validator geprüft; Seite bis 400 px Breite nutzbar. | Sicht |
+
+## Seiten und Datenverwaltung (Auftrag vom 08.12.2026)
+
+Wortlaut: „Eine Seite mit den Einstellwerten und Vorgaben, damit ich alle Simulationsdaten sauber verwalten kann. Dazu eine Seite mit dem Ergebnis der Simulation, wie sie jetzt schon ist.“ Entscheidung vom selben Tag: Nettorechnung bleibt.
+
+| ID | Anforderung | Test |
+| --- | --- | --- |
+| BC-40 | Zwei Seiten in einer Datei: Results (`#results`, Inhalt wie bisher ohne Eingaben) und Settings (`#settings`, alle Eingaben). Keine Server, kein Build. | Sicht; Rendern beider Seiten: Probelauf mit nachgebautem DOM |
+| BC-41 | Settings zeigt zu jedem Wert den Startwert, markiert Abweichungen, setzt einzeln oder alles zurück und filtert nach Text oder „nur geänderte“. | `changes lists the settings that differ from the defaults`; Anzeige: Sicht |
+| BC-42 | Benannte Datensätze mit Notiz: neu (Startwerte), duplizieren, umbenennen (Name eindeutig), löschen (mit Bestätigung, der letzte bleibt). | teilweise: `stored data sets are sanitised …` (eindeutige IDs, nie leer); Bedienung: Probelauf mit nachgebautem DOM |
+| BC-43 | Export eines oder aller Datensätze als JSON-Datei; Import aus Datei oder eingefügtem Text, auch im Format der früheren Version. Importierte Werte laufen durch `PL.sanitize`, Namen werden eindeutig. | teilweise: `stored data sets are sanitised …`; Format der früheren Version: Probelauf mit nachgebautem DOM |
+| BC-44 | Ein im Browser gespeicherter Stand der früheren Version erscheint beim ersten Öffnen als eigener Datensatz. | Probelauf mit nachgebautem DOM |
+| BC-45 | Szenario-Knöpfe: Worst ausgewählt rot, Best ausgewählt grün; Best ist auch in den Diagrammen grün. | Sicht |
+| BC-46 | Business-Case-Tabelle einklappbar: Cash-in, Invest, laufende Kosten sowie Abzinsung und Memo je Gruppe; eingeklappt zeigt der Kopf die Summe. „Show totals only“ klappt alles ein. Der Zustand bleibt im Browser. Der Export nach Excel enthält immer alle Zeilen. | Probelauf mit nachgebautem DOM; Aussehen: Sicht |
+| BC-47 | Zu jedem Teil der Ergebnisseite und jeder Kennzahl zwei Info-Knöpfe: „i“ mit der Erklärung aus Vorlesung und Literatur (mit Quellen), Regler-Symbol mit den verwendeten Einstellwerten des aktiven Datensatzes bei Mouse-over (geänderte Werte markiert). Ein Link öffnet Settings gefiltert auf genau diese Werte. | Probelauf mit nachgebautem DOM (alle zwölf Einblendungen ohne „undefined“ oder „NaN“); Aussehen: Sicht |
+| BC-48 | Jeder Einstellwert, jede Jahreszeile, jede Bandbreite sowie die Karten Sites und Uncertainty haben ein „i“: was der Wert ist, wie man ihn einstellt, was er verändert, aktueller Wert und Startwert, und in welchen Teilen der Ergebnisseite er wirkt. | Probelauf mit nachgebautem DOM (jeder Knopf vorhanden, jede Einblendung mit Text, ohne „undefined“ oder „NaN“) |
+| BC-49 | Wasserfall je B2C-Ausleihe vom bezahlten Preis zum Deckungsbeitrag; die Schritte ergeben den Deckungsbeitrag. | `waterfall: the steps from price paid add up …` |
+| BC-50 | Umsatzmix je Jahr nach Erlösquelle mit operativer Marge (Cash-in minus laufende Kosten, geteilt durch Cash-in). | Probelauf mit nachgebautem DOM; Aussehen: Sicht |
+| BC-51 | Finanzierungsbedarf als Verteilung der Monte-Carlo-Läufe: P50, P90, Betrag mit Sicherheitszuschlag (Einstellung, Start 20 %), durchschnittliche und höchste Burn-Rate bis zum Tiefpunkt, Reichweite. | `burn: average burn times months to the trough …`; Anzeige: Probelauf |
+| BC-52 | NBW-Profil: NBW des gewählten Szenarios über Zinssätzen bis 60 %, mit Markierung von Zinssatz und IKV; mit Endwert ab 3 %. | Probelauf mit nachgebautem DOM; Aussehen: Sicht |
+| BC-53 | Heatmap: NBW für zwei wählbare Treiber auf einem Raster über ihre Bandbreite, Basis markiert; ganze Zahlen ohne Dopplungen. | `two-way grid: NPV never falls when steady conversion rises` |
+| BC-54 | Break-even-Tabelle mit Auslastung und Amortisation je Automat; Szenarienvergleich mit operativer Marge 2031, Cashflow 2031 ÷ Finanzierungsbedarf, Deckungsbeitrag je Ausleihe, Burn-Rate. | `payback per automat is its investment over its monthly cash margin` |

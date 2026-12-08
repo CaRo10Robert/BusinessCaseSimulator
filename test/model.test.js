@@ -179,3 +179,65 @@ test('pasted values of the wrong type fall back to the default', () => {
   assert.equal(s.sites[0].automats, 1);
   assert.equal(PL.bound('priceS', '7.5'), 7.5);
 });
+
+test('changes lists the settings that differ from the defaults', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  assert.deepEqual(PL.changes(p), []);
+  p.priceS = 6; p.events[2] = 9; p.sites[0].rent = 900; p.ranges.need[1] = 0.05; p.tv = false;
+  assert.deepEqual(PL.changes(p).sort(), ['events', 'priceS', 'ranges.need', 'sites', 'tv']);
+  assert.deepEqual(PL.changes(PL.sanitize(JSON.parse(JSON.stringify(PL.DEFAULTS)))), []);
+});
+
+test('stored data sets are sanitised, keep unique ids and never end up empty', () => {
+  assert.deepEqual(PL.sanitizeStore(null).sets.map((s) => s.name), [PL.DEFAULT_SET]);
+  assert.deepEqual(PL.sanitizeStore({ sets: [] }).sets.length, 1);
+  const s = PL.sanitizeStore({ active: 'b', sets: [
+    { id: 'a', name: '<b>x</b>', p: { version: 1, priceS: 7 } },
+    { id: 'a', name: 5, note: { x: 1 }, p: 'junk' },
+    'junk', { id: 'b', name: 'B', p: { priceS: 1e308 } }] });
+  assert.equal(s.sets.length, 3);
+  assert.equal(new Set(s.sets.map((x) => x.id)).size, 3);
+  assert.equal(s.active, 'b');
+  assert.equal(s.sets[0].name, '<b>x</b>');           // kept as text; the page escapes it
+  assert.equal(s.sets[0].p.priceS, 7);
+  assert.equal(s.sets[1].name, 'Data set');
+  assert.equal(s.sets[1].note, '');
+  assert.deepEqual(PL.changes(s.sets[1].p), []);
+  assert.equal(s.sets[2].p.priceS, PL.DEFAULTS.priceS);
+  assert.equal(PL.sanitizeStore({ active: 'zz', sets: [{ id: 'q' }] }).active, 'q');
+});
+
+test('waterfall: the steps from price paid add up to the contribution per rental', () => {
+  for (const ls of [0, 0.3]) {
+    const p = PL.clone(PL.DEFAULTS); p.laptopShare = ls;
+    const w = PL.waterfall(p);
+    const sum = w.slice(0, -1).reduce((a, s) => a + s.v, 0);
+    near(sum, PL.unitEconomics(p).contribution, 1e-9);
+    near(w[w.length - 1].v, PL.unitEconomics(p).contribution, 1e-12);
+  }
+});
+
+test('burn: average burn times months to the trough equals the funding need', () => {
+  const r = PL.simulate(PL.clone(PL.DEFAULTS));
+  const b = PL.burn(r);
+  near(b.avg * r.troughMonth, r.fundingNeed, 1e-6);
+  assert.ok(b.peak >= b.avg);
+});
+
+test('two-way grid: NPV never falls when steady conversion rises', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const g = PL.grid(p, 'convSteady', 'maxTurns', 5);
+  assert.equal(g.z.length, g.ys.length);
+  assert.equal(g.z[0].length, g.xs.length);
+  for (const row of g.z) for (let j = 1; j < row.length; j++) assert.ok(row[j] >= row[j - 1] - 1e-6);
+  const d = PL.grid(p, 'delay', 'need', 7);
+  assert.deepEqual(d.xs, [0, 1, 2, 3, 4]);           // whole months, no duplicates
+});
+
+test('payback per automat is its investment over its monthly cash margin', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const r = PL.siteBreakEven(p).rows[0];
+  const u = PL.unitEconomics(p);
+  near(r.paybackMonths * r.margin, p.automatPrice + p.install + p.banksPerAutomat * u.bankCost, 1e-6);
+  assert.ok(r.utilisation > 0 && r.utilisation <= 1);
+});

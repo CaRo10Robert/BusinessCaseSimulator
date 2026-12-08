@@ -6,7 +6,12 @@ Oberfläche und Beschriftungen sind auf Englisch, passend zur Präsentation.
 
 ## Starten
 
-`index.html` im Browser öffnen. Es braucht keinen Server und keinen Build. Eingaben bleiben im Browser gespeichert. Mit „Copy settings“ und „Load settings“ lässt sich ein Stand im Team weitergeben.
+`index.html` im Browser öffnen. Es braucht keinen Server und keinen Build. Die Datei hat zwei Seiten:
+
+- **Results** (`index.html#results`): Kennzahlen, Fächer des kumulierten Cashflows, Business-Case-Tabelle, Tornado, Monte-Carlo, Break-even je Standort, Szenarienvergleich, Plausibilitätsprüfungen.
+- **Settings** (`index.html#settings`): alle Einstellwerte mit dem Startwert daneben. Geänderte Werte sind markiert und lassen sich einzeln zurücksetzen. Mit einem Filter findet man jeden Wert, auf Wunsch nur die geänderten. Darüber werden **Datensätze** verwaltet: anlegen, duplizieren, umbenennen, mit Notiz versehen, löschen, als JSON-Datei exportieren und importieren, als Text kopieren und einfügen.
+
+Datensätze bleiben im Browser gespeichert. Für einen anderen Rechner oder das Team: „Export this set“ oder „Export all sets“, dort „Import file“. Einstellungen, die mit der früheren Version kopiert wurden, lassen sich weiter einfügen; ein früher im Browser gespeicherter Stand erscheint beim ersten Öffnen als eigener Datensatz.
 
 ## Was der Simulator rechnet
 
@@ -24,10 +29,17 @@ Zusätzlich gibt es:
 - Szenarien Worst, Base und Best.
 - Ein Tornado-Diagramm, das zeigt, welche Annahme den NBW am stärksten bewegt.
 - Eine Monte-Carlo-Simulation mit 1.000 Läufen: Fächer des kumulierten Cashflows und Histogramm des NBW.
-- Break-even je Standort.
+- Break-even je Standort mit Auslastung und Amortisation je Automat.
+- Wasserfall je Ausleihe: vom bezahlten Preis über MwSt., Anteil des Standortgebers, Zahlung, Verschleiß und Verlust zum Deckungsbeitrag.
+- Umsatzmix je Jahr (B2C, Events, Werbung, Firmenkunden) mit operativer Marge.
+- Finanzierungsbedarf als Verteilung aus der Monte-Carlo-Simulation: P50, P90, zu beschaffender Betrag mit Sicherheitszuschlag, Burn-Rate, Reichweite.
+- NBW über dem Diskontsatz (NBW-Profil) mit Markierung von Zinssatz und IKV.
+- Heatmap: NBW für zwei frei wählbare Treiber zugleich.
 - Plausibilitätsprüfungen gegen veröffentlichte Werte von Betreibern.
 
-Alle drei Unsicherheitsanalysen hängen an **einer** Tabelle mit Worst- und Best-Werten je Treiber.
+Alle Unsicherheitsanalysen hängen an **einer** Tabelle mit Worst- und Best-Werten je Treiber.
+
+Jeder Abschnitt und jede Kennzahl hat zwei Info-Knöpfe: „i“ erklärt die Methode nach Vorlesung und Literatur, das Regler-Symbol zeigt die verwendeten Einstellwerte. Auf der Seite Settings erklärt ein „i“ an jedem Wert, was er bedeutet, wie man ihn einstellt und was er verändert (Texte in `help.js`).
 
 ## Startwerte
 
@@ -35,9 +47,11 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 
 ## Dateien
 
-- `index.html`: Oberfläche, Diagramme und Tabellen
-- `model.js`: Rechenmodell; läuft im Browser und in Node
+- `index.html`: Oberfläche mit den Seiten Results und Settings, Diagramme und Tabellen
+- `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
+- `help.js`: Erklärungen zu jedem Einstellwert
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
+- `test/browser.html`: führt die Tests im Browser aus, ohne Node.js
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, offene Entscheidungen, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
 - [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten
@@ -48,5 +62,14 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 ```bash
 node --test
 ```
+
+Ohne installiertes Node.js:
+
+- `test/browser.html` im Browser öffnen; die Seite führt dieselben Tests aus und zeigt PASS oder FAIL.
+- Oder die Node-Laufzeit von VS Code nutzen (PowerShell, im Repo):
+
+  ```powershell
+  $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
+  ```
 
 Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions.
