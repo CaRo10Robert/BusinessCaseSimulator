@@ -361,7 +361,40 @@
     return o;
   }
 
+  /* Which settings differ from the defaults: top-level keys, 'sites', and 'ranges.<driver>'. */
+  function changes(p, d = DEFAULTS) {
+    const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+    const out = [];
+    for (const k of Object.keys(d)) {
+      if (k === 'version' || k === 'ranges') continue;
+      if (k === 'sites') { if (JSON.stringify(p.sites) !== JSON.stringify(d.sites)) out.push('sites'); }
+      else if (Array.isArray(d[k])) { if (d[k].some((v, y) => !eq(p[k][y], v))) out.push(k); }
+      else if (typeof d[k] === 'number') { if (!eq(p[k], d[k])) out.push(k); }
+      else if (p[k] !== d[k]) out.push(k);
+    }
+    for (const k of Object.keys(d.ranges)) if (!eq(p.ranges[k][0], d.ranges[k][0]) || !eq(p.ranges[k][1], d.ranges[k][1])) out.push('ranges.' + k);
+    return out;
+  }
+
+  /* Named data sets, as stored in the browser or read from an exported file.
+     Every set's values go through sanitize(); ids are unique; there is always at least one set. */
+  const DEFAULT_SET = 'Base case (deck defaults)';
+  function sanitizeStore(x) {
+    const str = (v, n, def) => (typeof v === 'string' && v.trim() !== '' ? v.slice(0, n) : def);
+    const seen = new Set();
+    const sets = (x && Array.isArray(x.sets) ? x.sets : []).filter((o) => o && typeof o === 'object').slice(0, 200)
+      .map((o, i) => {
+        let id = str(o.id, 40, 's' + i);
+        while (seen.has(id)) id += '-' + i;
+        seen.add(id);
+        return { id, name: str(o.name, 80, 'Data set'), note: str(o.note, 4000, ''), updated: str(o.updated, 40, ''), p: sanitize(o.p) };
+      });
+    if (!sets.length) sets.push({ id: 'base', name: DEFAULT_SET, note: '', updated: '', p: clone(DEFAULTS) });
+    const active = sets.some((s) => s.id === x?.active) ? x.active : sets[0].id;
+    return { active, sets };
+  }
+
   root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, simulate, scenario, tornado, monteCarlo, siteBreakEven,
-    unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt };
+    unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET };
   if (typeof module !== 'undefined') module.exports = root.PL;
 })(typeof window !== 'undefined' ? window : globalThis);

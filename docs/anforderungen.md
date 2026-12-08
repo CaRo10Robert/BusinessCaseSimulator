@@ -45,3 +45,15 @@ Wortlaut der Wahl: „Szenarien Worst/Base/Best, Sensitivität (Tornado), Monte-
 | BC-32 | Randfälle (keine Standorte, 0 Automaten, 0 Kapazität) liefern endliche Zahlen. | `edge inputs stay finite …` |
 | BC-33 | Tabelle per Knopf als TSV nach Excel kopierbar, ganze Zahlen, ohne führendes „=“. | Sicht |
 | BC-34 | Hell und Dunkel, Farben mit dem Validator geprüft; Seite bis 400 px Breite nutzbar. | Sicht |
+
+## Seiten und Datenverwaltung (Auftrag vom 08.12.2026)
+
+Wortlaut: „Eine Seite mit den Einstellwerten und Vorgaben, damit ich alle Simulationsdaten sauber verwalten kann. Dazu eine Seite mit dem Ergebnis der Simulation, wie sie jetzt schon ist.“ Entscheidung vom selben Tag: Nettorechnung bleibt.
+
+| ID | Anforderung | Test |
+| --- | --- | --- |
+| BC-40 | Zwei Seiten in einer Datei: Results (`#results`, Inhalt wie bisher ohne Eingaben) und Settings (`#settings`, alle Eingaben). Keine Server, kein Build. | Sicht; Rendern beider Seiten: Probelauf mit nachgebautem DOM |
+| BC-41 | Settings zeigt zu jedem Wert den Startwert, markiert Abweichungen, setzt einzeln oder alles zurück und filtert nach Text oder „nur geänderte“. | `changes lists the settings that differ from the defaults`; Anzeige: Sicht |
+| BC-42 | Benannte Datensätze mit Notiz: neu (Startwerte), duplizieren, umbenennen (Name eindeutig), löschen (mit Bestätigung, der letzte bleibt). | teilweise: `stored data sets are sanitised …` (eindeutige IDs, nie leer); Bedienung: Probelauf mit nachgebautem DOM |
+| BC-43 | Export eines oder aller Datensätze als JSON-Datei; Import aus Datei oder eingefügtem Text, auch im Format der früheren Version. Importierte Werte laufen durch `PL.sanitize`, Namen werden eindeutig. | teilweise: `stored data sets are sanitised …`; Format der früheren Version: Probelauf mit nachgebautem DOM |
+| BC-44 | Ein im Browser gespeicherter Stand der früheren Version erscheint beim ersten Öffnen als eigener Datensatz. | Probelauf mit nachgebautem DOM |

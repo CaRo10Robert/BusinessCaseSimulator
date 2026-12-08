@@ -179,3 +179,30 @@ test('pasted values of the wrong type fall back to the default', () => {
   assert.equal(s.sites[0].automats, 1);
   assert.equal(PL.bound('priceS', '7.5'), 7.5);
 });
+
+test('changes lists the settings that differ from the defaults', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  assert.deepEqual(PL.changes(p), []);
+  p.priceS = 6; p.events[2] = 9; p.sites[0].rent = 900; p.ranges.need[1] = 0.05; p.tv = false;
+  assert.deepEqual(PL.changes(p).sort(), ['events', 'priceS', 'ranges.need', 'sites', 'tv']);
+  assert.deepEqual(PL.changes(PL.sanitize(JSON.parse(JSON.stringify(PL.DEFAULTS)))), []);
+});
+
+test('stored data sets are sanitised, keep unique ids and never end up empty', () => {
+  assert.deepEqual(PL.sanitizeStore(null).sets.map((s) => s.name), [PL.DEFAULT_SET]);
+  assert.deepEqual(PL.sanitizeStore({ sets: [] }).sets.length, 1);
+  const s = PL.sanitizeStore({ active: 'b', sets: [
+    { id: 'a', name: '<b>x</b>', p: { version: 1, priceS: 7 } },
+    { id: 'a', name: 5, note: { x: 1 }, p: 'junk' },
+    'junk', { id: 'b', name: 'B', p: { priceS: 1e308 } }] });
+  assert.equal(s.sets.length, 3);
+  assert.equal(new Set(s.sets.map((x) => x.id)).size, 3);
+  assert.equal(s.active, 'b');
+  assert.equal(s.sets[0].name, '<b>x</b>');           // kept as text; the page escapes it
+  assert.equal(s.sets[0].p.priceS, 7);
+  assert.equal(s.sets[1].name, 'Data set');
+  assert.equal(s.sets[1].note, '');
+  assert.deepEqual(PL.changes(s.sets[1].p), []);
+  assert.equal(s.sets[2].p.priceS, PL.DEFAULTS.priceS);
+  assert.equal(PL.sanitizeStore({ active: 'zz', sets: [{ id: 'q' }] }).active, 'q');
+});
