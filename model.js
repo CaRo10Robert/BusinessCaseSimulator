@@ -45,7 +45,7 @@
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
     // Valuation
-    rate: 0.08, tv: true,
+    rate: 0.08, tv: true, fundBuffer: 0.20,
     // Uncertain drivers: [worst, best]; base is the input value itself
     ranges: {
       convY1: [0.03, 0.08], convSteady: [0.06, 0.12], need: [0.01, 0.03], pass: [0.35, 0.60],
@@ -309,8 +309,13 @@
       const fixedDay = s.automats * perAutomat(s) / DPM;
       const demand = s.footfall * g * funnel(p) * p.convSteady;
       const forecast = Math.min(demand, capacity(p, s));
+      // Payback of one automat: its investment over its monthly cash margin (contribution less cash cost, no depreciation)
+      const invest = p.automatPrice + p.install + p.banksPerAutomat * u.bankCost;
+      const cashCost = s.rent * p.rentFactor + p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.automatPrice / 12 + p.fieldPerAutomat;
+      const margin = s.automats ? forecast * u.contribution * DPM / s.automats - cashCost : 0;
       return { name: s.name, forecast, breakEven: u.contribution > 0 ? fixedDay / u.contribution : Infinity,
-        demand, fixedDay, perAutomat: s.automats ? forecast / s.automats : 0 };
+        demand, fixedDay, perAutomat: s.automats ? forecast / s.automats : 0,
+        utilisation: capacity(p, s) > 0 ? forecast / capacity(p, s) : 0, margin, paybackMonths: margin > 0 ? invest / margin : Infinity };
     });
     // Network incl. founders, admin, insurance and ongoing marketing (no ops staff, no B2B)
     const overheadDay = (p.founders * p.founderCost + p.adminPerMonth + p.insurancePerYear / 12 + p.mktPerMonth) / DPM;
@@ -322,7 +327,7 @@
 
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
      counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
-  const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare',
+  const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer',
     'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct']);
   const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live']);
   const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1 };
@@ -361,6 +366,40 @@
     return o;
   }
 
+  /* One B2C rental from the price the customer pays to the contribution left over (all per rental, €). */
+  function waterfall(p) {
+    const u = unitEconomics(p), g = u.gross, c = u.bankCost;
+    const steps = [
+      ['Price paid', g, 'total'], ['VAT', -(g - u.rentNet), 'minus'], ['Late fees, kept holds', u.extrasNet, 'plus'],
+      ['Host share', -p.hostShare * u.rentNet, 'minus'], ['Payment fees', -(p.payPct * g + p.payFix), 'minus'],
+      ['Battery wear', -c / p.bankCycles, 'minus'], ['Lost power banks', -p.lossRate * c, 'minus'],
+      ['Energy', -p.energyPerRental, 'minus'], ['Support', -p.supportPerRental, 'minus']
+    ].map(([label, v, kind]) => ({ label, v, kind }));
+    steps.push({ label: 'Contribution', v: u.contribution, kind: 'total' });
+    return steps;
+  }
+
+  /* Average and peak monthly burn until the lowest point of the cumulated cash flow. */
+  function burn(s) {
+    if (!s.troughMonth) return { avg: 0, peak: 0 };
+    const out = s.monthlyCf.slice(0, s.troughMonth);
+    return { avg: s.fundingNeed / s.troughMonth, peak: Math.max(0, -Math.min(...out)) };
+  }
+
+  /* Two-way sensitivity: NPV on a grid of two drivers, each from the lower to the upper end of worst, base and best. */
+  function grid(p, kx, ky, n = 7) {
+    const axis = (k) => {
+      const d = DRIVERS.find((x) => x.key === k), r = p.ranges[k];
+      const lo = Math.min(r[0], r[1], p[k]), hi = Math.max(r[0], r[1], p[k]);
+      let v = Array.from({ length: n }, (_, j) => lo + (hi - lo) * j / (n - 1));
+      if (d.fmt === 'int') v = [...new Set(v.map(Math.round))];
+      return hi > lo ? v : [p[k]];
+    };
+    const xs = axis(kx), ys = axis(ky);
+    const z = ys.map((y) => xs.map((x) => { const q = clone(p); q[kx] = x; q[ky] = y; return simulate(q).npv; }));
+    return { xs, ys, z };
+  }
+
   /* Which settings differ from the defaults: top-level keys, 'sites', and 'ranges.<driver>'. */
   function changes(p, d = DEFAULTS) {
     const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
@@ -395,6 +434,7 @@
   }
 
   root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, simulate, scenario, tornado, monteCarlo, siteBreakEven,
-    unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET };
+    unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET,
+    waterfall, burn, grid };
   if (typeof module !== 'undefined') module.exports = root.PL;
 })(typeof window !== 'undefined' ? window : globalThis);

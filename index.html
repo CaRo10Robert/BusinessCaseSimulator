@@ -15,7 +15,7 @@
    TYPE Public Sans 800 display + Public Sans text
    LAYOUT two pages in one file: #results (navy band with finding and KPIs, chart, sheet) and
    #settings (data sets, then one card per group of settings with its default beside each value) */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#14202e,#e8eef5);--mute:light-dark(#566475,#9fb0c2);--line:light-dark(#dde4ec,#263548);--panel:light-dark(#f2f6fa,#152131);--navy:light-dark(#16263a,#0a121c);--blue:light-dark(#1f78c8,#4f8ff0);--worst:light-dark(#d64550,#ec6a74);--base:light-dark(#1f78c8,#4f8ff0);--best:light-dark(#15803d,#2fbf71);--cyan:#22c3f0}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#14202e,#e8eef5);--mute:light-dark(#566475,#9fb0c2);--line:light-dark(#dde4ec,#263548);--panel:light-dark(#f2f6fa,#152131);--navy:light-dark(#16263a,#0a121c);--blue:light-dark(#1f78c8,#4f8ff0);--worst:light-dark(#d64550,#ec6a74);--base:light-dark(#1f78c8,#4f8ff0);--best:light-dark(#15803d,#2fbf71);--c1:light-dark(#1f78c8,#4f8ff0);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--mid:light-dark(#efefef,#383838);--cyan:#22c3f0}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -179,6 +179,23 @@ tr.chg td.def{color:var(--ink)}
 tr.h.col td{color:var(--mute)}
 tr.h.col td:first-child{color:var(--ink)}
 .focus{display:inline-flex;gap:8px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--blue);border-radius:9px;padding:2px 4px 2px 10px}
+/* More charts: revenue mix (categorical slots 1-4, validated light and dark), heatmap (diverging red-grey-blue) */
+.s1{fill:var(--c1)}.s2{fill:var(--c2)}.s3{fill:var(--c3)}.s4{fill:var(--c4)}
+.legend i.c{width:12px;height:12px;border:0;border-radius:3px}
+.curve{fill:none;stroke:var(--blue);stroke-width:2}
+.dot{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.hc{stroke:var(--bg);stroke-width:2}
+.hb{fill:none;stroke:var(--ink);stroke-width:2.5}
+svg text.cv{font-size:12px;fill:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:8px 0 10px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.mini span{display:block;font-size:13px;color:var(--mute)}
+.mini b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.heatctl{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0 4px}
+.heatctl .fld{width:min(100%,19em)}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.scale i{display:inline-block;width:140px;height:10px;border-radius:3px;background:linear-gradient(90deg,color-mix(in oklab,var(--worst) 80%,var(--mid)),var(--mid),color-mix(in oklab,var(--blue) 80%,var(--mid)))}
+.pib{width:22px;height:22px;margin-left:6px;vertical-align:middle;font-size:12px}
 @media(max-width:700px){.setgrid{grid-template-columns:minmax(0,1fr)}.sep{display:none}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.tr{grid-template-columns:minmax(0,1fr) 8.5em}.tr .tt{grid-column:1/-1;grid-row:2}.ptable td.v input[type=number]{width:5.8em}.sbar{position:static}}
 @media(prefers-reduced-motion:no-preference){.ln.sel{transition:stroke-width .2s}}
@@ -226,9 +243,26 @@ tr.h.col td:first-child{color:var(--ink)}
  </section>
 
  <div class="two">
+  <section aria-labelledby="wf-h"><div class="hd"><h2 id="wf-h">One rental, from price to contribution</h2><span class="ibs" data-info="wf"></span></div><p class="note" id="wf-note"></p><div class="fig" id="wf" style="min-height:330px"><svg role="img" aria-label="Waterfall from the price paid to the contribution per rental"></svg><div class="tip"></div></div></section>
+  <section aria-labelledby="mix-h"><div class="hd"><h2 id="mix-h">Revenue mix and operating margin</h2><span class="ibs" data-info="mix"></span></div><div class="legend" id="mix-leg"></div><div class="fig" id="mix" style="min-height:330px"><svg role="img" aria-label="Cash-in by revenue stream and year, with operating margin"></svg><div class="tip"></div></div><p class="note" id="mix-note"></p></section>
+ </div>
+
+ <div class="two">
   <section aria-labelledby="tor-h"><div class="hd"><h2 id="tor-h">What moves NPV most</h2><span class="ibs" data-info="tor"></span></div><p class="note">Each driver from its worst to its best value, all others at base. Ranges are set on the Settings page.</p><div id="tor"></div></section>
   <section aria-labelledby="mc-h"><div class="hd"><h2 id="mc-h">Monte Carlo, 1,000 runs</h2><span class="ibs" data-info="mc"></span></div><p class="note" id="mc-note"></p><div class="fig" id="hist" style="min-height:300px"><svg role="img" aria-label="Histogram of NPV across Monte Carlo runs"></svg></div></section>
  </div>
+
+ <div class="two">
+  <section aria-labelledby="fund-h"><div class="hd"><h2 id="fund-h">Funding need and runway</h2><span class="ibs" data-info="fund"></span></div><div class="minis" id="fund-k"></div><div class="fig" id="fund" style="min-height:280px"><svg role="img" aria-label="Share of Monte Carlo runs whose funding need stays below each amount"></svg><div class="tip"></div></div><p class="note" id="fund-note"></p></section>
+  <section aria-labelledby="curve-h"><div class="hd"><h2 id="curve-h">NPV against the discount rate</h2><span class="ibs" data-info="curve"></span></div><div class="fig" id="curve" style="min-height:330px"><svg role="img" aria-label="NPV of the selected scenario at discount rates up to 60 percent"></svg><div class="tip"></div></div><p class="note" id="curve-note"></p></section>
+ </div>
+
+ <section aria-labelledby="heat-h">
+  <div class="hd"><h2 id="heat-h">Two drivers at once</h2><span class="ibs" data-info="heat"></span></div>
+  <div class="heatctl"><label class="fld"><span>Across</span><select id="heatX"></select></label><label class="fld"><span>Up</span><select id="heatY"></select></label></div>
+  <div class="fig" id="heat" style="min-height:400px"><svg role="img" aria-label="NPV for combinations of two drivers"></svg><div class="tip"></div></div>
+  <p class="scale"><span>NPV below zero</span><i></i><span>above zero</span><span id="heat-note"></span></p>
+ </section>
 
  <section aria-labelledby="be-h">
   <div class="hd"><h2 id="be-h">Break-even per site</h2><span class="ibs" data-info="be"></span></div>
@@ -329,6 +363,7 @@ tr.h.col td:first-child{color:var(--ink)}
 </section>
 
 <script src="model.js"></script>
+<script src="help.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -392,7 +427,7 @@ function msg(t) { $('#setMsg').textContent = t; clearTimeout(msg.t); msg.t = set
 /* ---------- Settings: groups of fields; each row shows value, default and a reset ---------- */
 const f = (k, l, u = '', st = 1, h = '', min = 0) => ({ k, l, u, st, h, min });
 const GROUPS = [
- { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }] },
+ { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }, f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo')] },
  { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
  { t: 'Sites', sites: true },
  { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5, 'Price the customer pays, incl. VAT'), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', h: 'Ticked: revenue is calculated net of VAT (agreed). Untick only if prices are entered net.', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
@@ -403,9 +438,10 @@ const GROUPS = [
 const LABEL = {};
 GROUPS.forEach((g) => { (g.f || []).forEach((x) => { LABEL[x.k] = x.l; }); (g.years || []).forEach(([k, l]) => { LABEL[k] = l; }); });
 PL.DRIVERS.forEach((d) => { LABEL['ranges.' + d.key] = 'Range: ' + d.label; });
-LABEL.sites = 'Sites';
+LABEL.sites = 'Sites'; LABEL.ranges = 'Uncertainty: worst and best';
 
 const q = (...a) => esc(a.join(' ').toLowerCase());
+const pib = (k, l) => `<button type="button" class="ib pib" data-pinfo="${k}" aria-expanded="false" aria-label="What ${esc(l)} means and changes" title="What this is, how to set it, what it changes">i</button>`;
 const resetBtn = (k, l) => `<button type="button" class="x rs" data-reset="${k}" title="Reset to default" aria-label="Reset ${esc(l)} to default">↺</button>`;
 function fmtDefault(x) {
  const v = D[x.k];
@@ -414,7 +450,7 @@ function fmtDefault(x) {
  return num(v, 4) + (x.u ? ' ' + x.u : '');
 }
 function fieldRow(x, g) {
- const lab = `<label for="f-${x.k}">${x.l}</label>${x.h ? `<small>${x.h}</small>` : ''}`;
+ const lab = `<label for="f-${x.k}">${x.l}</label>${pib(x.k, x.l)}${x.h ? `<small>${x.h}</small>` : ''}`;
  let inp;
  if (x.cb) inp = `<input type="checkbox" id="f-${x.k}" data-k="${x.k}" ${P[x.k] ? 'checked' : ''}>`;
  else {
@@ -424,25 +460,25 @@ function fieldRow(x, g) {
  return `<tr data-ck="${x.k}" data-q="${q(x.l, x.h || '', g.t, x.k)}"><td>${lab}</td><td class="v">${inp}</td><td class="def">${fmtDefault(x)}</td><td class="rc">${resetBtn(x.k, x.l)}</td></tr>`;
 }
 function yearsTable(g) {
- return `<div class="scroll" style="margin-top:14px"><table class="yt"><thead><tr><th>By year</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th></th></tr></thead><tbody>${g.years.map(([k, l]) => `<tr data-ck="${k}" data-q="${q(l, g.t, k)}"><td>${l}<small>Default ${D[k].map((v) => num(v, 2)).join(' · ')}</small></td>${P[k].map((v, y) => `<td><input type="number" id="y-${k}-${y}" data-arr="${k}" data-y="${y}" min="0" step="any" value="${v}" aria-label="${l}, ${2027 + y}"></td>`).join('')}<td class="rc">${resetBtn(k, l)}</td></tr>`).join('')}</tbody></table></div>`;
+ return `<div class="scroll" style="margin-top:14px"><table class="yt"><thead><tr><th>By year</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th></th></tr></thead><tbody>${g.years.map(([k, l]) => `<tr data-ck="${k}" data-q="${q(l, g.t, k)}"><td>${l}${pib(k, l)}<small>Default ${D[k].map((v) => num(v, 2)).join(' · ')}</small></td>${P[k].map((v, y) => `<td><input type="number" id="y-${k}-${y}" data-arr="${k}" data-y="${y}" min="0" step="any" value="${v}" aria-label="${l}, ${2027 + y}"></td>`).join('')}<td class="rc">${resetBtn(k, l)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function sitesCard() {
  const n = (i, k, st) => `<input type="number" id="s-${i}-${k}" data-s="${i}" data-sk="${k}" min="${k === 'live' ? 1 : 0}" step="${st}" value="${P.sites[i][k]}" aria-label="${esc(P.sites[i].name)}: ${k}">`;
  const def = D.sites.map((s) => `${s.name} (${num(s.footfall)}/day, ${s.automats} aut., month ${s.live}, €${num(s.rent)})`).join('; ');
  return `<section class="card wide" data-ck="sites" data-q="${q('sites site passengers footfall automats go-live rent', ...P.sites.map((s) => s.name))}">
-  <div class="cardh"><h2>Sites</h2><span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
+  <div class="cardh"><h2>Sites</h2>${pib('sites', 'Sites')}<span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
   <div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>Passengers a day</th><th>Automats</th><th>Go-live month</th><th>Rent €/automat/month</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="Include ${esc(s.name)}"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}" maxlength="80" aria-label="Site name"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(s.name)}">×</button></td></tr>`).join('')}</tbody></table></div>
   <div class="tools" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addSite">Add site</button></div>
   <p class="note">Passengers a day: passengers or visitors a day (malls: a year ÷ 365). Go-live month: 1 = January 2027. Rent: fixed rent per automat a month. Defaults: ${esc(def)}.</p>
  </section>`;
 }
 function rangesCard() {
- return `<section class="card wide" data-card="ranges"><div class="cardh"><h2>Uncertainty: worst and best</h2><span class="badge" hidden></span></div>
+ return `<section class="card wide" data-card="ranges"><div class="cardh"><h2>Uncertainty: worst and best</h2>${pib('ranges', 'Uncertainty ranges')}<span class="badge" hidden></span></div>
   <p class="note" style="margin-top:0">One table drives the worst and best scenarios, the tornado and the Monte Carlo. Base is the value set above.</p>
   <div class="scroll"><table class="ranges"><thead><tr><th>Driver</th><th>Worst</th><th>Base</th><th>Best</th><th>Default worst – best</th><th></th></tr></thead><tbody>${PL.DRIVERS.map((d) => {
    const m = d.fmt === 'pct' ? 100 : 1;
    const inp = (j) => `<input type="number" id="r-${d.key}-${j}" data-r="${d.key}" data-j="${j}" data-m="${m}" step="any" value="${+(P.ranges[d.key][j] * m).toFixed(4)}" aria-label="${d.label}, ${j ? 'best' : 'worst'}">`;
-   return `<tr data-ck="ranges.${d.key}" data-q="${q(d.label, 'range worst best uncertainty', d.key)}"><td>${d.label}</td><td>${inp(0)}</td><td id="rb-${d.key}"></td><td>${inp(1)}</td><td class="def">${fmtD(d, D.ranges[d.key][0])} – ${fmtD(d, D.ranges[d.key][1])}</td><td class="rc">${resetBtn('ranges.' + d.key, 'range of ' + d.label)}</td></tr>`;
+   return `<tr data-ck="ranges.${d.key}" data-q="${q(d.label, 'range worst best uncertainty', d.key)}"><td>${d.label}${pib('ranges.' + d.key, 'Range: ' + d.label)}</td><td>${inp(0)}</td><td id="rb-${d.key}"></td><td>${inp(1)}</td><td class="def">${fmtD(d, D.ranges[d.key][0])} – ${fmtD(d, D.ranges[d.key][1])}</td><td class="rc">${resetBtn('ranges.' + d.key, 'range of ' + d.label)}</td></tr>`;
   }).join('')}</tbody></table></div></section>`;
 }
 function renderCards() {
@@ -605,6 +641,41 @@ const INFO = {
    'A market share far above a few per cent, or rentals far above benchmarks, needs a reason.'],
   src: [LIT.lecture + ' (top-down and bottom-up)'] }
 };
+Object.assign(INFO, {
+ wf: { t: 'Unit economics per rental', uses: ['priceS', 'vatIncl', 'laptopShare', 'hostShare', 'payPct', 'payFix', 'bankCostS', 'bankCycles', 'lossRate', 'holdS', 'lateShare', 'lateFeeS', 'energyPerRental', 'supportPerRental'],
+  p: ['The contribution per unit is what one sale leaves to pay for fixed cost: price minus VAT and every cost that comes with the sale.',
+   'If it is small, many rentals are needed to cover rent, staff and hardware; if it is negative, more volume makes the loss bigger. Payment fees and the host share are the largest items here.'],
+  src: ['Horngren, Datar, Rajan: Cost Accounting, A Managerial Emphasis (contribution margin)', LIT.lecture] },
+ mix: { t: 'Revenue mix and operating margin', uses: ['priceS', 'events', 'eventPricePerDay', 'adSlots', 'adPricePerDay', 'adCampaigns', 'corp', 'b2bFactor'],
+  p: ['Cash-in by revenue stream of the business model: B2C rentals, events, advertising and corporate accounts. A plan that relies on one uncertain stream is riskier than its total suggests.',
+   'Operating margin here = (cash-in − recurrent cost) ÷ cash-in, before investment. It shows when the running business pays for itself.'],
+  src: ['Osterwalder, Pigneur (2010): Business Model Generation. Wiley (revenue streams)', LIT.lecture + ' (revenue models)'] },
+ fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'ranges'],
+  p: ['The funding need of every Monte Carlo run, sorted: the curve shows the share of runs whose need stays below each amount. P90 means 9 of 10 runs need less.',
+   'Raise = P90 plus the safety buffer. Burn rate = average monthly cash outflow until the lowest point; the runway says how many months of that burn the raise covers.'],
+  src: [LIT.lecture + ' (total risk analysis)', 'Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review'] },
+ curve: { t: 'NPV profile', uses: ['rate', 'tv'],
+  p: ['NPV of the same cash flows at every discount rate. Where the curve crosses zero is the IRR. The steeper the curve, the more the valuation depends on the rate chosen.',
+   'It answers the open question of the rate: read off the NPV at the 8 % cost of capital and at a VC rate of 40–60 %.'],
+  src: [LIT.bma + ', chapter on NPV and other investment criteria (NPV profile)'] },
+ heat: { t: 'Two-way sensitivity', uses: ['ranges'],
+  p: ['NPV for every combination of two drivers, each from the lower to the upper end of its range, all other drivers at base. The tornado moves one driver at a time; this shows how two act together.',
+   'Useful where drivers interact, for example conversion and the capacity per power bank: more demand helps only while capacity is free.'],
+  src: ['Clemen, Reilly: Making Hard Decisions (two-way sensitivity analysis)'] }
+});
+function pinfoHTML(k) {
+ const isRange = k.startsWith('ranges.'), key = isRange ? k.slice(7) : k, h = window.PL_HELP[key];
+ if (!h) return '<p>No description yet.</p>';
+ const d = PL.DRIVERS.find((x) => x.key === key);
+ const usedBy = Object.values(INFO).filter((x) => x.uses.includes(key) || (d && x.uses.includes('ranges'))).map((x) => x.t);
+ let cur = '';
+ if (isRange) cur = `Worst ${fmtD(d, P.ranges[key][0])}, base ${fmtD(d, P[key])}, best ${fmtD(d, P.ranges[key][1])}. Default range ${fmtD(d, D.ranges[key][0])} to ${fmtD(d, D.ranges[key][1])}.`;
+ else if (key in D && key !== 'sites' && key !== 'ranges') cur = `Now ${valText(key, P[key])}; default ${valText(key, D[key])}.`;
+ return `<h4>${isRange ? 'Range: ' : ''}${esc(LABEL[key] && !isRange ? LABEL[key] : d ? d.label : LABEL[key] || key)}</h4>
+  ${isRange ? '<p>The value of this driver in a bad case (worst) and a good case (best). The scenarios, tornado, Monte Carlo and the two-driver heatmap use them.</p>' : ''}
+  <p><b>What it is.</b> ${h.what}</p><p><b>How to set it.</b> ${h.how}</p><p><b>What it changes.</b> ${h.changes}</p>
+  ${cur ? `<p class="src">${cur}</p>` : ''}${usedBy.length ? `<p class="src">Used on the results page in: ${usedBy.join(', ')}.</p>` : ''}`;
+}
 const SLIDERS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const ibHTML = (k) => `<span class="ibs"><button type="button" class="ib" data-lit="${k}" aria-expanded="false" aria-label="Explanation: ${INFO[k].t}" title="Explanation from the literature">i</button><button type="button" class="ib" data-uses="${k}" aria-expanded="false" aria-label="Settings used: ${INFO[k].t}">${SLIDERS}</button></span>`;
 const expandKeys = (keys) => keys.flatMap((k) => (k === 'ranges' ? PL.DRIVERS.map((d) => 'ranges.' + d.key) : [k]));
@@ -683,8 +754,9 @@ function setFocus(k) {
 function render() {
  const sc = { worst: PL.simulate(PL.scenario(P, 'worst')), base: PL.simulate(P), best: PL.simulate(PL.scenario(P, 'best')) };
  const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42), qq = PL.scenario(P, SCN), be = PL.siteBreakEven(qq);
- LAST = { sc, R, mc }; DIRTY = false;
+ LAST = { sc, R, mc, q: qq, be }; DIRTY = false;
  kpis(R, mc, sc.base.gate.plan); finding(R, mc); drawFan(); table(R); tornado(); drawHist(); breakEven(be); compare(sc); plaus(R, be, qq);
+ drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat();
  const n = PL.changes(P).length;
  $('#setchip').innerHTML = `Data set: <b>${esc(cur().name)}</b>${n ? `, ${n} setting${n === 1 ? '' : 's'} changed from defaults` : ', all defaults'} · <a href="#settings">Edit settings</a>`;
  $$('[data-scn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scn === SCN)));
@@ -833,13 +905,13 @@ function breakEven(b) {
  const rows = b.rows;
  const mx = Math.max(1, ...rows.flatMap((r) => [r.demand, r.breakEven].filter(isFinite)));
  const w = (x) => Math.min(100, x / mx * 100);
- $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td></tr></tbody>`;
- $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife} years. Blue: served, pale red: demand above capacity, black tick: break-even.`;
+ $('#be').innerHTML = `<thead><tr><th>Site</th><th style="text-align:left">Served, unserved, break-even</th><th>Served a day</th><th>Break-even a day</th><th>Per automat a day</th><th>Utilisation</th><th>Payback per automat</th><th>Unserved a day</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td><div class="bar"><span class="d" style="width:${w(r.demand)}%"></span><span class="v" style="width:${w(r.forecast)}%"></span>${isFinite(r.breakEven) ? `<span class="be" style="left:${w(r.breakEven)}%"></span>` : ''}</div></td><td>${num(r.forecast)}</td><td class="${r.breakEven > r.forecast ? 'neg' : ''}">${isFinite(r.breakEven) ? num(r.breakEven) : 'never'}</td><td>${num(r.perAutomat)}</td><td>${pct(r.utilisation, 0)}</td><td class="${isFinite(r.paybackMonths) && r.paybackMonths <= 60 ? '' : 'neg'}">${isFinite(r.paybackMonths) ? num(r.paybackMonths, 0) + ' months' : 'never'}</td><td>${num(r.demand - r.forecast)}</td></tr>`).join('')}<tr class="t"><td>Network incl. founders and overhead</td><td></td><td>${num(b.network.served)}</td><td class="${b.network.breakEven > b.network.served ? 'neg' : ''}">${isFinite(b.network.breakEven) ? num(b.network.breakEven) : 'never'}</td><td></td><td></td><td></td><td></td></tr></tbody>`;
+ $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife} years. Blue: served, pale red: demand above capacity, black tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.`;
 }
 
 function compare(sc) {
  const k = ['worst', 'base', 'best'];
- const rows = [['NPV', (r) => eur(r.npv)], ['NPV, five years only', (r) => eur(r.npv5)], ['IRR', irrText], ['Discounted payback', (r) => yrs(r.payback)], ['Funding need', (r) => eur(r.fundingNeed)], ['Lowest cash month', (r) => r.troughMonth || '–'], ['Cash-in 2031', (r) => eur(r.cashIn[4])], ['Cash flow 2031', (r) => eur(r.cf[4])], ['B2C rentals a day, month 36', (r) => num(r.perDay[35])]];
+ const rows = [['NPV', (r) => eur(r.npv)], ['NPV, five years only', (r) => eur(r.npv5)], ['IRR', irrText], ['Discounted payback', (r) => yrs(r.payback)], ['Funding need', (r) => eur(r.fundingNeed)], ['Lowest cash month', (r) => r.troughMonth || '–'], ['Cash-in 2031', (r) => eur(r.cashIn[4])], ['Cash flow 2031', (r) => eur(r.cf[4])], ['Operating margin 2031', (r) => r.cashIn[4] > 0 ? pct((r.cashIn[4] - r.cost[4]) / r.cashIn[4], 0) : '–'], ['Cash flow 2031 ÷ funding need', (r) => r.fundingNeed > 0 ? num(r.cf[4] / r.fundingNeed, 1) + '×' : '–'], ['Contribution per rental', (r) => '€' + r.u.contribution.toFixed(2)], ['Average burn until the lowest point', (r) => eur(PL.burn(r).avg) + ' a month'], ['B2C rentals a day, month 36', (r) => num(r.perDay[35])]];
  $('#cmp').innerHTML = `<thead><tr><th></th>${k.map((x) => `<th>${cap(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, fn]) => `<tr><td>${l}</td>${k.map((x) => `<td>${fn(sc[x])}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
@@ -858,6 +930,153 @@ function plaus(R, b, qq) {
  $('#plaus').innerHTML = items.map(([w, h, t]) => `<div class="${w ? 'warn' : ''}"><b>${w ? '⚠ ' : ''}${h}</b>${t}</div>`).join('');
 }
 
+/* ---------- More charts: waterfall, revenue mix, funding, NPV profile, two-way heatmap ---------- */
+const SERIES = [['B2C rentals', (Y, y) => Y.rentals[y] + Y.extras[y]], ['Events', (Y, y) => Y.events[y]], ['Advertising', (Y, y) => Y.ads[y]], ['Corporate', (Y, y) => Y.corp[y]]];
+$('#mix-leg').innerHTML = SERIES.map(([l], j) => `<span><i class="c" style="background:var(--c${j + 1})"></i>${l}</span>`).join('');
+const dims = (sel) => { const s = $(sel + ' svg'); return [s, s.clientWidth, s.clientHeight]; };
+const tipAttr = (h) => `data-tip="${esc(h)}"`;
+
+function drawWaterfall() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#wf'); if (!W || !H) return;
+ const steps = PL.waterfall(LAST.q), n = steps.length;
+ const m = { l: Math.min(170, W * 0.4), r: 66, t: 4, b: 4 }, bh = (H - m.t - m.b) / n;
+ let run = 0;
+ const bars = steps.map((x) => { const a = x.kind === 'total' ? 0 : run; const b = x.kind === 'total' ? x.v : run + x.v; run = b; return { ...x, a, b }; });
+ const lo = Math.min(0, ...bars.map((x) => Math.min(x.a, x.b))), hi = Math.max(...bars.map((x) => Math.max(x.a, x.b)));
+ const X = (v) => m.l + (v - lo) / (hi - lo || 1) * (W - m.l - m.r);
+ let g = `<line class="zero" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H - m.b}"/>`;
+ bars.forEach((x, i) => {
+  const y = m.t + i * bh, x0 = X(Math.min(x.a, x.b)), w = Math.max(2, Math.abs(X(x.b) - X(x.a)));
+  const cls = x.kind === 'total' ? 'base' : x.kind === 'plus' ? 'best' : 'worst', lab = x.kind === 'total' ? 'lab' : '';
+  const val = (x.kind === 'minus' ? '−' : x.kind === 'plus' ? '+' : '') + '€' + Math.abs(x.v).toFixed(2);
+  g += `<text x="${m.l - 8}" y="${y + bh / 2 + 4}" text-anchor="end" class="${lab}">${x.label}</text><rect class="${cls}" x="${x0}" y="${y + bh * 0.2}" width="${w}" height="${bh * 0.6}" rx="3" ${tipAttr(`${x.label}: <b>${val}</b> per rental`)}/><text x="${x0 + w + 6}" y="${y + bh / 2 + 4}" class="${lab}">${val}</text>`;
+  if (i < n - 1) g += `<line class="vl" x1="${X(x.b)}" x2="${X(x.b)}" y1="${y + bh * 0.8}" y2="${y + bh * 1.2}"/>`;
+ });
+ s.innerHTML = g;
+ $('#wf-note').textContent = `${cap(SCN)} scenario, one B2C rental${LAST.q.laptopShare ? ', average of smartphone and laptop' : ''}. Green adds, red takes away. ${pct(steps[n - 1].v / steps[0].v, 0)} of the price paid is left as contribution to fixed cost.`;
+}
+
+function drawMix() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#mix'); if (!W || !H) return;
+ const R = LAST.R, Y = R.yearly, narrow = W < 520;
+ const m = { l: 56, r: narrow ? 8 : 104, t: 22, b: 46 };
+ const vals = [0, 1, 2, 3, 4].map((y) => SERIES.map(([, f]) => Math.max(0, f(Y, y))));
+ const tot = vals.map((v) => v.reduce((a, b) => a + b, 0));
+ const ticks = niceTicks(0, Math.max(1, ...tot), 4), hi = ticks[ticks.length - 1];
+ const bw = (W - m.l - m.r) / 5, Yp = (v) => m.t + (1 - v / hi) * (H - m.t - m.b);
+ let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
+ g += `<text x="${m.l - 8}" y="${H - 8}" text-anchor="end">Margin</text>`;
+ vals.forEach((v, y) => {
+  let acc = 0; const x = m.l + y * bw + bw * 0.18, w = bw * 0.64;
+  const margin = R.cashIn[y] > 0 ? (R.cashIn[y] - R.cost[y]) / R.cashIn[y] : null;
+  v.forEach((val, j) => {
+   if (val <= 0) return;
+   const y1 = Yp(acc + val), h = Math.max(1, Yp(acc) - y1 - 2);   // 2px surface gap between segments
+   g += `<rect class="s${j + 1}" x="${x}" y="${y1}" width="${w}" height="${h}" rx="2" ${tipAttr(`${2027 + y}, ${SERIES[j][0]}: <b>${eur(val)}</b> (${pct(val / (tot[y] || 1), 0)})`)}/>`;
+   if (y === 4 && !narrow && h >= 14) g += `<text class="lab" x="${x + w + 8}" y="${y1 + h / 2 + 4}">${SERIES[j][0]}</text>`;
+   acc += val;
+  });
+  g += `<text class="lab" x="${x + w / 2}" y="${Yp(tot[y]) - 6}" text-anchor="middle">${eur(tot[y])}</text><text x="${x + w / 2}" y="${H - 27}" text-anchor="middle">${2027 + y}</text><text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" class="${margin !== null && margin < 0 ? 'lab' : ''}">${margin === null ? '–' : pct(margin, 0)}</text>`;
+ });
+ s.innerHTML = g;
+ const b2b = 1 - vals[4][0] / (tot[4] || 1);
+ $('#mix-note').textContent = `${cap(SCN)} scenario. B2B streams make ${pct(b2b, 0)} of cash-in in 2031. Margin = (cash-in − recurrent cost) ÷ cash-in, before investment.`;
+}
+
+function drawFund() {
+ if (!LAST) return;
+ const { mc, R } = LAST, need = [...mc.need].sort((a, b) => a - b), n = need.length;
+ const raise = mc.needP[2] * (1 + P.fundBuffer), b = PL.burn(R);
+ const tiles = [['P50 funding need', eur(mc.needP[1])], ['P90 funding need', eur(mc.needP[2])], [`Raise, P90 + ${pct(P.fundBuffer, 0)}`, eur(raise)],
+  [`Average burn, ${SCN}`, b.avg ? eur(b.avg) + '/mo' : '–'], [`Peak burn, ${SCN}`, b.peak ? eur(b.peak) + '/mo' : '–'], ['Runway of the raise', b.avg ? num(raise / b.avg, 0) + ' months' : '–']];
+ $('#fund-k').innerHTML = tiles.map(([a, v]) => `<div class="mini"><span>${a}</span><b>${v}</b></div>`).join('');
+ $('#fund-note').textContent = `Each Monte Carlo run has its own funding need; the line shows the share of runs that need at most each amount. ${cap(SCN)} scenario: ${eur(R.fundingNeed)}${R.troughMonth ? ', lowest in month ' + R.troughMonth : ''}.`;
+ const [s, W, H] = dims('#fund'); if (!W || !H) return;
+ const m = { l: 44, r: 16, t: 44, b: 28 }, top = Math.max(raise, need[n - 1], R.fundingNeed, 1);
+ const ticks = niceTicks(0, top, W < 520 ? 3 : 5), hi = ticks[ticks.length - 1];
+ const X = (v) => m.l + v / hi * (W - m.l - m.r), Yp = (f) => m.t + (1 - f) * (H - m.t - m.b);
+ let g = [0, 0.5, 1].map((f) => `<line class="${f ? 'grid' : 'zero'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(f)}" y2="${Yp(f)}"/><text x="${m.l - 6}" y="${Yp(f) + 4}" text-anchor="end">${f * 100} %</text>`).join('');
+ g += ticks.map((t) => `<text x="${X(t)}" y="${H - 8}" text-anchor="middle">${eur(t)}</text>`).join('');
+ g += `<path class="curve" d="M${X(0)},${Yp(0)}${need.map((v, i) => `L${X(v).toFixed(1)},${Yp(i / n).toFixed(1)}L${X(v).toFixed(1)},${Yp((i + 1) / n).toFixed(1)}`).join('')}L${X(hi)},${Yp(1)}"/>`;
+ const marks = [['P50', mc.needP[1]], ['P90', mc.needP[2]], ['Raise', raise], [cap(SCN), R.fundingNeed]].sort((a, c) => a[1] - c[1]);
+ marks.forEach(([l, v], j) => { const x = X(v), end = x > W * 0.7; g += `<line class="vl" x1="${x}" x2="${x}" y1="${m.t - 34 + j * 0 + (j % 2) * 16}" y2="${H - m.b}"/><text class="lab" x="${x + (end ? -4 : 4)}" y="${m.t - 26 + (j % 2) * 16}" text-anchor="${end ? 'end' : 'start'}">${l} ${eur(v)}</text>`; });
+ const bins = 60;
+ for (let k = 0; k < bins; k++) {
+  const v = hi * (k + 0.5) / bins, f = need.filter((x) => x <= v).length / n;
+  g += `<rect class="hit" x="${X(hi * k / bins)}" y="${m.t}" width="${(W - m.l - m.r) / bins + 0.5}" height="${H - m.t - m.b}" ${tipAttr(`${pct(f, 0)} of runs need at most <b>${eur(v)}</b>`)}/>`;
+ }
+ s.innerHTML = g;
+}
+
+function drawCurve() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#curve'); if (!W || !H) return;
+ const R = LAST.R, tv = P.tv, from = tv ? 0.03 : 0, to = 0.6, pts = [];
+ for (let r = from; r <= to + 1e-9; r += 0.005) pts.push([r, PL.npvAt(R.cf, r, tv)]);
+ const m = { l: 62, r: 16, t: 16, b: 30 };
+ const ys = pts.map((x) => x[1]).concat(0), ticks = niceTicks(Math.min(...ys), Math.max(...ys), 5), lo = ticks[0], hi = ticks[ticks.length - 1];
+ const X = (r) => m.l + (r - from) / (to - from) * (W - m.l - m.r), Yp = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+ let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
+ for (let r = 0; r <= to + 1e-9; r += 0.1) if (r >= from) g += `<text x="${X(r)}" y="${H - 8}" text-anchor="middle">${Math.round(r * 100)} %</text>`;
+ g += `<path class="curve" d="${pts.map(([r, v], i) => (i ? 'L' : 'M') + X(r).toFixed(1) + ',' + Yp(v).toFixed(1)).join('')}"/>`;
+ if (P.rate >= from && P.rate <= to) { const v = PL.npvAt(R.cf, P.rate, tv), x = X(P.rate), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(v)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(v) - 10}" text-anchor="${end ? 'end' : 'start'}">i = ${pct(P.rate)}: ${eur(v)}</text>`; }
+ if (R.irr !== null && R.irr >= from && R.irr <= to) { const x = X(R.irr), end = x > W * 0.65; g += `<circle class="dot" cx="${x}" cy="${Yp(0)}" r="5"/><text class="lab" x="${x + (end ? -10 : 10)}" y="${Yp(0) + 20}" text-anchor="${end ? 'end' : 'start'}">IRR ${pct(R.irr, 0)}</text>`; }
+ const step = (W - m.l - m.r) / (pts.length - 1);
+ g += pts.map(([r, v]) => `<rect class="hit" x="${X(r) - step / 2}" y="${m.t}" width="${step + 0.5}" height="${H - m.t - m.b}" ${tipAttr(`At ${pct(r)}: NPV <b>${eur(v)}</b>`)}/>`).join('');
+ s.innerHTML = g;
+ $('#curve-note').textContent = `${cap(SCN)} scenario cash flows${tv ? ', with terminal value. The curve starts at 3 %: towards 0 % the terminal value grows without limit' : ', without terminal value'}. ${R.irr !== null && R.irr > to ? 'The IRR, ' + pct(R.irr, 0) + ', lies beyond the chart.' : R.irr === null ? 'No IRR: ' + irrNote(R) + '.' : ''}`;
+}
+
+const HEAT = { x: 'convSteady', y: 'maxTurns' };
+['#heatX', '#heatY'].forEach((id, j) => { $(id).innerHTML = PL.DRIVERS.map((d) => `<option value="${d.key}" ${d.key === (j ? HEAT.y : HEAT.x) ? 'selected' : ''}>${d.label}</option>`).join(''); });
+function onHeat(e) {
+ const isX = e.target.id === 'heatX', other = isX ? 'y' : 'x', v = e.target.value;
+ if (HEAT[other] === v) { HEAT[other] = HEAT[isX ? 'x' : 'y']; $(isX ? '#heatY' : '#heatX').value = HEAT[other]; }
+ HEAT[isX ? 'x' : 'y'] = v; if (LAST) LAST.grid = null; drawHeat();
+}
+$('#heatX').addEventListener('change', onHeat); $('#heatY').addEventListener('change', onHeat);
+function drawHeat() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#heat'); if (!W || !H) return;
+ if (!LAST.grid) LAST.grid = PL.grid(P, HEAT.x, HEAT.y, 7);
+ const { xs, ys, z } = LAST.grid, dx = PL.DRIVERS.find((d) => d.key === HEAT.x), dy = PL.DRIVERS.find((d) => d.key === HEAT.y);
+ const m = { l: 74, r: 8, t: 8, b: 30 }, cw = (W - m.l - m.r) / xs.length, ch = (H - m.t - m.b) / ys.length;
+ const maxAbs = Math.max(1, ...z.flat().map(Math.abs));
+ const near = (arr, v) => arr.reduce((bi, a, i) => (Math.abs(a - v) < Math.abs(arr[bi] - v) ? i : bi), 0);
+ const bx = near(xs, P[HEAT.x]), by = near(ys, P[HEAT.y]);
+ let g = '';
+ ys.forEach((yv, i) => {
+  const y = m.t + (ys.length - 1 - i) * ch;
+  g += `<text x="${m.l - 8}" y="${y + ch / 2 + 4}" text-anchor="end">${fmtD(dy, yv)}</text>`;
+  xs.forEach((xv, j) => {
+   const v = z[i][j], t = Math.round(10 + 70 * Math.abs(v) / maxAbs), x = m.l + j * cw;
+   g += `<rect class="hc" x="${x}" y="${y}" width="${cw}" height="${ch}" style="fill:color-mix(in oklab,var(${v < 0 ? '--worst' : '--blue'}) ${t}%,var(--mid))" ${tipAttr(`${dx.label} ${fmtD(dx, xv)}<br>${dy.label} ${fmtD(dy, yv)}<br>NPV <b>${eur(v)}</b>`)}/>`;
+   if (cw >= 54 && ch >= 22) g += `<text class="cv" x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" pointer-events="none">${eur(v)}</text>`;
+  });
+ });
+ xs.forEach((xv, j) => { g += `<text x="${m.l + j * cw + cw / 2}" y="${H - 8}" text-anchor="middle">${fmtD(dx, xv)}</text>`; });
+ g += `<rect class="hb" x="${m.l + bx * cw + 1}" y="${m.t + (ys.length - 1 - by) * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="2" pointer-events="none"/>`;
+ s.innerHTML = g;
+ $('#heat-note').textContent = `Base data set, all other drivers at base. Outlined: the cell nearest to the base values. Across: ${dx.label}; up: ${dy.label}.`;
+}
+
+/* Hover tooltips for the charts that mark their parts with data-tip */
+for (const id of ['#wf', '#mix', '#fund', '#curve', '#heat']) {
+ const fig = $(id), tipEl = fig.querySelector('.tip');
+ fig.addEventListener('pointermove', (e) => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tipEl.style.display = 'none'; return; }
+  tipEl.innerHTML = t.dataset.tip; tipEl.style.display = 'block';
+  const r = fig.getBoundingClientRect();
+  let x = e.clientX - r.left + 14; if (x + tipEl.offsetWidth > r.width) x = e.clientX - r.left - tipEl.offsetWidth - 14;
+  tipEl.style.left = Math.max(0, x) + 'px'; tipEl.style.top = Math.max(0, e.clientY - r.top - tipEl.offsetHeight - 10) + 'px';
+ });
+ fig.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+ new ResizeObserver(() => { if (LAST) ({ '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
+}
+
 /* ---------- Buttons on both pages ---------- */
 function armed(t, label, fn) {
  if (t.dataset.armed) { delete t.dataset.armed; t.textContent = label; fn(); return; }
@@ -868,13 +1087,14 @@ document.addEventListener('click', (e) => {
  const a = e.target.closest('a[data-focus]');
  if (a) { setFocus(a.dataset.focus); hidePop(); return; }   // the link then opens #settings
  const t = e.target.closest('button');
- if (!e.target.closest('#pop') && !(t && (t.dataset.lit || t.dataset.uses))) hidePop();
+ if (!e.target.closest('#pop') && !(t && (t.dataset.lit || t.dataset.uses || t.dataset.pinfo))) hidePop();
  if (!t) return;
  if (t.dataset.lit || t.dataset.uses) {
   const k = t.dataset.lit || t.dataset.uses;
   if (popFor === t && pinned) hidePop(); else showPop(t, t.dataset.lit ? litHTML(k) : usesHTML(k), true);
   return;
  }
+ if (t.dataset.pinfo) { if (popFor === t && pinned) hidePop(); else showPop(t, pinfoHTML(t.dataset.pinfo), true); return; }
  if (t.classList.contains('pclose')) { hidePop(true); return; }
  if (t.dataset.grp) { const g = t.dataset.grp; fold([g], !FOLD.has(g)); const b = document.querySelector(`[data-grp="${g}"]`); if (b) b.focus(); return; }
  if (t.id === 'bcAll') { fold(BC_GROUPS, !BC_GROUPS.every((g) => FOLD.has(g))); return; }

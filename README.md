@@ -29,10 +29,17 @@ Zusätzlich gibt es:
 - Szenarien Worst, Base und Best.
 - Ein Tornado-Diagramm, das zeigt, welche Annahme den NBW am stärksten bewegt.
 - Eine Monte-Carlo-Simulation mit 1.000 Läufen: Fächer des kumulierten Cashflows und Histogramm des NBW.
-- Break-even je Standort.
+- Break-even je Standort mit Auslastung und Amortisation je Automat.
+- Wasserfall je Ausleihe: vom bezahlten Preis über MwSt., Anteil des Standortgebers, Zahlung, Verschleiß und Verlust zum Deckungsbeitrag.
+- Umsatzmix je Jahr (B2C, Events, Werbung, Firmenkunden) mit operativer Marge.
+- Finanzierungsbedarf als Verteilung aus der Monte-Carlo-Simulation: P50, P90, zu beschaffender Betrag mit Sicherheitszuschlag, Burn-Rate, Reichweite.
+- NBW über dem Diskontsatz (NBW-Profil) mit Markierung von Zinssatz und IKV.
+- Heatmap: NBW für zwei frei wählbare Treiber zugleich.
 - Plausibilitätsprüfungen gegen veröffentlichte Werte von Betreibern.
 
-Alle drei Unsicherheitsanalysen hängen an **einer** Tabelle mit Worst- und Best-Werten je Treiber.
+Alle Unsicherheitsanalysen hängen an **einer** Tabelle mit Worst- und Best-Werten je Treiber.
+
+Jeder Abschnitt und jede Kennzahl hat zwei Info-Knöpfe: „i“ erklärt die Methode nach Vorlesung und Literatur, das Regler-Symbol zeigt die verwendeten Einstellwerte. Auf der Seite Settings erklärt ein „i“ an jedem Wert, was er bedeutet, wie man ihn einstellt und was er verändert (Texte in `help.js`).
 
 ## Startwerte
 
@@ -42,6 +49,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 
 - `index.html`: Oberfläche mit den Seiten Results und Settings, Diagramme und Tabellen
 - `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
+- `help.js`: Erklärungen zu jedem Einstellwert
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
 - `test/browser.html`: führt die Tests im Browser aus, ohne Node.js
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, offene Entscheidungen, nächste Schritte

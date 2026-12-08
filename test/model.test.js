@@ -206,3 +206,38 @@ test('stored data sets are sanitised, keep unique ids and never end up empty', (
   assert.equal(s.sets[2].p.priceS, PL.DEFAULTS.priceS);
   assert.equal(PL.sanitizeStore({ active: 'zz', sets: [{ id: 'q' }] }).active, 'q');
 });
+
+test('waterfall: the steps from price paid add up to the contribution per rental', () => {
+  for (const ls of [0, 0.3]) {
+    const p = PL.clone(PL.DEFAULTS); p.laptopShare = ls;
+    const w = PL.waterfall(p);
+    const sum = w.slice(0, -1).reduce((a, s) => a + s.v, 0);
+    near(sum, PL.unitEconomics(p).contribution, 1e-9);
+    near(w[w.length - 1].v, PL.unitEconomics(p).contribution, 1e-12);
+  }
+});
+
+test('burn: average burn times months to the trough equals the funding need', () => {
+  const r = PL.simulate(PL.clone(PL.DEFAULTS));
+  const b = PL.burn(r);
+  near(b.avg * r.troughMonth, r.fundingNeed, 1e-6);
+  assert.ok(b.peak >= b.avg);
+});
+
+test('two-way grid: NPV never falls when steady conversion rises', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const g = PL.grid(p, 'convSteady', 'maxTurns', 5);
+  assert.equal(g.z.length, g.ys.length);
+  assert.equal(g.z[0].length, g.xs.length);
+  for (const row of g.z) for (let j = 1; j < row.length; j++) assert.ok(row[j] >= row[j - 1] - 1e-6);
+  const d = PL.grid(p, 'delay', 'need', 7);
+  assert.deepEqual(d.xs, [0, 1, 2, 3, 4]);           // whole months, no duplicates
+});
+
+test('payback per automat is its investment over its monthly cash margin', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const r = PL.siteBreakEven(p).rows[0];
+  const u = PL.unitEconomics(p);
+  near(r.paybackMonths * r.margin, p.automatPrice + p.install + p.banksPerAutomat * u.bankCost, 1e-6);
+  assert.ok(r.utilisation > 0 && r.utilisation <= 1);
+});
