@@ -49,6 +49,13 @@ test('yearly and monthly cash flows add up to the same total', () => {
   assert.ok(r.fundingNeed > 0 && r.troughMonth > 0);
 });
 
+test('funding need is the deepest point of the monthly cumulated cash flow', () => {
+  const r = PL.simulate(PL.clone(PL.DEFAULTS));
+  const min = Math.min(...r.cum);
+  near(r.fundingNeed, -min, 1e-6);
+  assert.equal(r.cum[r.troughMonth - 1], min);
+});
+
 test('worst < base < best for NPV and funding need', () => {
   const p = PL.clone(PL.DEFAULTS);
   const [w, b, x] = ['worst', 'base', 'best'].map((k) => PL.simulate(PL.scenario(p, k)));

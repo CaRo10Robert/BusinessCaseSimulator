@@ -38,6 +38,10 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `index.html`: Oberfläche, Diagramme und Tabellen
 - `model.js`: Rechenmodell; läuft im Browser und in Node
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
+- [STATUS.md](STATUS.md): Stand, Ergebnisse, offene Entscheidungen, nächste Schritte
+- [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
+- [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten
+- [docs/reviews.md](docs/reviews.md): Befunde der Reviews und ihre Korrektur
 
 ## Tests
 
