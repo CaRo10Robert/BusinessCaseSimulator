@@ -72,6 +72,8 @@ Wortlaut: „Eine Seite mit den Einstellwerten und Vorgaben, damit ich alle Simu
 
 Entscheidung 1, Wortlaut: „A bleibt Base“ mit dem Zusatz der Empfehlung „Benchmarks C–E zusätzlich als eigene Datensätze“.
 
+Entscheidung 2, Wortlaut: „8 %, VC-Satz als Gegenprobe“. Der Startwert des Diskontsatzes bleibt 8 %; die Gegenprobe zeigt das NBW-Profil (BC-52). Daraus folgt keine neue Anforderung.
+
 | ID | Anforderung | Test |
 | --- | --- | --- |
 | BC-55 | Die Varianten C (Conversion 4,4 %), D (5 Ausleihen je Automat und Tag) und E (Conversion 0,45 %) liegen als importierbare Datensätze in `datasets/kapazitaet-varianten.json`; Base bleibt der Trichter des Decks mit Kapazitätsgrenze. Die Worst/Best-Bandbreite jedes geänderten Treibers ist im selben Verhältnis verschoben wie sein Basiswert, sodass der Basiswert in ihr liegt. | `shipped capacity variants import unchanged and rank below the base case (decision 1)` |

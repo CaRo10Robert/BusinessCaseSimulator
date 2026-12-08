@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 08.12.2026, 16:36 (Systemuhr).
+Stand: 08.12.2026, 17:58 (Systemuhr).
 
 ## Ziel
 
@@ -49,13 +49,14 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Gerechnet mit dem Code von `cfae5
 | Tests ohne Node.js | `test/browser.html` führt die Tests im Browser aus; die Node-Laufzeit von VS Code führt `--test` aus (siehe README). 27 Tests grün. Die Oberfläche wurde mit einem nachgebauten DOM durchgespielt (50 Prüfungen); auf diesem Rechner startet Edge nicht ohne Fenster, Aussehen und Bedienung sind darum noch per Sicht zu prüfen. (Nachtrag 16:36: auf dem Hauptrechner läuft Edge ohne Fenster, die Sichtprüfung ist nachgeholt, siehe unten.) |
 | 16:36 Sichtprüfung | Beide Seiten mit Edge ohne Fenster in Hell, Dunkel und 400 px Breite angesehen (auf diesem Rechner geht das). Sechs Darstellungsfehler gefunden und behoben: Umbruch vor „%“, „1 months“/„1 days“, abgeschnittene Achse „€400k“, „Black line“ im Dunkelmodus, Bindestrich statt Minus, Doppelpunkt am Ende des Settings-Kopfs. Ursache: Zahl und Einheit wurden an zehn Stellen von Hand mit normalem Leerzeichen verbunden, und zwei Funktionen schrieben Einstellwerte doppelt. Jetzt gibt es eine Stelle je Regel (`pct`, `num`, `unit`, `valText`). Schutz: Test `the page joins numbers and units only through its helpers …` in `test/page.test.js` (gegen die alte Seite rot mit 10 Treffern). Anforderung BC-56. |
 | 16:36 Entscheidung 1 | „A bleibt Base“: Trichter des Decks mit Kapazitätsgrenze (2 Umläufe je Powerbank und Tag). Die Benchmark-Varianten C, D und E liegen als Datensätze in `datasets/kapazitaet-varianten.json` (Settings → Import file). Ihre Worst/Best-Bandbreiten sind im selben Verhältnis verschoben wie der Basiswert, sonst läge der Basiswert außerhalb seiner Bandbreite. Monte-Carlo P(NBW > 0) damit: C 98 %, D 57 %, E 46 %. Anforderung BC-55. |
+| 17:58 Entscheidung 2 | „8 %, VC-Satz als Gegenprobe“: Base rechnet mit 8 % (WACC), das Risiko steckt in Szenarien und Monte-Carlo. In der Präsentation zeigt das NBW-Profil die Gegenprobe: auch bei 50 % bleibt der NBW Base positiv (0,7 Mio. €). Keine Code-Änderung nötig. |
 
 ## Offene Entscheidungen
 
 Diese Punkte entscheidet der Auftraggeber. Der Simulator kann jede Variante schon rechnen; offen ist, welche als Base gilt.
 
 1. ~~**Kapazität gegen Trichter.**~~ Entschieden am 08.12.2026: Variante A bleibt Base. Vergleich (Base-Fall, 8 %): A Trichter mit Grenze 10,0 Mio. € NBW, 157 T€ Bedarf, Break-even Monat 21; B ohne Grenze 12,4 Mio. €; C Conversion 4,4 % 6,0 Mio. €, 212 T€, Monat 31; D 5 Ausleihen je Automat 2,1 Mio. €, 363 T€, Monat 50; E Conversion 0,45 % 1,6 Mio. €, 403 T€, Monat 57. Auch D und E bleiben positiv, weil B2B und Werbung tragen; das hängt an Entscheidung 3.
-2. **Diskontsatz.** 8 % entspricht WACC nach Damodaran, VCs rechnen für Start-ups mit 50–70 % (siehe Recherche). Ein VC-Satz zusammen mit Szenarien zählt das Risiko doppelt. NBW bei 25 % und 50 % siehe oben.
+2. ~~**Diskontsatz.**~~ Entschieden am 08.12.2026: 8 % (WACC) im Base-Fall, ein VC-Satz nur als Gegenprobe über das NBW-Profil. Vergleich Base-Fall: 8 % → 10,0 Mio. € (82 % aus dem Endwert), 15 % → 4,6 Mio. €, 25 % → 2,3 Mio. €, 50 % → 0,7 Mio. €; Monte-Carlo P(NBW > 0) bei 50 % noch 99 %.
 3. **Werbepreis.** Das Deck setzt 30 € je Slot und Tag an. Der einzige gefundene Benchmark liegt bei 30 £ je Station und Monat (rund 1,15 € je Station und Tag). Dieser Treiber hat im Worst-Fall den größten Ausschlag (siehe Tornado oben).
 4. ~~**Mehrwertsteuer.**~~ Entschieden am 08.12.2026: Es bleibt bei der Nettorechnung. Der Preis von 5 € ist der Bruttopreis, der Simulator rechnet mit 4,20 € netto. Die 501 T€ im Deck sind brutto.
 5. **Event-Paket.** Folie 5 des Decks nennt 500 € je Tag, die Backup-Folie 2.500 € je Tag für 32 Powerbanks. Startwert ist 500 €.
@@ -63,7 +64,7 @@ Diese Punkte entscheidet der Auftraggeber. Der Simulator kann jede Variante scho
 
 ## Nächste Schritte
 
-1. Entscheidungen 2, 3, 5 und 6 klären, dann Startwerte und Bandbreiten anpassen, am besten je Variante als eigener Datensatz.
+1. Entscheidungen 3, 5 und 6 klären, dann Startwerte und Bandbreiten anpassen, am besten je Variante als eigener Datensatz.
 2. Folien für den Business-Case-Teil der Präsentation entwerfen (Tabelle, Fächer, Tornado, Finanzierungsbedarf).
 3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
