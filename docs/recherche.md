@@ -8,7 +8,7 @@ Abgerufen am 07.12.2026, Bildschirmwerbung und Event-Stationen am 08.12.2026. Di
 | --- | --- | --- | --- |
 | voozaa-Rechner | Rechner eines Franchise-Anbieters für Powerbank-Stationen | Ausleihen je Station; nicht zurückgegebene Powerbanks als einbehaltene Kaution minus Ersatz | 0 % Anteil des Standortgebers, keine Abzinsung |
 | Guesstimate, Causal | Rechnen mit Bandbreiten | Bandbreite statt Einzelwert, Monte-Carlo im Browser, P10/P50/P90 | freie Formeln |
-| @RISK, XLRisk | Monte-Carlo in Excel | Tornado und Histogramm; Abhängigkeit der Treiber (bei uns vereinfacht über einen gemeinsamen Faktor, Entscheidung 6, BC-57) | Korrelationsmatrix je Treiberpaar |
+| @RISK, XLRisk | Monte-Carlo in Excel | Tornado und Histogramm; Verteilungsform je Treiber (Dreieck, Gleichverteilung, Normal, BC-59); Abhängigkeit der Treiber (bei uns vereinfacht über einen gemeinsamen Faktor, Entscheidung 6, BC-57) | Korrelationsmatrix je Treiberpaar |
 | Foresight, LivePlan | Finanzplanung für Start-ups | Szenarien nebeneinander, Finanzierungsbedarf als Reichweite | Bilanz, Konten |
 | Bajie, JUUGO | ROI-Leitfäden von Herstellern | Break-even je Station | Amortisation ohne Hardwarekosten, gemischte Preiseinheiten |
 

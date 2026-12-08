@@ -53,6 +53,11 @@
       lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1.15, 30], b2bFactor: [0.5, 1.5]
     }
   };
+  // Monte Carlo has its own limits per driver [worst side, best side] and a shape: tri, uni or norm.
+  // Start: the worst/best values and the triangle, so the result equals the one before the limits were split.
+  DEFAULTS.mcRanges = JSON.parse(JSON.stringify(DEFAULTS.ranges));
+  DEFAULTS.mcDist = Object.fromEntries(Object.keys(DEFAULTS.ranges).map((k) => [k, 'tri']));
+  const SHAPES = ['tri', 'uni', 'norm'];
 
   const DRIVERS = [
     { key: 'convY1', label: 'Conversion, first 12 months', fmt: 'pct' },
@@ -276,28 +281,38 @@
     return u < fc ? a + Math.sqrt(u * (b - a) * (c - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - c));
   }
 
+  /* One Monte Carlo value from the copula's z: a ≤ c ≤ b are the lower limit, the base value and the upper limit.
+     tri: triangle with its peak at c; uni: even between a and b; norm: median c, a and b the 5 % and 95 % quantiles. */
+  const Z95 = 1.6448536;
+  function draw(shape, z, a, c, b) {
+    if (shape === 'norm') return c + z * (z < 0 ? c - a : b - c) / Z95;
+    const u = phi(z);
+    return shape === 'uni' ? a + u * (b - a) : triangular(u, a, c, b);
+  }
+
   const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());   // Box-Muller
   function phi(z) {                                    // standard normal CDF (Abramowitz-Stegun 7.1.26)
     const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
     const e = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z / 2);
     return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
   }
-  function monteCarlo(p, runs, seed) {
+  /* metrics: optional { name: (simulation) => number } – P10, P50 and P90 of each come back in q. */
+  function monteCarlo(p, runs, seed, metrics = {}) {
     const r = rng(seed);
-    const npv = [], need = [], paths = [];
+    const npv = [], need = [], paths = [], vals = Object.fromEntries(Object.keys(metrics).map((k) => [k, []]));
     for (let k = 0; k < runs; k++) {
       // One common factor for all drivers (Gaussian copula): mcCorr 0 = independent, 1 = every
       // driver at the same quantile. Low draws lean towards each driver's worst value.
       const q = clone(p), rho = p.mcCorr, z0 = normal(r);
       for (const d of DRIVERS) {
-        const [w, b] = p.ranges[d.key];
-        const u = phi(Math.sqrt(rho) * z0 + Math.sqrt(1 - rho) * normal(r));
-        let x = triangular(w > b ? 1 - u : u, Math.min(w, b, p[d.key]), p[d.key], Math.max(w, b, p[d.key]));
-        if (d.fmt === 'int') x = Math.round(x);
-        q[d.key] = x;
+        const [w, b] = p.mcRanges[d.key], c = p[d.key];
+        const z = Math.sqrt(rho) * z0 + Math.sqrt(1 - rho) * normal(r);
+        const x = draw(p.mcDist[d.key], w > b ? -z : z, Math.min(w, b, c), c, Math.max(w, b, c));
+        q[d.key] = clampToBound(d.key, x);
       }
       const s = simulate(q);
       npv.push(s.npv); need.push(s.fundingNeed); paths.push(s.cum);
+      for (const k in vals) vals[k].push(metrics[k](s));
     }
     const pct = (arr, x) => { const a = [...arr].sort((m, n) => m - n); return a[Math.min(a.length - 1, Math.floor(x * a.length))]; };
     const fan = { p10: [], p50: [], p90: [] };
@@ -306,7 +321,8 @@
       fan.p10.push(pct(col, 0.1)); fan.p50.push(pct(col, 0.5)); fan.p90.push(pct(col, 0.9));
     }
     return { npv, need, fan, pPositive: npv.filter((x) => x > 0).length / runs,
-      npvP: [pct(npv, 0.1), pct(npv, 0.5), pct(npv, 0.9)], needP: [pct(need, 0.1), pct(need, 0.5), pct(need, 0.9)] };
+      npvP: [pct(npv, 0.1), pct(npv, 0.5), pct(npv, 0.9)], needP: [pct(need, 0.1), pct(need, 0.5), pct(need, 0.9)],
+      q: Object.fromEntries(Object.entries(vals).map(([k, a]) => [k, [pct(a, 0.1), pct(a, 0.5), pct(a, 0.9)]])) };
   }
 
   function siteBreakEven(p) {                          // steady state, year 3 footfall
@@ -345,9 +361,12 @@
     let v = Number(x);
     if (!Number.isFinite(v)) return NaN;
     if (INT.has(k)) v = Math.round(v);
-    const hi = SHARE.has(k) ? 1 : k === 'rate' ? 2 : k === 'adSlots' ? 12 : 1e7;
-    return v < (MIN[k] ?? 0) || v > hi ? NaN : v;
+    const [lo, hi] = limits(k);
+    return v < lo || v > hi ? NaN : v;
   }
+  const limits = (k) => [MIN[k] ?? 0, SHARE.has(k) ? 1 : k === 'rate' ? 2 : k === 'adSlots' ? 12 : 1e7];
+  // A drawn value outside the allowed values is set to the nearest allowed one (a normal draw can leave them).
+  const clampToBound = (k, x) => { const [lo, hi] = limits(k); return bound(k, Math.min(hi, Math.max(lo, x))); };
 
   /* Settings pasted by a user: known keys only, each with the default's type and bound(). */
   function sanitize(s) {
@@ -356,7 +375,7 @@
     const n = (k, x, def) => { const v = bound(k, x); return Number.isNaN(v) ? def : v; };
     const flag = (x, def) => (typeof x === 'boolean' ? x : def);
     for (const k of Object.keys(d)) {
-      if (!(k in s) || k === 'sites' || k === 'ranges' || k === 'version') continue;
+      if (!(k in s) || k === 'sites' || k === 'ranges' || k === 'mcRanges' || k === 'mcDist' || k === 'version') continue;
       if (typeof d[k] === 'number') o[k] = n(k, s[k], d[k]);
       else if (typeof d[k] === 'boolean') o[k] = flag(s[k], d[k]);
       else if (Array.isArray(d[k]) && Array.isArray(s[k])) o[k] = d[k].map((def, y) => n(k, s[k][y], def));
@@ -366,11 +385,17 @@
         name: String(x.name ?? 'Site').slice(0, 80), footfall: n('footfall', x.footfall, 0), automats: n('automats', x.automats, 1),
         live: n('live', x.live, 1), rent: n('rent', x.rent, 0), on: flag(x.on, true) }));
     }
-    if (s.ranges && typeof s.ranges === 'object') {
-      for (const k of Object.keys(d.ranges)) {
-        const r = s.ranges[k];
-        if (Array.isArray(r)) o.ranges[k] = [0, 1].map((j) => n(k, r[j], d.ranges[k][j]));
+    for (const rk of ['ranges', 'mcRanges']) {
+      // Monte Carlo limits start at the data set's own worst/best; missing or invalid ones stay there (BC-59)
+      if (rk === 'mcRanges') o.mcRanges = clone(o.ranges);
+      if (!s[rk] || typeof s[rk] !== 'object') continue;
+      for (const k of Object.keys(d[rk])) {
+        const r = s[rk][k];
+        if (Array.isArray(r)) o[rk][k] = [0, 1].map((j) => n(k, r[j], o[rk][k][j]));
       }
+    }
+    if (s.mcDist && typeof s.mcDist === 'object') {
+      for (const k of Object.keys(d.mcDist)) if (SHAPES.includes(s.mcDist[k])) o.mcDist[k] = s.mcDist[k];
     }
     return o;
   }
@@ -414,13 +439,16 @@
     const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
     const out = [];
     for (const k of Object.keys(d)) {
-      if (k === 'version' || k === 'ranges') continue;
+      if (k === 'version' || k === 'ranges' || k === 'mcRanges' || k === 'mcDist') continue;
       if (k === 'sites') { if (JSON.stringify(p.sites) !== JSON.stringify(d.sites)) out.push('sites'); }
       else if (Array.isArray(d[k])) { if (d[k].some((v, y) => !eq(p[k][y], v))) out.push(k); }
       else if (typeof d[k] === 'number') { if (!eq(p[k], d[k])) out.push(k); }
       else if (p[k] !== d[k]) out.push(k);
     }
-    for (const k of Object.keys(d.ranges)) if (!eq(p.ranges[k][0], d.ranges[k][0]) || !eq(p.ranges[k][1], d.ranges[k][1])) out.push('ranges.' + k);
+    for (const r of ['ranges', 'mcRanges']) {
+      for (const k of Object.keys(d[r])) if (!eq(p[r][k][0], d[r][k][0]) || !eq(p[r][k][1], d[r][k][1])) out.push(r + '.' + k);
+    }
+    for (const k of Object.keys(d.mcDist)) if (p.mcDist[k] !== d.mcDist[k]) out.push('mcDist.' + k);
     return out;
   }
 
@@ -442,7 +470,7 @@
     return { active, sets };
   }
 
-  root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, simulate, scenario, tornado, monteCarlo, siteBreakEven,
+  root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, SHAPES, simulate, scenario, tornado, monteCarlo, draw, siteBreakEven,
     unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET,
     waterfall, burn, grid };
   if (typeof module !== 'undefined') module.exports = root.PL;

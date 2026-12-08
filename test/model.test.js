@@ -254,3 +254,82 @@ test('Monte Carlo: a higher correlation of drivers widens the spread', () => {
   assert.equal(PL.bound('mcCorr', 0.3), 0.3);
 });
 
+
+test('Monte Carlo draws: quantiles of triangle, uniform and normal', () => {
+  // draw(shape, z, a, c, b): z standard normal from the copula, a ≤ c ≤ b the limits and the base value
+  near(PL.draw('tri', -8, 1, 2, 4), 1, 1e-6);
+  near(PL.draw('tri', 8, 1, 2, 4), 4, 1e-6);
+  near(PL.draw('uni', 0, 1, 2, 4), 2.5, 1e-6);
+  near(PL.draw('uni', -8, 1, 2, 4), 1, 1e-6);
+  near(PL.draw('norm', 0, 1, 2, 4), 2, 1e-9);                 // median at base
+  near(PL.draw('norm', -1.6449, 1, 2, 4), 1, 1e-3);           // limits are the 5 % and 95 % quantiles
+  near(PL.draw('norm', 1.6449, 1, 2, 4), 4, 1e-3);
+  assert.ok(PL.draw('norm', -3, 1, 2, 4) < 1 && PL.draw('norm', 3, 1, 2, 4) > 4, 'normal draws may leave the limits');
+});
+
+test('Monte Carlo with default limits and shapes gives the earlier result', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  assert.deepEqual(p.mcRanges, p.ranges);
+  assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
+  const m = PL.monteCarlo(p, 1000, 42);
+  assert.equal(m.pPositive, 0.954);
+  assert.deepEqual(m.npvP.map(Math.round), [1097252, 6015800, 12050750]);
+  // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
+  const q = PL.clone(p);
+  q.mcRanges.need = [0.019, 0.021];
+  assert.notDeepEqual(PL.monteCarlo(q, 1000, 42).npvP, m.npvP, 'limits');
+  assert.equal(PL.simulate(PL.scenario(q, 'worst')).npv, PL.simulate(PL.scenario(p, 'worst')).npv);
+  // The shape alone changes the draws
+  const u = PL.clone(p);
+  u.mcDist.need = 'uni';
+  assert.notDeepEqual(PL.monteCarlo(u, 1000, 42).npvP, m.npvP, 'shape');
+});
+
+test('pasted Monte Carlo limits and shapes are sanitised', () => {
+  const s = PL.sanitize({ mcDist: { need: 'norm', pass: 'foo', nope: 'uni' }, mcRanges: { need: [0.005, 2], pass: 'x' } });
+  assert.equal(s.mcDist.need, 'norm');
+  assert.equal(s.mcDist.pass, 'tri');
+  assert.ok(!('nope' in s.mcDist));
+  assert.deepEqual(s.mcRanges.need, [0.005, PL.DEFAULTS.mcRanges.need[1]]);
+  assert.deepEqual(s.mcRanges.pass, PL.DEFAULTS.mcRanges.pass);
+  assert.deepEqual(PL.changes(PL.clone(PL.DEFAULTS)), []);
+  assert.deepEqual(PL.changes(s).sort(), ['mcDist.need', 'mcRanges.need']);
+  // Without own limits the Monte Carlo starts at the pasted worst/best
+  assert.deepEqual(PL.sanitize({ ranges: { need: [0.04, 0.2] } }).mcRanges.need, [0.04, 0.2]);
+  assert.deepEqual(PL.sanitize({ ranges: { need: [0.04, 0.2] }, mcRanges: { need: ['x', 0.3] } }).mcRanges.need, [0.04, 0.3]);
+});
+
+test('Monte Carlo reports median and P10–P90 for extra metrics', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  const m = PL.monteCarlo(p, 300, 7, { npv: (s) => s.npv, irr: (s) => s.irr ?? -Infinity });
+  assert.deepEqual(m.q.npv, m.npvP);
+  assert.equal(m.q.irr.length, 3);
+  assert.ok(m.q.irr[0] <= m.q.irr[1] && m.q.irr[1] <= m.q.irr[2]);
+});
+
+test('Monte Carlo limits that do not include base are widened to base', () => {
+  // Uniform draws of 'need' (base 2 %) between the given limits; returns the lowest and highest draw
+  const span = (limits) => {
+    const p = PL.clone(PL.DEFAULTS), need = [];
+    p.mcRanges.need = limits;
+    p.mcDist.need = 'uni';
+    PL.monteCarlo(p, 200, 5, { need: (s) => { need.push(s.p.need); return 0; } });
+    return [Math.min(...need), Math.max(...need)];
+  };
+  const [lo1, hi1] = span([0.005, 0.01]);   // base above both limits: uniform from 0.5 % to 2 %
+  assert.ok(lo1 >= 0.005 && hi1 <= 0.02 && hi1 > 0.015, `below base: ${lo1}–${hi1}`);
+  const [lo2, hi2] = span([0.05, 0.1]);     // base below both limits: uniform from 2 % to 10 %
+  assert.ok(lo2 >= 0.02 && lo2 < 0.025 && hi2 <= 0.1, `above base: ${lo2}–${hi2}`);
+});
+
+test('a normal Monte Carlo draw outside the allowed values is set to the nearest allowed value', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  p.mcDist.need = 'norm';
+  p.mcRanges.need = [0.001, 0.9];          // wide: a few per cent of the draws fall below 0 % or above 100 %
+  p.mcDist.delay = 'norm';
+  p.mcRanges.delay = [12, 0];
+  const need = [], delay = [];
+  PL.monteCarlo(p, 300, 3, { need: (s) => need.push(s.p.need), delay: (s) => delay.push(s.p.delay) });
+  assert.ok(Math.min(...need) >= 0 && Math.max(...need) <= 1, `need ${Math.min(...need)}–${Math.max(...need)}`);
+  assert.ok(delay.every((x) => Number.isInteger(x) && x >= 0), 'delay');
+});

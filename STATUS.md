@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 08.12.2026, 21:02 (Systemuhr).
+Stand: 08.12.2026, 22:56 (Systemuhr).
 
 ## Ziel
 
@@ -55,6 +55,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Ent
 | 18:08 Entscheidung 3 | „10 €, Bandbreite 1,15–30 €“: Startwert und Bandbreite in `model.js` geändert, Texte in Settings, Hilfe und Plausibilitätsprüfung auf die Herleitung über Tausend-Kontakt-Preise umgestellt, Quellen ergänzt. Die Vergleichsdatensätze C–E enthalten jetzt nur noch ihre eigenen Werte; alles andere kommt beim Import aus den aktuellen Startwerten, damit sie bei geänderten Startwerten nicht veralten (Test prüft das, gegen die alte Datei rot). Ergebnistabelle neu gerechnet. |
 | 20:48 Entscheidung 5 | „500 € bleibt, Backup-Folie angleichen“: Startwert unverändert; Hilfe, Plausibilitätsprüfung und Quellen nennen jetzt die Marktpreise. Aufgabe fürs Deck: Backup-Folie auf 500 € je Tag ändern. |
 | 21:02 Entscheidung 6 | „Eine Einstellung ρ, Start 0,5“: `model.js` zieht die Treiber über einen gemeinsamen Faktor; neue Einstellung „Correlation of drivers (Monte Carlo)“ unter Valuation, Hilfe und Info-Texte angepasst. Test `Monte Carlo: a higher correlation of drivers widens the spread` (vorher rot). Monte-Carlo-Zahlen in „Ergebnisse“ neu gerechnet. |
+| 22:56 Settings und Monte Carlo | Auftrag vom Abend: KPI-Zeile auf Settings entfernt; Settings in Clustern Costs, B2C, B2B, Best case / worst case, Monte Carlo, Valuation (BC-58). Monte Carlo mit eigenen Grenzen und Verteilungsform je Treiber (Dreieck, Gleichverteilung, Normal mit Grenzen als 5-/95-%-Quantil, BC-59). Startwerte = Worst/Best und Dreieck, deshalb bleiben alle Ergebnisse unten gleich (Test prüft 95,4 % und P10/P50/P90 exakt). Szenarienvergleich mit Spalte Monte Carlo: Median und P10–P90 je Zeile (BC-60). Ein Datensatz ohne eigene MC-Grenzen startet mit seinen Worst/Best-Werten. Zwei unabhängige Reviews mit Ausführen: alle Befunde behoben, u. a. Tests, die falsche Grenzen, eine übergangene Form, fehlendes Kappen und fehlende Erweiterung bis zum Basiswert nicht erkannten (jetzt je in einer Kopie rot gesehen), ein „[object Object]“ im Info-Fenster der MC-Karte (Regel nach Werttyp, alle 99 Info-Fenster in Edge geprüft) und `notDeepEqual` in der Browser-Testseite (neuer Test gleicht die assert-Methoden ab). Sprachwahl Deutsch/Englisch folgt als BC-61 in einem eigenen PR. |
 
 ## Entscheidungen zum Modell
 
@@ -69,14 +70,14 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Alle sechs Entscheidungen sind getroffen. Offen fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
-2. Folien für den Business-Case-Teil der Präsentation entwerfen (Tabelle, Fächer, Tornado, Finanzierungsbedarf).
+1. Sprachwahl Deutsch/Englisch (BC-61) als eigener PR nach dem Merge des PR „Settings in Clustern, Monte Carlo je Treiber“.
+2. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
 3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (30 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (38 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Namen aus dem Team, keine Matrikelnummern.

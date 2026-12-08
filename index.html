@@ -139,7 +139,8 @@ td.neg{color:var(--worst)}
 .card{border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px}
 .card.wide{grid-column:1/-1}
 .cardh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.cardh h2{margin:0;font-size:21px}
+.cardh h3{margin:0;font-size:21px}
+.cl{margin-bottom:32px}#cmp small{display:block;color:var(--mute);font-size:13px;font-weight:400}.cl>h2{margin:0 0 12px}
 .badge{font-size:12px;font-weight:600;background:var(--blue);color:#fff;border-radius:99px;padding:2px 9px}
 .ptable td{vertical-align:middle}
 .ptable td small,.yt td small,.ranges td small{display:block;color:var(--mute);font-size:13px;line-height:1.3;white-space:normal}
@@ -221,8 +222,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
   </div>
 
   <div id="h-settings" hidden>
-   <p class="lead">Every value the simulation uses, with its default beside it. Keep variants as named data sets, export them as files and import them on another computer. Below: the base case with the active data set.</p>
-   <div class="kpis" id="live"></div>
+   <p class="lead">Every value the simulation uses, with its default beside it. Keep variants as named data sets, export them as files and import them on another computer.</p>
   </div>
  </div>
 </header>
@@ -311,7 +311,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
   <a class="btn sm" href="#results">See results</a>
  </div>
 
- <div class="cards" id="cards"></div>
+ <div id="cards"></div>
  <p class="note" id="noHit" hidden>No setting matches.</p>
 </main>
 
@@ -329,7 +329,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
      <li><b>IRR:</b> the rate at which that NPV is zero. It exists only if cash flow starts negative and turns positive exactly once; with a terminal value only rates above 0 are defined.</li>
      <li><b>Discounted payback:</b> the point after which the cumulated discounted cash flow stays at or above zero, interpolated within the year, without terminal value.</li>
      <li><b>Funding need:</b> the lowest point of the monthly cumulated cash flow. Seed rounds run €1–4m, pre-seed below €1m (dealroom, lecture).</li>
-     <li><b>Uncertainty:</b> one table of worst and best values drives the scenarios, the tornado and the Monte Carlo (triangular distribution worst–base–best, drivers linked by one common factor with correlation ρ, default 0.5; seed 42). Independent drivers (ρ = 0) narrow the spread; the worst scenario is all drivers at worst at once.</li>
+     <li><b>Uncertainty:</b> worst and best values drive the scenarios and the tornado; the Monte Carlo draws each driver between its own limits with a shape set per driver (triangle by default, uniform or normal), drivers linked by one common factor with correlation ρ, default 0.5; seed 42). Independent drivers (ρ = 0) narrow the spread; the worst scenario is all drivers at worst at once.</li>
      <li>Allowed values are the same whether typed, pasted or imported: shares 0–100 %, counts as whole numbers; a rejected value is outlined in red and the last valid one stays.</li>
      <li>Pre-tax, nominal euros. No working capital, financing cost or depreciation in the cash flow. Card holds count as revenue only when kept.</li>
     </ul>
@@ -431,7 +431,8 @@ function msg(t) { $('#setMsg').textContent = t; clearTimeout(msg.t); msg.t = set
 /* ---------- Settings: groups of fields; each row shows value, default and a reset ---------- */
 const f = (k, l, u = '', st = 1, h = '', min = 0) => ({ k, l, u, st, h, min });
 const GROUPS = [
- { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }, f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo'), f('mcCorr', 'Correlation of drivers (Monte Carlo)', '', 0.1, '0 = independent, 1 = all drivers equally good or bad')] },
+ { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }] },
+ { t: 'Monte Carlo', f: [f('mcCorr', 'Correlation of drivers', '', 0.1, '0 = independent, 1 = all drivers equally good or bad'), f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo')] },
  { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
  { t: 'Sites', sites: true },
  { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5, 'Price the customer pays, incl. VAT'), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', h: 'Ticked: revenue is calculated net of VAT (agreed). Untick only if prices are entered net.', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
@@ -441,8 +442,9 @@ const GROUPS = [
 ];
 const LABEL = {};
 GROUPS.forEach((g) => { (g.f || []).forEach((x) => { LABEL[x.k] = x.l; }); (g.years || []).forEach(([k, l]) => { LABEL[k] = l; }); });
-PL.DRIVERS.forEach((d) => { LABEL['ranges.' + d.key] = 'Range: ' + d.label; });
-LABEL.sites = 'Sites'; LABEL.ranges = 'Uncertainty: worst and best';
+PL.DRIVERS.forEach((d) => { LABEL['ranges.' + d.key] = 'Range: ' + d.label; LABEL['mcRanges.' + d.key] = 'Monte Carlo limits: ' + d.label; LABEL['mcDist.' + d.key] = 'Monte Carlo shape: ' + d.label; });
+LABEL.sites = 'Sites'; LABEL.ranges = 'Uncertainty: worst and best'; LABEL.mcRanges = 'Monte Carlo: limits and shape';
+const SHAPE = { tri: 'triangle', uni: 'uniform', norm: 'normal' };
 
 const q = (...a) => esc(a.join(' ').toLowerCase());
 const pib = (k, l) => `<button type="button" class="ib pib" data-pinfo="${k}" aria-expanded="false" aria-label="What ${esc(l)} means and changes" title="What this is, how to set it, what it changes">i</button>`;
@@ -465,26 +467,44 @@ function sitesCard() {
  const n = (i, k, st) => `<input type="number" id="s-${i}-${k}" data-s="${i}" data-sk="${k}" min="${k === 'live' ? 1 : 0}" step="${st}" value="${P.sites[i][k]}" aria-label="${esc(P.sites[i].name)}: ${k}">`;
  const def = D.sites.map((s) => `${s.name} (${num(s.footfall)}/day, ${s.automats} aut., month ${s.live}, €${num(s.rent)})`).join('; ');
  return `<section class="card wide" data-ck="sites" data-q="${q('sites site passengers footfall automats go-live rent', ...P.sites.map((s) => s.name))}">
-  <div class="cardh"><h2>Sites</h2>${pib('sites', 'Sites')}<span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
+  <div class="cardh"><h3>Sites</h3>${pib('sites', 'Sites')}<span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
   <div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>Passengers a day</th><th>Automats</th><th>Go-live month</th><th>Rent €/automat/month</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="Include ${esc(s.name)}"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}" maxlength="80" aria-label="Site name"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(s.name)}">×</button></td></tr>`).join('')}</tbody></table></div>
   <div class="tools" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addSite">Add site</button></div>
   <p class="note">Passengers a day: passengers or visitors a day (malls: a year ÷ 365). Go-live month: 1 = January 2027. Rent: fixed rent per automat a month. Defaults: ${esc(def)}.</p>
  </section>`;
 }
 function rangesCard() {
- return `<section class="card wide" data-card="ranges"><div class="cardh"><h2>Uncertainty: worst and best</h2>${pib('ranges', 'Uncertainty ranges')}<span class="badge" hidden></span></div>
-  <p class="note" style="margin-top:0">One table drives the worst and best scenarios, the tornado and the Monte Carlo. Base is the value set above.</p>
+ return `<section class="card wide" data-card="ranges"><div class="cardh"><h3>Uncertainty: worst and best</h3>${pib('ranges', 'Uncertainty ranges')}<span class="badge" hidden></span></div>
+  <p class="note" style="margin-top:0">Worst and best drive the scenarios, the tornado and the two-driver heatmap. Base is the value set above. The Monte Carlo has its own limits below.</p>
   <div class="scroll"><table class="ranges"><thead><tr><th>Driver</th><th>Worst</th><th>Base</th><th>Best</th><th>Default worst – best</th><th></th></tr></thead><tbody>${PL.DRIVERS.map((d) => {
    const m = d.fmt === 'pct' ? 100 : 1;
    const inp = (j) => `<input type="number" id="r-${d.key}-${j}" data-r="${d.key}" data-j="${j}" data-m="${m}" step="any" value="${+(P.ranges[d.key][j] * m).toFixed(4)}" aria-label="${d.label}, ${j ? 'best' : 'worst'}">`;
    return `<tr data-ck="ranges.${d.key}" data-q="${q(d.label, 'range worst best uncertainty', d.key)}"><td>${d.label}${pib('ranges.' + d.key, 'Range: ' + d.label)}</td><td>${inp(0)}</td><td id="rb-${d.key}"></td><td>${inp(1)}</td><td class="def">${fmtD(d, D.ranges[d.key][0])} – ${fmtD(d, D.ranges[d.key][1])}</td><td class="rc">${resetBtn('ranges.' + d.key, 'range of ' + d.label)}</td></tr>`;
   }).join('')}</tbody></table></div></section>`;
 }
-function renderCards() {
- $('#cards').innerHTML = GROUPS.map((g) => g.sites ? sitesCard() : `<section class="card${g.years ? ' wide' : ''}" data-card="${g.t}"><div class="cardh"><h2>${g.t}</h2><span class="badge" hidden></span></div>
+const PRESETS = '<div class="presets"><button type="button" class="btn ghost sm" data-rate="0.08">8 % WACC</button><button type="button" class="btn ghost sm" data-rate="0.25">25 %</button><button type="button" class="btn ghost sm" data-rate="0.5">50 % VC</button></div>';
+// Settings page order (BC-58): cluster title and its cards; 'ranges' and 'mcRanges' are the two driver tables
+const CLUSTERS = [['Costs', ['One-off investment', 'Running cost']], ['B2C', ['Demand funnel', 'Prices and returns', 'Sites']], ['B2B', ['B2B revenue']], ['Best case / worst case', ['ranges']], ['Monte Carlo', ['Monte Carlo', 'mcRanges']], ['Valuation', ['Valuation']]];
+function mcCard() {
+ return `<section class="card wide" data-card="mcRanges"><div class="cardh"><h3>Monte Carlo: limits and shape per driver</h3>${pib('mcRanges', 'Monte Carlo limits')}<span class="badge" hidden></span></div>
+  <p class="note" style="margin-top:0">Each of the 1,000 runs draws every driver between its limits. Triangle: peak at base. Uniform: every value between the limits equally likely. Normal: median at base, the limits are the 5 % and 95 % quantiles, so for each driver one draw in ten lies outside them; shares stay within 0–100 %. Start: the worst and best values, triangle.</p>
+  <div class="scroll"><table class="ranges"><thead><tr><th>Driver</th><th>Limit, worst side</th><th>Base</th><th>Limit, best side</th><th>Shape</th><th>Default</th><th></th></tr></thead><tbody>${PL.DRIVERS.map((d) => {
+   const m = d.fmt === 'pct' ? 100 : 1;
+   const inp = (j) => `<input type="number" id="m-${d.key}-${j}" data-mr="${d.key}" data-j="${j}" data-m="${m}" step="any" value="${+(P.mcRanges[d.key][j] * m).toFixed(4)}" aria-label="${d.label}, Monte Carlo limit ${j ? 'best' : 'worst'} side">`;
+   const sel = `<select id="md-${d.key}" data-md="${d.key}" aria-label="${d.label}, Monte Carlo shape">${PL.SHAPES.map((x) => `<option value="${x}" ${P.mcDist[d.key] === x ? 'selected' : ''}>${SHAPE[x]}</option>`).join('')}</select>`;
+   return `<tr data-ck="mcRanges.${d.key}" data-q="${q(d.label, 'monte carlo limit shape distribution normal triangle uniform', d.key)}"><td>${d.label}${pib('mcRanges.' + d.key, LABEL['mcRanges.' + d.key])}</td><td>${inp(0)}</td><td class="mb" data-mb="${d.key}"></td><td>${inp(1)}</td><td>${sel}</td><td class="def">${fmtD(d, D.mcRanges[d.key][0])} – ${fmtD(d, D.mcRanges[d.key][1])}, ${SHAPE[D.mcDist[d.key]]}</td><td class="rc">${resetBtn('mcRanges.' + d.key, LABEL['mcRanges.' + d.key])}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
+}
+function groupCard(g) {
+ if (g.sites) return sitesCard();
+ return `<section class="card${g.years ? ' wide' : ''}" data-card="${g.t}"><div class="cardh"><h3>${g.t}</h3><span class="badge" hidden></span></div>
   <div class="scroll"><table class="ptable"><thead><tr><th>Setting</th><th>Value</th><th>Default</th><th></th></tr></thead><tbody>${g.f.map((x) => fieldRow(x, g)).join('')}</tbody></table></div>
-  ${g.presets ? '<div class="presets"><button type="button" class="btn ghost sm" data-rate="0.08">8 % WACC</button><button type="button" class="btn ghost sm" data-rate="0.25">25 %</button><button type="button" class="btn ghost sm" data-rate="0.5">50 % VC</button></div>' : ''}
-  ${g.years ? yearsTable(g) : ''}</section>`).join('') + rangesCard();
+  ${g.presets ? PRESETS : ''}
+  ${g.years ? yearsTable(g) : ''}</section>`;
+}
+function renderCards() {
+ const card = (t) => (t === 'ranges' ? rangesCard() : t === 'mcRanges' ? mcCard() : groupCard(GROUPS.find((g) => g.t === t)));
+ $('#cards').innerHTML = CLUSTERS.map(([c, ts], i) => `<section class="cl" aria-label="${c}"><h2>${i + 1}. ${c}</h2><div class="cards">${ts.map(card).join('')}</div></section>`).join('');
 }
 function renderSets() {
  const c = cur();
@@ -504,7 +524,7 @@ function renderSettings() { renderSets(); renderCards(); markChanges(); }
 function markChanges() {
  const ch = PL.changes(P), set = new Set(ch);
  $$('#cards [data-ck]').forEach((el) => {
-  const on = set.has(el.dataset.ck);
+  const ck = el.dataset.ck, on = set.has(ck) || (ck.startsWith('mcRanges.') && set.has('mcDist.' + ck.slice(9)));
   el.classList.toggle('chg', on);
   const r = el.querySelector(':scope > td.rc .rs, :scope > .cardh .rs');
   if (r) r.title = on ? 'Reset to default' : '';
@@ -514,9 +534,9 @@ function markChanges() {
   const b = c.querySelector('.badge');
   b.hidden = !n; b.textContent = c.dataset.ck ? 'changed' : n + ' changed';
  });
- for (const d of PL.DRIVERS) { const el = document.getElementById('rb-' + d.key); if (el) el.textContent = fmtD(d, P[d.key]); }
+ for (const d of PL.DRIVERS) { $$(`#rb-${d.key}, [data-mb="${d.key}"]`).forEach((el) => { el.textContent = fmtD(d, P[d.key]); }); }
  $('#chg').textContent = ch.length ? `${ch.length} setting${ch.length === 1 ? '' : 's'} differ from the defaults: ${ch.slice(0, 4).map((k) => LABEL[k] || k).join(', ')}${ch.length > 4 ? ', …' : ''}` : 'All settings at their defaults.';
- setInfo(); filter(); live();
+ setInfo(); filter();
 }
 function filter() {
  const s = $('#filt').value.trim().toLowerCase(), only = $('#onlyChg').checked;
@@ -527,18 +547,8 @@ function filter() {
   c.hidden = [...c.querySelectorAll('tr[data-q]')].every((tr) => tr.hidden);
   c.querySelectorAll('.presets').forEach((x) => { x.hidden = !!(s || only || FOCUS); });
  });
+ $$('#cards .cl').forEach((cl) => { cl.hidden = [...cl.querySelectorAll('.card')].every((c) => c.hidden); });
  $('#noHit').hidden = $$('#cards .card').some((c) => !c.hidden);
-}
-function live() {
- const R = PL.simulate(P);
- const k = [
-  ['NPV at ' + pct(P.rate), eur(R.npv), P.tv ? 'incl. terminal value' : 'without terminal value'],
-  ['Funding need', eur(R.fundingNeed), R.troughMonth ? 'lowest in month ' + R.troughMonth : 'never negative'],
-  ['Cash break-even', R.breakEvenMonth ? 'month ' + R.breakEvenMonth : '–', R.breakEvenMonth ? `${2027 + Math.floor((R.breakEvenMonth - 1) / 12)}` : 'not within 5 years'],
-  ['IRR', irrText(R), irrNote(R)],
-  ['Full analysis', 'Results', '<a href="#results">Scenarios, tornado, Monte Carlo →</a>']
- ];
- $('#live').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
 }
 
 function onInput(e) {
@@ -556,8 +566,10 @@ function onInput(e) {
   if (d.sk === 'on') s.on = t.checked; else if (d.sk === 'name') s.name = t.value.slice(0, 80);
   else { b = ok(d.sk, v); if (Number.isNaN(b)) return; s[d.sk] = b; }
  } else if (d.r) { b = ok(d.r, v / +d.m); if (Number.isNaN(b)) return; P.ranges[d.r][+d.j] = b; }
+ else if (d.mr) { b = ok(d.mr, v / +d.m); if (Number.isNaN(b)) return; P.mcRanges[d.mr][+d.j] = b; }
+ else if (d.md) { if (!PL.SHAPES.includes(t.value)) return; P.mcDist[d.md] = t.value; }
  else return;
- if (e.type === 'change' && b !== undefined && d.u !== '%' && !d.r && b !== v) t.value = b;   // show the rounded whole number
+ if (e.type === 'change' && b !== undefined && d.u !== '%' && !d.r && !d.mr && b !== v) t.value = b;   // show the rounded whole number
  save(); clearTimeout(onInput.t); onInput.t = setTimeout(markChanges, 120);
 }
 $('#cards').addEventListener('input', onInput);
@@ -607,15 +619,15 @@ const INFO = {
   p: ['Total risk analysis: the lowest point of the cumulated cash flow is the loss if the business were stopped at the worst moment. It is the capital that must be raised before cash break-even.',
    'Monthly figures show the true trough; yearly figures hide it. A financing round adds a buffer for delays on top: compare the worst case and the Monte Carlo P90.'],
   src: [LIT.lecture] },
- mc: { t: 'Monte Carlo simulation', uses: ['ranges', 'mcCorr'],
-  p: ['Instead of one forecast, each uncertain driver is drawn from a distribution, here triangular between worst, base and best, and the business case is calculated 1,000 times. The result is a distribution: P10, P50, P90 and the share of runs with NPV above zero.',
+ mc: { t: 'Monte Carlo simulation', uses: ['mcRanges', 'mcCorr'],
+  p: ['Instead of one forecast, each uncertain driver is drawn from a distribution, by default triangular between its limits with the peak at base (normal and uniform can be chosen per driver), and the business case is calculated 1,000 times. The result is a distribution: P10, P50, P90 and the share of runs with NPV above zero.',
    'Plans built on single “average” inputs are biased when the result depends on them non-linearly, for example through the capacity limit. Drivers share one common factor (Gaussian copula; @RISK offers rank correlations for the same purpose): with correlation ρ = 0 they are drawn independently and good and bad values cancel out, which understates joint bad outcomes; with ρ = 1 all drivers sit at the same quantile. Default 0.5.'],
   src: ['Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review', 'Savage, S. L. (2009): The Flaw of Averages. Wiley'] },
  gate: { t: 'KPI gate', uses: ['convY1', 'pass', 'need', 'sites'],
   p: ['A milestone agreed before launch: if rentals a day in month 11 stay below 70 % of plan, the rollout of further sites is reviewed before money is spent on it.',
    'Staged investment keeps the option to stop or to expand. That option has value that a single NPV does not show.'],
   src: ['PowerLoop deck, roadmap', 'Dixit, Pindyck (1994): Investment under Uncertainty. Princeton University Press'] },
- fan: { t: 'Cumulated cash flow over time', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges', 'mcCorr'],
+ fan: { t: 'Cumulated cash flow over time', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges', 'mcRanges', 'mcCorr'],
   p: ['Investment and launch cost push the line down, rentals pull it back up (J-curve). The lowest point is the funding need, the crossing of zero the cash break-even.',
    'The three lines are the scenarios; the band shows where 80 % of the Monte Carlo runs lie (P10 to P90).'],
   src: [LIT.lecture] },
@@ -631,7 +643,7 @@ const INFO = {
   p: ['Cost-volume-profit analysis: the rentals a day at which the contribution covers a site’s fixed cost. Contribution per rental = net price minus variable cost (host share, payment, wear, loss, energy, support).',
    'Fixed cost per automat includes rent, platform, service and the hardware spread over its life. A site below break-even loses money even when the network earns; the network line adds founders and overhead.'],
   src: ['Horngren, Datar, Rajan: Cost Accounting, A Managerial Emphasis (cost-volume-profit analysis)'] },
- cmp: { t: 'Scenario analysis', uses: ['ranges'],
+ cmp: { t: 'Scenario analysis', uses: ['ranges', 'mcRanges', 'mcCorr'],
   p: ['Consistent sets of assumptions instead of single changes. Worst sets every driver to its worst value at once: a stress test, not a likely case.',
    'The spread between worst and best shows how strongly the result depends on the assumptions.'],
   src: [LIT.lecture, LIT.bma + ', chapter on project analysis'] },
@@ -649,7 +661,7 @@ Object.assign(INFO, {
   p: ['Cash-in by revenue stream of the business model: B2C rentals, events, advertising and corporate accounts. A plan that relies on one uncertain stream is riskier than its total suggests.',
    'Operating margin here = (cash-in − recurrent cost) ÷ cash-in, before investment. It shows when the running business pays for itself.'],
   src: ['Osterwalder, Pigneur (2010): Business Model Generation. Wiley (revenue streams)', LIT.lecture + ' (revenue models)'] },
- fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'ranges', 'mcCorr'],
+ fund: { t: 'Funding need and runway', uses: ['fundBuffer', 'mcRanges', 'mcCorr'],
   p: ['The funding need of every Monte Carlo run, sorted: the curve shows the share of runs whose need stays below each amount. P90 means 9 of 10 runs need less.',
    'Raise = P90 plus the safety buffer. Burn rate = average monthly cash outflow until the lowest point; the runway says how many months of that burn the raise covers.'],
   src: [LIT.lecture + ' (total risk analysis)', 'Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review'] },
@@ -663,21 +675,23 @@ Object.assign(INFO, {
   src: ['Clemen, Reilly: Making Hard Decisions (two-way sensitivity analysis)'] }
 });
 function pinfoHTML(k) {
- const isRange = k.startsWith('ranges.'), key = isRange ? k.slice(7) : k, h = window.PL_HELP[key];
+ const rm = /^(ranges|mcRanges)\.(.+)$/.exec(k), isRange = !!rm, isMc = isRange && rm[1] === 'mcRanges', key = rm ? rm[2] : k, h = window.PL_HELP[key];
  if (!h) return '<p>No description yet.</p>';
  const d = PL.DRIVERS.find((x) => x.key === key);
- const usedBy = Object.values(INFO).filter((x) => x.uses.includes(key) || (d && x.uses.includes('ranges'))).map((x) => x.t);
+ const usedBy = Object.values(INFO).filter((x) => x.uses.includes(key) || (d && x.uses.includes(isMc ? 'mcRanges' : 'ranges'))).map((x) => x.t);
  let cur = '';
- if (isRange) cur = `Worst ${fmtD(d, P.ranges[key][0])}, base ${fmtD(d, P[key])}, best ${fmtD(d, P.ranges[key][1])}. Default range ${fmtD(d, D.ranges[key][0])} to ${fmtD(d, D.ranges[key][1])}.`;
- else if (key in D && key !== 'sites' && key !== 'ranges') cur = `Now ${valText(key, P[key])}; default ${valText(key, D[key])}.`;
- return `<h4>${isRange ? 'Range: ' : ''}${esc(LABEL[key] && !isRange ? LABEL[key] : d ? d.label : LABEL[key] || key)}</h4>
-  ${isRange ? '<p>The value of this driver in a bad case (worst) and a good case (best). The scenarios, tornado, Monte Carlo and the two-driver heatmap use them.</p>' : ''}
+ if (isMc) cur = `Limits ${fmtD(d, P.mcRanges[key][0])} (worst side) and ${fmtD(d, P.mcRanges[key][1])} (best side), base ${fmtD(d, P[key])}, shape ${SHAPE[P.mcDist[key]]}. Default ${fmtD(d, D.mcRanges[key][0])} to ${fmtD(d, D.mcRanges[key][1])}, ${SHAPE[D.mcDist[key]]}.`;
+ else if (isRange) cur = `Worst ${fmtD(d, P.ranges[key][0])}, base ${fmtD(d, P[key])}, best ${fmtD(d, P.ranges[key][1])}. Default range ${fmtD(d, D.ranges[key][0])} to ${fmtD(d, D.ranges[key][1])}.`;
+ // valText shows numbers, flags and lists of numbers; tables (sites, ranges, Monte Carlo limits) have their own text
+ else if (key in D && [D[key]].flat().every((x) => typeof x !== 'object')) cur = `Now ${valText(key, P[key])}; default ${valText(key, D[key])}.`;
+ return `<h4>${isMc ? 'Monte Carlo limits: ' : isRange ? 'Range: ' : ''}${esc(LABEL[key] && !isRange ? LABEL[key] : d ? d.label : LABEL[key] || key)}</h4>
+  ${isMc ? '<p>Each Monte Carlo run draws this driver between these limits with the chosen shape: triangle (peak at base), uniform, or normal (median at base, the limits are the 5 % and 95 % quantiles). The scenarios and the tornado use worst and best instead.</p>' : isRange ? '<p>The value of this driver in a bad case (worst) and a good case (best). The scenarios, the tornado and the two-driver heatmap use them; the Monte Carlo has its own limits.</p>' : ''}
   <p><b>What it is.</b> ${h.what}</p><p><b>How to set it.</b> ${h.how}</p><p><b>What it changes.</b> ${h.changes}</p>
   ${cur ? `<p class="src">${cur}</p>` : ''}${usedBy.length ? `<p class="src">Used on the results page in: ${usedBy.join(', ')}.</p>` : ''}`;
 }
 const SLIDERS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const ibHTML = (k) => `<span class="ibs"><button type="button" class="ib" data-lit="${k}" aria-expanded="false" aria-label="Explanation: ${INFO[k].t}" title="Explanation from the literature">i</button><button type="button" class="ib" data-uses="${k}" aria-expanded="false" aria-label="Settings used: ${INFO[k].t}">${SLIDERS}</button></span>`;
-const expandKeys = (keys) => keys.flatMap((k) => (k === 'ranges' ? PL.DRIVERS.map((d) => 'ranges.' + d.key) : [k]));
+const expandKeys = (keys) => keys.flatMap((k) => (k === 'ranges' || k === 'mcRanges' ? PL.DRIVERS.map((d) => k + '.' + d.key) : [k]));
 // The one place that writes a setting with its unit (settings page, defaults column, info pop-ups).
 function valText(k, v, d = 2) {
  const x = META[k];
@@ -698,6 +712,10 @@ function usesHTML(k) {
    rows += PL.DRIVERS.map((d) => `<tr><td>${d.label}</td><td class="${ch.has('ranges.' + d.key) ? 'cg' : ''}">${fmtD(d, P.ranges[d.key][0])} / ${fmtD(d, P[d.key])} / ${fmtD(d, P.ranges[d.key][1])}</td></tr>`).join('');
    continue;
   }
+  if (key === 'mcRanges') {
+   rows += PL.DRIVERS.map((d) => `<tr><td>${d.label} (Monte Carlo)</td><td class="${ch.has('mcRanges.' + d.key) || ch.has('mcDist.' + d.key) ? 'cg' : ''}">${fmtD(d, P.mcRanges[d.key][0])} / ${fmtD(d, P[d.key])} / ${fmtD(d, P.mcRanges[d.key][1])}, ${SHAPE[P.mcDist[d.key]]}</td></tr>`).join('');
+   continue;
+  }
   if (key === 'sites') {
    const on = P.sites.filter((s) => s.on);
    rows += `<tr><td>Sites on</td><td class="${ch.has('sites') ? 'cg' : ''}">${on.length}, ${on.reduce((a, s) => a + s.automats, 0)} automats</td></tr>`;
@@ -706,7 +724,7 @@ function usesHTML(k) {
   const c = ch.has(key);
   rows += `<tr><td>${LABEL[key] || key}</td><td class="${c ? 'cg' : ''}" title="${c ? 'Default: ' + esc(valText(key, D[key])) : 'Default'}">${valText(key, P[key])}</td></tr>`;
  }
- const head = x.uses.includes('ranges') ? '<thead><tr><th>Setting</th><th>Worst / base / best</th></tr></thead>' : '';
+ const head = x.uses.includes('ranges') || x.uses.includes('mcRanges') ? '<thead><tr><th>Setting</th><th>Worst / base / best</th></tr></thead>' : '';
  return `<h4>Settings used: ${x.t}</h4><table>${head}<tbody>${rows}</tbody></table>${x.more ? `<p class="src">…${x.more}.</p>` : ''}<p class="src">Data set “${esc(cur().name)}”. Blue: changed from the default. <a href="#settings" data-focus="${k}">Edit these settings →</a></p>`;
 }
 const pop = document.createElement('div');
@@ -753,9 +771,9 @@ function setFocus(k) {
 /* ---------- Results ---------- */
 function render() {
  const sc = { worst: PL.simulate(PL.scenario(P, 'worst')), base: PL.simulate(P), best: PL.simulate(PL.scenario(P, 'best')) };
- const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42), qq = PL.scenario(P, SCN), be = PL.siteBreakEven(qq);
+ const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42, CMP_METRICS), qq = PL.scenario(P, SCN), be = PL.siteBreakEven(qq);
  LAST = { sc, R, mc, q: qq, be }; DIRTY = false;
- kpis(R, mc, sc.base.gate.plan); finding(R, mc); drawFan(); table(R); tornado(); drawHist(); breakEven(be); compare(sc); plaus(R, be, qq);
+ kpis(R, mc, sc.base.gate.plan); finding(R, mc); drawFan(); table(R); tornado(); drawHist(); breakEven(be); compare(sc, mc); plaus(R, be, qq);
  drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat();
  const n = PL.changes(P).length;
  $('#setchip').innerHTML = `Data set: <b>${esc(cur().name)}</b>${n ? `, ${n} setting${n === 1 ? '' : 's'} changed from defaults` : ', all defaults'} · <a href="#settings">Edit settings</a>`;
@@ -898,7 +916,7 @@ function drawHist() {
  ['P10', 'P50', 'P90'].forEach((l, j) => { const x = X(mc.npvP[j]); g += `<line class="vl" x1="${x}" x2="${x}" y1="${m.t - 6 + (j === 1 ? 14 : 0)}" y2="${H - m.b}"/><text class="lab" x="${x}" y="${m.t - 10 + (j === 1 ? 14 : 0)}" text-anchor="middle">${l} ${eur(mc.npvP[j])}</text>`; });
  g += `<text x="${m.l}" y="${H - 10}">${eur(lo)}</text><text x="${W - m.r}" y="${H - 10}" text-anchor="end">${eur(hi)}</text>`;
  s.innerHTML = g;
- $('#mc-note').textContent = `NPV across 1,000 runs, each driver drawn between its worst and best value, correlation ${num(P.mcCorr, 2)}. Funding need P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}.`;
+ $('#mc-note').textContent = `NPV across 1,000 runs, each driver drawn between its Monte Carlo limits with the shape set for it, correlation ${num(P.mcCorr, 2)}. Funding need P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}.`;
 }
 
 function breakEven(b) {
@@ -909,10 +927,25 @@ function breakEven(b) {
  $('#be-note').textContent = `${cap(SCN)} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental €${b.contribution.toFixed(2)} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over ${P.automatLife}${unit(P.automatLife, 'years')}. Blue: served, pale red: demand above capacity, tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.`;
 }
 
-function compare(sc) {
+// Rows of the scenario table: label, value of one simulation, format. A missing value counts as the
+// lowest (no IRR, no margin) or highest (no payback, no need) so the Monte Carlo column can rank it (BC-60).
+const CMP_ROWS = [
+ ['NPV', (r) => r.npv, eur], ['NPV, five years only', (r) => r.npv5, eur],
+ ['IRR', (r) => r.irr ?? -Infinity, (x) => (x === -Infinity ? 'n/a' : pct(x, 0))],
+ ['Discounted payback', (r) => r.payback ?? Infinity, (x) => yrs(x === Infinity ? null : x)],
+ ['Funding need', (r) => r.fundingNeed, eur], ['Lowest cash month', (r) => r.troughMonth, (x) => x || '–'],
+ ['Cash-in 2031', (r) => r.cashIn[4], eur], ['Cash flow 2031', (r) => r.cf[4], eur],
+ ['Operating margin 2031', (r) => (r.cashIn[4] > 0 ? (r.cashIn[4] - r.cost[4]) / r.cashIn[4] : -Infinity), (x) => (x === -Infinity ? '–' : pct(x, 0))],
+ ['Cash flow 2031 ÷ funding need', (r) => (r.fundingNeed > 0 ? r.cf[4] / r.fundingNeed : Infinity), (x) => (x === Infinity ? '–' : num(x, 1) + '×')],
+ ['Contribution per rental', (r) => r.u.contribution, (x) => '€' + x.toFixed(2)],
+ ['Average burn until the lowest point', (r) => PL.burn(r).avg, (x) => eur(x) + ' a month'],
+ ['B2C rentals a day, month 36', (r) => r.perDay[35], (x) => num(x)]
+];
+const CMP_METRICS = Object.fromEntries(CMP_ROWS.map(([l, v]) => [l, v]));
+function compare(sc, mc) {
  const k = ['worst', 'base', 'best'];
- const rows = [['NPV', (r) => eur(r.npv)], ['NPV, five years only', (r) => eur(r.npv5)], ['IRR', irrText], ['Discounted payback', (r) => yrs(r.payback)], ['Funding need', (r) => eur(r.fundingNeed)], ['Lowest cash month', (r) => r.troughMonth || '–'], ['Cash-in 2031', (r) => eur(r.cashIn[4])], ['Cash flow 2031', (r) => eur(r.cf[4])], ['Operating margin 2031', (r) => r.cashIn[4] > 0 ? pct((r.cashIn[4] - r.cost[4]) / r.cashIn[4], 0) : '–'], ['Cash flow 2031 ÷ funding need', (r) => r.fundingNeed > 0 ? num(r.cf[4] / r.fundingNeed, 1) + '×' : '–'], ['Contribution per rental', (r) => '€' + r.u.contribution.toFixed(2)], ['Average burn until the lowest point', (r) => eur(PL.burn(r).avg) + ' a month'], ['B2C rentals a day, month 36', (r) => num(r.perDay[35])]];
- $('#cmp').innerHTML = `<thead><tr><th></th>${k.map((x) => `<th>${cap(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, fn]) => `<tr><td>${l}</td>${k.map((x) => `<td>${fn(sc[x])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const mcCell = (l, fmt) => { const [lo, med, hi] = mc.q[l]; return `${fmt(med)}<small>${fmt(lo)} – ${fmt(hi)}</small>`; };
+ $('#cmp').innerHTML = `<thead><tr><th></th>${k.map((x) => `<th>${cap(x)}</th>`).join('')}<th>Monte Carlo<small>median, P10 – P90</small></th></tr></thead><tbody>${CMP_ROWS.map(([l, v, fmt]) => `<tr><td>${l}</td>${k.map((x) => `<td>${fmt(v(sc[x]))}</td>`).join('')}<td>${mcCell(l, fmt)}</td></tr>`).join('')}</tbody>`;
 }
 
 function plaus(R, b, qq) {
@@ -1103,7 +1136,8 @@ document.addEventListener('click', (e) => {
  else if (t.dataset.rate) { P.rate = +t.dataset.rate; save(); renderCards(); markChanges(); }
  else if (t.dataset.reset) {
   const k = t.dataset.reset;
-  if (k.startsWith('ranges.')) P.ranges[k.slice(7)] = PL.clone(D.ranges[k.slice(7)]); else P[k] = PL.clone(D[k]);
+  const [obj, key] = k.includes('.') ? k.split('.') : [null, k];
+  if (obj) { P[obj][key] = PL.clone(D[obj][key]); if (obj === 'mcRanges') P.mcDist[key] = D.mcDist[key]; } else P[k] = PL.clone(D[k]);
   save(); renderCards(); markChanges();
   const back = document.querySelector(`[data-reset="${k}"]`); if (back) back.focus();
  }

@@ -117,6 +117,9 @@
       'Demand, capacity, investment, rent, the top-down market and the break-even per site.'),
     ranges: H('For each uncertain driver, the value in a bad and in a good case. Base is the value set in its group above.',
       'Set worst and best so that you would be surprised to see the real value outside them: roughly a 10 % and a 90 % case.',
-      'The worst and best scenarios (all drivers at once), the tornado (one at a time), the Monte Carlo (random draws between worst, base and best) and the two-driver heatmap.')
+      'The worst and best scenarios (all drivers at once), the tornado (one at a time) and the two-driver heatmap. The Monte Carlo has its own limits.'),
+    mcRanges: H('For each uncertain driver, the limits and the shape of the Monte Carlo draws. Triangle: peak at base. Uniform: every value between the limits equally likely. Normal: median at base, the limits are the 5 % and 95 % quantiles. Limits that do not include base are widened to base.',
+      'Start with the worst and best values and the triangle. Choose normal if values beyond the limits are possible, uniform if no value is more likely than another.',
+      'Monte Carlo only: share of runs with NPV above zero, the P10–P90 band, the histogram, the funding need P50/P90 and the Monte Carlo column of the scenario table.')
   };
 })(typeof window !== 'undefined' ? window : globalThis);
