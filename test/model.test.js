@@ -333,3 +333,11 @@ test('a normal Monte Carlo draw outside the allowed values is set to the nearest
   assert.ok(Math.min(...need) >= 0 && Math.max(...need) <= 1, `need ${Math.min(...need)}–${Math.max(...need)}`);
   assert.ok(delay.every((x) => Number.isInteger(x) && x >= 0), 'delay');
 });
+
+test('burn rate per month: negative yearly cash flow over 12, zero in years without burn (BC-64)', () => {
+  const r = PL.simulate(PL.clone(PL.DEFAULTS)), b = PL.burnByYear(r);
+  assert.equal(b.length, 5);
+  r.cf.forEach((cf, y) => near(b[y], cf < 0 ? -cf / 12 : 0, 1e-9));
+  assert.ok(b[0] > 0, 'the plan burns cash in its first year');
+  assert.ok(b.some((x) => x === 0), 'and stops burning in a later year');
+});

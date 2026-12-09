@@ -33,6 +33,7 @@ Zusätzlich gibt es:
 - Wasserfall je Ausleihe: vom bezahlten Preis über MwSt., Anteil des Standortgebers, Zahlung, Verschleiß und Verlust zum Deckungsbeitrag.
 - Umsatzmix je Jahr (B2C, Events, Werbung, Firmenkunden) mit operativer Marge.
 - Finanzierungsbedarf als Verteilung aus der Monte-Carlo-Simulation: P50, P90, zu beschaffender Betrag mit Sicherheitszuschlag, Burn-Rate, Reichweite.
+- Burn-Rate je Monat: Cashflow jedes Monats als Balken (Burn rot, Überschuss blau) unter dem kumulierten Cashflow; in der Business-Case-Tabelle die Netto-Burn-Rate je Jahr (negativer Cashflow des Jahres ÷ 12).
 - NBW über dem Diskontsatz (NBW-Profil) mit Markierung von Zinssatz und IKV.
 - Heatmap: NBW für zwei frei wählbare Treiber zugleich.
 - Plausibilitätsprüfungen gegen veröffentlichte Werte von Betreibern.

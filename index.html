@@ -99,7 +99,7 @@ tr.h td{font-weight:800;padding-top:12px;border-bottom:0}
 tr.i td:first-child{padding-left:20px}
 tr.t td{background:var(--panel);font-weight:800}
 tr.k td{font-weight:800;border-top:2px solid var(--ink)}
-tr.m td{color:var(--mute)}
+tr.m td,tr.b td{color:var(--mute)}
 td.neg{color:var(--worst)}
 .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:36px;min-height:36px;cursor:pointer;border-radius:7px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
@@ -235,6 +235,13 @@ svg text.cv{font-size:12px;fill:var(--ink)}
   <div class="legend"><span><i style="border-color:var(--worst);border-top-style:dashed"></i>Worst</span><span><i style="border-color:var(--base)"></i>Base</span><span><i style="border-color:var(--best)"></i>Best</span><span><i class="sw"></i>Monte Carlo P10–P90 around base</span></div>
   <div class="fig" id="fan"><svg role="img" aria-label="Cumulated cash flow over 60 months for three scenarios"></svg><div class="tip" id="tip"></div></div>
   <p class="note">The lowest point of the selected scenario is the maximum loss if the business were stopped at the worst moment: the funding need (lecture: total risk analysis).</p>
+ </section>
+
+ <section aria-labelledby="burn-h">
+  <div class="hd"><h2 id="burn-h">Burn rate: cash flow month by month</h2><span class="ibs" data-info="burn"></span></div>
+  <div class="legend"><span><i class="c" style="background:var(--worst)"></i>Burn (cash out exceeds cash in)</span><span><i class="c" style="background:var(--base)"></i>Surplus</span></div>
+  <div class="fig" id="burn" style="min-height:240px"><svg role="img" aria-label="Monthly cash flow of the selected scenario over 60 months"></svg><div class="tip"></div></div>
+  <p class="note" id="burn-note"></p>
  </section>
 
  <section aria-labelledby="bc-h">
@@ -683,6 +690,10 @@ Object.assign(INFO, {
   p: ['The funding need of every Monte Carlo run, sorted: the curve shows the share of runs whose need stays below each amount. P90 means 9 of 10 runs need less.',
    'Raise = P90 plus the safety buffer. Burn rate = average monthly cash outflow until the lowest point; the runway says how many months of that burn the raise covers.'],
   src: [LIT.lecture + ' (total risk analysis)', 'Hertz, D. B. (1964): Risk Analysis in Capital Investment. Harvard Business Review'] },
+ burn: { t: 'Burn rate', uses: ['delay', 'sites', 'convY1', 'convSteady', 'ranges'],
+  p: ['Cash flow of every month of the selected scenario. A red bar is a month in which more cash goes out than comes in: the burn. Blue bars are months with a surplus.',
+   'The burn before go-live is set-up cost; the largest bar is usually the month the automats are bought. The table row “Burn rate per month (net)” gives the same per year: the year’s negative cash flow over 12.'],
+  src: [LIT.lecture + ' (total risk analysis; check for the burn rate you can likely afford)'] },
  curve: { t: 'NPV profile', uses: ['rate', 'tv'],
   p: ['NPV of the same cash flows at every discount rate. Where the curve crosses zero is the IRR. The steeper the curve, the more the valuation depends on the rate chosen.',
    'It answers the open question of the rate: read off the NPV at the 8 % cost of capital and at a VC rate of 40–60 %.'],
@@ -789,7 +800,7 @@ function setFocus(k) {
 }
 
 /* ---------- Results ---------- */
-const drawCharts = () => { drawFan(); drawHist(); drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat(); };
+const drawCharts = () => { drawFan(); drawBurn(); drawHist(); drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat(); };
 // Label widths are measured in the page font: draw again once it has loaded
 document.fonts.ready.then(() => { if (LAST) drawCharts(); });
 function render() {
@@ -879,10 +890,10 @@ function bcRows(R) {
  const head = (label, grp, lines) => rows.push({ label, vals: null, cls: 'h', grp, head: true,
   sum: lines ? [0, 1, 2, 3, 4].map((y) => lines.reduce((a, [k]) => a + Yr[k][y], 0)) : null });
  head('Cash-in', 'in', null); PL.LINES.in.forEach(([k, l]) => add(l, Yr[k], 'i', 'in')); add('= Total cash-in', R.cashIn, 't');
- head('− Non-recurrent cost (invest)', 'invest', PL.LINES.invest); PL.LINES.invest.forEach(([k, l]) => add(l, Yr[k], 'i', 'invest'));
- head('− Recurrent cost', 'cost', PL.LINES.cost); PL.LINES.cost.forEach(([k, l]) => add(l, Yr[k], 'i', 'cost'));
+ head('Non-recurrent cost (invest)', 'invest', PL.LINES.invest); PL.LINES.invest.forEach(([k, l]) => add(l, Yr[k], 'i', 'invest'));
+ head('Recurrent cost', 'cost', PL.LINES.cost); PL.LINES.cost.forEach(([k, l]) => add(l, Yr[k], 'i', 'cost'));
  add('= Total cash-out', R.invest.map((v, y) => v + R.cost[y]), 't');
- add('⇒ Cash flow', R.cf, 'k'); add('⇒ Cumulated cash flow', R.cumY, 'c');
+ add('⇒ Cash flow', R.cf, 'k'); add('⇒ Cumulated cash flow', R.cumY, 'c'); add('Burn rate per month (net)', PL.burnByYear(R), 'b');
  head('Discounting and memo', 'val', null);
  add('Discounted cash flow', R.dcf, '', 'val'); add('Cumulated discounted cash flow', R.cumD, 'c', 'val');
  add('Memo: B2C rentals a day, average', [0, 1, 2, 3, 4].map((y) => R.perDay.slice(12 * y, 12 * y + 12).reduce((a, b) => a + b, 0) / 12), 'm', 'val');
@@ -900,13 +911,13 @@ function fold(groups, on) {
 }
 function table(R) {
  const rows = bcRows(R).filter((r) => r.head || !r.grp || !FOLD.has(r.grp));
- const cell = (r, v) => r.cls === 'm' ? num(v) : tk(v);
+ const cell = (r, v) => r.cls === 'm' ? num(v) : r.cls === 'b' && !v ? '–' : tk(v);
  const headRow = (r) => {
   const f = FOLD.has(r.grp);
   const vals = f && r.sum ? r.sum.map((v) => `<td>${tk(v)}</td>`).join('') + `<td>${tk(r.sum.reduce((a, b) => a + b, 0))}</td>` : '<td colspan="6"></td>';
   return `<tr class="h${f ? ' col' : ''}"><td><button type="button" class="tg" data-grp="${r.grp}" aria-expanded="${!f}">${f ? '▸' : '▾'} ${T(r.label)}</button></td>${vals}</tr>`;
  };
- $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => r.head ? headRow(r) : `<tr class="${r.cls}"><td>${r.label}</td>${r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${r.cls === 'c' || r.cls === 'm' ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>`}</tr>`).join('')}</tbody>`;
+ $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => r.head ? headRow(r) : `<tr class="${r.cls}"><td>${r.label}</td>${r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${'cmb'.includes(r.cls) ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>`}</tr>`).join('')}</tbody>`;
  $('#bcAll').textContent = BC_GROUPS.every((g) => FOLD.has(g)) ? 'Show all rows' : 'Show totals only';
  $('#bc-note').textContent = T('{Scn} scenario. Go-live in month {m}; discount rate {r}; {vat}. NPV = {a} over five years{tv}.', { Scn: cap(SCN), m: R.goLive, r: pct(P.rate), vat: T(P.vatIncl ? 'B2C revenue net of 19 % VAT' : 'B2C prices treated as net'), a: eur(R.npv5), tv: P.tv ? T(' + {b} terminal value = {c}', { b: eur(R.tvPv), c: eur(R.npv) }) : '' });
 }
@@ -1072,6 +1083,29 @@ function drawFund() {
  s.innerHTML = g;
 }
 
+// Monthly cash flow of the selected scenario: the burn month by month (BC-65)
+function drawBurn() {
+ if (!LAST) return;
+ const [s, W, H] = dims('#burn'); if (!W || !H) return;
+ const R = LAST.R, cf = R.monthlyCf, b = PL.burn(R);
+ const ticks = niceTicks(Math.min(0, ...cf), Math.max(0, ...cf), W < 520 ? 3 : 5), lo = ticks[0], hi = ticks[ticks.length - 1];
+ const m = { l: axisL(62, ticks.map(eur)), r: 16, t: 26, b: 32 }, step = (W - m.l - m.r) / 60;
+ const X = (i) => m.l + i * step, Y = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+ let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
+ for (let y = 0; y < 5; y++) { g += `<text x="${X(y * 12 + 6)}" y="${H - 8}" text-anchor="middle">${2027 + y}</text>`; if (y) g += `<line class="grid" x1="${X(y * 12)}" x2="${X(y * 12)}" y1="${m.t}" y2="${H - m.b}"/>`; }
+ const vls = [[R.goLive - 1, T('Go-live'), 'end'], [10, T('KPI gate'), 'start']], at = (i, a) => X(i + 0.5) + (a === 'end' ? -6 : 6);
+ const vr = rows(vls.map(([i, l, a]) => span(at(i, a), textW(l), a)));
+ vls.forEach(([i, l, a], j) => { g += `<line class="vl" x1="${X(i + 0.5)}" x2="${X(i + 0.5)}" y1="${m.t - 6}" y2="${H - m.b}"/><text x="${at(i, a)}" y="${m.t - 10 + vr[j] * 14}" text-anchor="${a}">${l}</text>`; });
+ g += cf.map((v, i) => {
+  const y0 = Y(Math.max(0, v)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
+  const tip = T('Month {m}, {y}', { m: i + 1, y: 2027 + Math.floor(i / 12) }) + '<br>' + T(v < 0 ? 'Burn <b>{v}</b>' : 'Surplus <b>{v}</b>', { v: eur(Math.abs(v)) });
+  return `<rect class="mb ${v < 0 ? 'worst' : 'base'}" x="${X(i) + 1}" y="${y0}" width="${Math.max(1, step - 2)}" height="${h}" rx="2" ${tipAttr(tip)}/>`;
+ }).join('');
+ s.innerHTML = g;
+ $('#burn-note').textContent = R.troughMonth ? T('{Scn} scenario. Until the lowest point in month {m}: average burn {a} a month, highest {p}.', { Scn: cap(SCN), m: R.troughMonth, a: eur(b.avg), p: eur(b.peak) })
+  : T('{Scn} scenario. The cumulated cash flow never falls below zero: no burn to finance.', { Scn: cap(SCN) });
+}
+
 function drawCurve() {
  if (!LAST) return;
  const [s, W, H] = dims('#curve'); if (!W || !H) return;
@@ -1125,7 +1159,7 @@ function drawHeat() {
 }
 
 /* Hover tooltips for the charts that mark their parts with data-tip */
-for (const id of ['#wf', '#mix', '#fund', '#curve', '#heat']) {
+for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {
  const fig = $(id), tipEl = fig.querySelector('.tip');
  fig.addEventListener('pointermove', (e) => {
   const t = e.target.closest && e.target.closest('[data-tip]');
@@ -1136,7 +1170,7 @@ for (const id of ['#wf', '#mix', '#fund', '#curve', '#heat']) {
   tipEl.style.left = Math.max(0, x) + 'px'; tipEl.style.top = Math.max(0, e.clientY - r.top - tipEl.offsetHeight - 10) + 'px';
  });
  fig.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
- new ResizeObserver(() => { if (LAST) ({ '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
+ new ResizeObserver(() => { if (LAST) ({ '#burn': drawBurn, '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
 }
 
 /* ---------- Buttons on both pages ---------- */
