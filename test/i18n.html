@@ -62,7 +62,7 @@
     const k = Math.max(...R.monthlyCf.map(Math.abs)) / Math.max(...bars.map((b) => b.getBBox().height));
     const off = bars.filter((b, i) => Math.abs(b.getBBox().height * k - Math.abs(R.monthlyCf[i])) > 0.03 * Math.abs(R.monthlyCf[i]) + k * 1.5).length;
     if (off) bad.push(`${where} #burn: ${off} bars not in proportion to their amount`);
-    // Same month axis as the cumulated cash flow above: year and go-live/KPI lines, bar centres on the line's points
+    // Same month axis as the cumulated cash flow above: year and go-live/KPI lines, bar centres on the month centres of its plot area
     const xs = (sel) => [...doc.querySelectorAll(sel)].filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Math.round(+l.getAttribute('x1')));
     const axis = (id) => xs(`#${id} svg line.vl`).concat(xs(`#${id} svg line.grid`)).join(' ');
     if (axis('fan') !== axis('burn')) bad.push(`${where} #burn: month axis ${axis('burn')} differs from the cumulated cash flow ${axis('fan')}`);
