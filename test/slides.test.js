@@ -25,8 +25,27 @@ function unzip(buf) {
 const parts = unzip(fs.readFileSync(DECK));
 const names = Object.keys(parts);
 
+// Titles of the business-case slides; a new version of the slides changes this list on purpose
+const TITLES = [
+  'Business case: €6.6m NPV, funded with a €441k raise',
+  'Method: from the business model to one cash-flow table',
+  'Cash-in grows to €1.36m by year 5, four fifths from rentals',
+  'Each €5 rental leaves €3.17 for sites, staff and automats',
+  'Five-year cash flow: −€157k in year 1, positive from year 2',
+  'Funding need €162k, P90 €368k – we raise €441k',
+  'Valuation: €6.6m NPV, still positive at a 50\u00a0% VC hurdle',
+  'Scenarios: if everything goes wrong at once, we lose €3.3m',
+  'Tornado: demand and ad price move the NPV most',
+  'Monte Carlo: 95\u00a0% of 1,000 runs end with a positive NPV',
+  'Benchmark check: at industry utilisation the case is negative',
+  'Recommendation: invest €441k, test demand in month 11',
+  'Backup: assumptions and sources of the business case',
+];
+
 test('the slide file holds only the 13 business-case slides (BC-62)', () => {
-  assert.equal(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length, 13);
+  const slides = names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+  const titles = slides.map((n) => (String(parts[n]).match(/<a:t>([^<]*)<\/a:t>/) || [])[1]);
+  assert.deepEqual(titles.sort(), [...TITLES].sort());
 });
 
 test('the slide file names no author and carries no comments, preview or account data (BC-62)', () => {
@@ -36,7 +55,7 @@ test('the slide file names no author and carries no comments, preview or account
   const authors = [];
   for (const [name, data] of Object.entries(parts)) {
     const props = name.endsWith('.xlsx') ? [unzip(data)['docProps/core.xml']] : name === 'docProps/core.xml' ? [data] : [];
-    for (const xml of props) if (/<(dc:creator|cp:lastModifiedBy)>[^<]/.test(String(xml))) authors.push(name);
+    for (const xml of props) if (/<(dc:creator|cp:lastModifiedBy)\b[^>]*>[^<]/.test(String(xml))) authors.push(name);
   }
   assert.deepEqual(authors, []);
   assert.doesNotMatch(String(parts['docProps/app.xml']), /<(Company|Manager)>[^<]/);
