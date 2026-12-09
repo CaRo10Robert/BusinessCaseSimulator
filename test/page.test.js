@@ -100,5 +100,6 @@ test('no text file contains control characters (a backspace written by a script 
 test('the business case table has no minus sign before its group rows (BC-63)', () => {
   const heads = [...html.matchAll(/\bhead\('([^']+)'/g)].map((m) => m[1]);
   assert.ok(heads.length >= 4, `found ${heads.length} group rows`);
-  assert.deepEqual(heads.filter((h) => /^[−-]/.test(h)), []);
+  const de = loadDE();
+  assert.deepEqual(heads.concat(heads.map((h) => de[h] || '')).filter((h) => /^[−-]/.test(h)), []);
 });

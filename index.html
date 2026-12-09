@@ -800,7 +800,7 @@ function setFocus(k) {
 }
 
 /* ---------- Results ---------- */
-const drawCharts = () => { drawFan(); drawBurn(); drawHist(); drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat(); };
+const drawCharts = () => { drawFan(); drawHist(); drawWaterfall(); drawMix(); drawFund(); drawCurve(); drawHeat(); };
 // Label widths are measured in the page font: draw again once it has loaded
 document.fonts.ready.then(() => { if (LAST) drawCharts(); });
 function render() {
@@ -845,6 +845,19 @@ function niceTicks(lo, hi, n) {
  if (out[out.length - 1] < hi) out.push(out[out.length - 1] + st);
  return out;
 }
+// Month axis shared by the cumulated cash flow and the burn chart below it: years, year lines, go-live and KPI gate.
+// Both use the same margins and month slots (monthX), so a month sits at the same x in both (BC-65).
+function monthGrid(X, m, W, H, R) {
+ let g = '';
+ for (let y = 0; y < 5; y++) { g += `<text x="${X(y * 12 + 5.5)}" y="${H - 8}" text-anchor="middle">${2027 + y}</text>`; if (y) g += `<line x1="${X(y * 12 - 0.5)}" x2="${X(y * 12 - 0.5)}" y1="${m.t}" y2="${H - m.b}" class="grid"/>`; }
+ const vls = [[R.goLive - 1, T('Go-live'), 'end'], [10, T('KPI gate'), 'start']], at = (i, a) => X(i) + (a === 'end' ? -6 : 6);
+ const vr = rows(vls.map(([i, l, a]) => span(at(i, a), textW(l), a)));
+ vls.forEach(([i, l, a], j) => { g += `<line class="vl" x1="${X(i)}" x2="${X(i)}" y1="${m.t - 6}" y2="${H - m.b}"/><text x="${at(i, a)}" y="${m.t - 10 + vr[j] * 14}" text-anchor="${a}">${l}</text>`; });
+ return g;
+}
+const monthX = (m, W) => (i) => m.l + (i + 0.5) * (W - m.l - m.r) / 60;   // centre of month slot i
+const burnTicks = (R, W) => niceTicks(Math.min(0, ...R.monthlyCf), Math.max(0, ...R.monthlyCf), W < 520 ? 3 : 5);
+
 function drawFan() {
  if (!LAST) return;
  const s = svgFan, W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
@@ -852,14 +865,12 @@ function drawFan() {
  const all = keys.flatMap((k) => sc[k].cum).concat(mc.fan.p10, mc.fan.p90, [0]);
  const ticks = niceTicks(Math.min(...all), Math.max(...all), narrow ? 4 : 6), lo = ticks[0], hi = ticks[ticks.length - 1];
  const endT = (k) => (narrow ? '' : cap(k) + ' ') + eur(sc[k].cum[59]);   // labels at the line ends, right of the plot
- const m = { l: axisL(narrow ? 50 : 62, ticks.map(eur)), r: Math.max(narrow ? 70 : 132, Math.ceil(Math.max(...keys.map((k) => textW(endT(k), true)))) + 13), t: 26, b: 32 };
- const X = (i) => m.l + i / 59 * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+ // The left margin also fits the axis labels of the burn chart, which shares this month axis
+ const m = { l: axisL(narrow ? 50 : 62, ticks.concat(burnTicks(R, W)).map(eur)), r: Math.max(narrow ? 70 : 132, Math.ceil(Math.max(...keys.map((k) => textW(endT(k), true)))) + 13), t: 26, b: 32 };
+ const X = monthX(m, W), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
  let g = ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" class="${t === 0 ? 'zero' : 'grid'}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
- for (let y = 0; y < 5; y++) { g += `<text x="${X(y * 12 + 5.5)}" y="${H - 8}" text-anchor="middle">${2027 + y}</text>`; if (y) g += `<line x1="${X(y * 12 - 0.5)}" x2="${X(y * 12 - 0.5)}" y1="${m.t}" y2="${H - m.b}" class="grid"/>`; }
  g += `<polygon class="band-a" points="${mc.fan.p90.map((v, i) => X(i) + ',' + Y(v)).concat(mc.fan.p10.map((v, i) => X(i) + ',' + Y(v)).reverse()).join(' ')}"/>`;
- const vls = [[R.goLive - 1, T('Go-live'), 'end'], [10, T('KPI gate'), 'start']], at = (i, a) => X(i) + (a === 'end' ? -6 : 6);
- const vr = rows(vls.map(([i, l, a]) => span(at(i, a), textW(l), a)));
- vls.forEach(([i, l, a], j) => { g += `<line class="vl" x1="${X(i)}" x2="${X(i)}" y1="${m.t - 6}" y2="${H - m.b}"/><text x="${at(i, a)}" y="${m.t - 10 + vr[j] * 14}" text-anchor="${a}">${l}</text>`; });
+ g += monthGrid(X, m, W, H, R);
  for (const k of keys) g += `<path class="ln ${k}${k === SCN ? ' sel' : ''}" d="${sc[k].cum.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}"/>`;
  const labs = keys.map((k) => ({ k, v: sc[k].cum[59], y: Y(sc[k].cum[59]) })).sort((a, b) => a.y - b.y);
  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 17) labs[i].y = labs[i - 1].y + 17;
@@ -870,11 +881,12 @@ function drawFan() {
  }
  g += `<line class="cross" id="cross" x1="-9" x2="-9" y1="${m.t}" y2="${H - m.b}"/><rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
  s.innerHTML = g; GEO = { X, m, W };
+ drawBurn();
 }
 svgFan.addEventListener('pointermove', (e) => {
  if (!GEO || !LAST) return;
  const r = svgFan.getBoundingClientRect(), x = e.clientX - r.left;
- const i = Math.max(0, Math.min(59, Math.round((x - GEO.m.l) / (GEO.W - GEO.m.l - GEO.m.r) * 59)));
+ const i = Math.max(0, Math.min(59, Math.floor((x - GEO.m.l) / (GEO.W - GEO.m.l - GEO.m.r) * 60)));
  const c = document.getElementById('cross'); if (c) { c.setAttribute('x1', GEO.X(i)); c.setAttribute('x2', GEO.X(i)); }
  const { sc, mc } = LAST;
  tip.innerHTML = `${T('Month {m}, {y}', { m: i + 1, y: 2027 + Math.floor(i / 12) })}<br>${['worst', 'base', 'best'].map((k) => `${cap(k)} <b>${eur(sc[k].cum[i])}</b>`).join('<br>')}<br>P10–P90 <b>${T('{a} to {b}', { a: eur(mc.fan.p10[i]), b: eur(mc.fan.p90[i]) })}</b>`;
@@ -917,7 +929,7 @@ function table(R) {
   const vals = f && r.sum ? r.sum.map((v) => `<td>${tk(v)}</td>`).join('') + `<td>${tk(r.sum.reduce((a, b) => a + b, 0))}</td>` : '<td colspan="6"></td>';
   return `<tr class="h${f ? ' col' : ''}"><td><button type="button" class="tg" data-grp="${r.grp}" aria-expanded="${!f}">${f ? '▸' : '▾'} ${T(r.label)}</button></td>${vals}</tr>`;
  };
- $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => r.head ? headRow(r) : `<tr class="${r.cls}"><td>${r.label}</td>${r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${'cmb'.includes(r.cls) ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>`}</tr>`).join('')}</tbody>`;
+ $('#bc').innerHTML = `<thead><tr><th>T€</th>${[2027, 2028, 2029, 2030, 2031].map((y) => `<th>${y}</th>`).join('')}<th>5 years</th></tr></thead><tbody>${rows.map((r) => r.head ? headRow(r) : `<tr class="${r.cls}"><td>${r.label}</td>${r.vals.map((v) => `<td class="${v < -0.5 && r.cls !== 'i' ? 'neg' : ''}">${cell(r, v)}</td>`).join('') + `<td>${['c', 'm', 'b'].includes(r.cls) ? '' : cell(r, r.vals.reduce((a, b) => a + b, 0))}</td>`}</tr>`).join('')}</tbody>`;
  $('#bcAll').textContent = BC_GROUPS.every((g) => FOLD.has(g)) ? 'Show all rows' : 'Show totals only';
  $('#bc-note').textContent = T('{Scn} scenario. Go-live in month {m}; discount rate {r}; {vat}. NPV = {a} over five years{tv}.', { Scn: cap(SCN), m: R.goLive, r: pct(P.rate), vat: T(P.vatIncl ? 'B2C revenue net of 19 % VAT' : 'B2C prices treated as net'), a: eur(R.npv5), tv: P.tv ? T(' + {b} terminal value = {c}', { b: eur(R.tvPv), c: eur(R.npv) }) : '' });
 }
@@ -1083,23 +1095,23 @@ function drawFund() {
  s.innerHTML = g;
 }
 
-// Monthly cash flow of the selected scenario: the burn month by month (BC-65)
+// Monthly cash flow of the selected scenario, the burn month by month (BC-65). It sits under the cumulated
+// cash flow on the same month axis, as in the lecture's total risk analysis (cash flow per period above the
+// cumulated one), so it draws no cumulated line of its own. Drawn by drawFan, whose margins it takes.
 function drawBurn() {
- if (!LAST) return;
+ if (!LAST || !GEO) return;
  const [s, W, H] = dims('#burn'); if (!W || !H) return;
  const R = LAST.R, cf = R.monthlyCf, b = PL.burn(R);
- const ticks = niceTicks(Math.min(0, ...cf), Math.max(0, ...cf), W < 520 ? 3 : 5), lo = ticks[0], hi = ticks[ticks.length - 1];
- const m = { l: axisL(62, ticks.map(eur)), r: 16, t: 26, b: 32 }, step = (W - m.l - m.r) / 60;
- const X = (i) => m.l + i * step, Y = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+ const ticks = burnTicks(R, W), lo = ticks[0], hi = ticks[ticks.length - 1];
+ const m = { l: GEO.m.l, r: GEO.m.r, t: 26, b: 32 }, step = (W - m.l - m.r) / 60;
+ const X = monthX(m, W), Y = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
  let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
- for (let y = 0; y < 5; y++) { g += `<text x="${X(y * 12 + 6)}" y="${H - 8}" text-anchor="middle">${2027 + y}</text>`; if (y) g += `<line class="grid" x1="${X(y * 12)}" x2="${X(y * 12)}" y1="${m.t}" y2="${H - m.b}"/>`; }
- const vls = [[R.goLive - 1, T('Go-live'), 'end'], [10, T('KPI gate'), 'start']], at = (i, a) => X(i + 0.5) + (a === 'end' ? -6 : 6);
- const vr = rows(vls.map(([i, l, a]) => span(at(i, a), textW(l), a)));
- vls.forEach(([i, l, a], j) => { g += `<line class="vl" x1="${X(i + 0.5)}" x2="${X(i + 0.5)}" y1="${m.t - 6}" y2="${H - m.b}"/><text x="${at(i, a)}" y="${m.t - 10 + vr[j] * 14}" text-anchor="${a}">${l}</text>`; });
+ g += monthGrid(X, m, W, H, R);
+ // One bar per month slot, under the same month of the line above; each month answers to hover over the full height, also a 1 px bar
  g += cf.map((v, i) => {
-  const y0 = Y(Math.max(0, v)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
   const tip = T('Month {m}, {y}', { m: i + 1, y: 2027 + Math.floor(i / 12) }) + '<br>' + T(v < 0 ? 'Burn <b>{v}</b>' : 'Surplus <b>{v}</b>', { v: eur(Math.abs(v)) });
-  return `<rect class="mb ${v < 0 ? 'worst' : 'base'}" x="${X(i) + 1}" y="${y0}" width="${Math.max(1, step - 2)}" height="${h}" rx="2" ${tipAttr(tip)}/>`;
+  return `<rect class="mb ${v < 0 ? 'worst' : 'base'}" x="${X(i) - step / 2 + 1}" y="${Y(Math.max(0, v))}" width="${Math.max(1, step - 2)}" height="${Math.max(1, Math.abs(Y(v) - Y(0)))}" rx="2"/>`
+   + `<rect class="hit" x="${X(i) - step / 2}" y="${m.t}" width="${step}" height="${H - m.t - m.b}" ${tipAttr(tip)}/>`;
  }).join('');
  s.innerHTML = g;
  $('#burn-note').textContent = R.troughMonth ? T('{Scn} scenario. Until the lowest point in month {m}: average burn {a} a month, highest {p}.', { Scn: cap(SCN), m: R.troughMonth, a: eur(b.avg), p: eur(b.peak) })

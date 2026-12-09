@@ -86,6 +86,19 @@ Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten 
 | Nicht übernommen: 53 ungenutzte Layouts der Vorlage; Suche nach Matrikelnummern im Folientext. | Layouts ohne persönliche Daten; die Titelliste schließt Team-Folien aus. |
 | Vierte Nachprüfung, Kann, nicht übernommen: Eine Tabelle mit Text direkt vor einem leeren Notizfeld zählt als Notiz; ein Notizfeld nur mit Leerzeichen ebenso. | Beides auf Notizseiten sehr selten; die Datei hat keines davon. |
 
+## Review Burn-Rate BC-63 bis BC-65 (09.12.2026)
+
+| Befund | Korrektur |
+| --- | --- |
+| Muss: `'cmb'.includes(r.cls)` ist auch für die Klasse `''` wahr; „Discounted cash flow“ verlor seine Fünfjahressumme (NBW über fünf Jahre). | Ausdrückliche Liste; `test/i18n.html` prüft, dass nur kumulierte, nachrichtliche und Burn-Zeilen keine Summe haben (gegen den Fehler rot). |
+| Soll: Die Monatsachse lag nicht unter der des kumulierten Cashflows (bis etwa vier Monate Versatz bei 1.400 px). | Gemeinsamer Helfer `monthGrid` und gleiche Monatsfelder (`monthX`) für beide Diagramme; der linke Rand passt für die Beschriftung beider. |
+| Soll: BC-63 „in beiden Sprachen“ prüfte nur Englisch. | Der Test prüft auch die deutschen Texte (gegen „− Laufende Kosten“ rot). |
+| Kann: Kurze Balken schwer zu treffen. | Jeder Monat reagiert über die ganze Höhe. |
+| Kann: „Szenario Base“ neben „Base-Szenario“. | „{Scn}-Szenario“ wie in den übrigen Notizen. |
+| Kann: Kopie für Excel schreibt 0 statt „–“. | In BC-64 festgehalten. |
+| Kann: Die Prüfung rechnet mit Startwerten und speichert den Klappzustand. | Kopfkommentar und Anforderung sagen das. |
+| Kann: Kommentar über `drawBurn` ohne Warum. | Ergänzt. |
+
 ## Offen aus den Reviews
 
 Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.

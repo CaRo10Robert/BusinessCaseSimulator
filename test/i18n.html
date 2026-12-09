@@ -15,7 +15,8 @@
    info pop-ups that open outside a low window or over their button although they would fit, and checks that
    the burn rate chart and table row follow the cash flow of the page (BC-64, BC-65).
    Run in Chrome or Edge with --allow-file-access-from-files, or from a local web server.
-   Reads data only: scenario buttons, pop-ups and the settings page; nothing is saved. */
+   Reads data only: scenario buttons, pop-ups and the settings page; it saves nothing but the folding of the
+   business case table, which it folds and unfolds once. Expected burn values assume the default settings. */
 (function () {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Words that do not occur in German texts
@@ -66,6 +67,14 @@
     if (row.join('|') !== exp.join('|')) bad.push(`${where} burn row: ${row.join('|')}; expected ${exp.join('|')}`);
   }
 
+  // The five-year column stays empty only for rows without a meaningful sum: cumulated, memo and burn rate
+  function totals(doc, where, bad) {
+    for (const tr of doc.querySelectorAll('#bc tbody tr:not(.h)')) {
+      const empty = !tr.lastElementChild.textContent.trim(), want = ['c', 'm', 'b'].includes(tr.className);
+      if (empty !== want) bad.push(`${where} table: five-year cell of “${tr.firstElementChild.textContent}” ${empty ? 'empty' : 'filled'}`);
+    }
+  }
+
   async function load(lang, width, height) {
     const f = document.createElement('iframe');
     if (width) f.style.width = width + 'px';
@@ -112,7 +121,7 @@
     const f = await load(lang), w = f.contentWindow, doc = w.document, out = new Map();
     // The page translates new content in a MutationObserver, which runs after the click handler: wait for it
     const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
-    for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); }
+    for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
