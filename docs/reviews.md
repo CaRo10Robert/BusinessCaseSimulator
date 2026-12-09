@@ -66,6 +66,26 @@ Ein unabhängiger Prüfer hat Diff und Anforderung geprüft, Tests ausgeführt, 
 | Zweite Nachprüfung, Soll: Die Prüfung der Info-Fenster fand den Fehler nur an einem von 72 betroffenen Fenstern. | Sie meldet auch ein Fenster, das seinen Knopf verdeckt; gegen die Kopie ohne Übersetzen vor dem Messen jetzt 72 Funde. |
 | Zweite Nachprüfung, Kann: Steuerzeichen-Test nur für die Doku. | Gilt für alle Textdateien (md, js, html, json, yml). |
 
+## Review Business-Case-Folien BC-62 (09.12.2026)
+
+Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten Stellen; die vierte fand 0 Muss, 0 Soll. Gesucht wurde mit 49 Merkmalen aus dem ganzen Deck (Namen, Kennungen, Kommentartexte, Matrikelnummern) in allen Teilen der Datei, auch in den Tabellen hinter den Diagrammen: 0 Treffer, gegen das ganze Deck 59.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: Der Test zählte nur die Folien; eine Team-Folie statt einer Business-Case-Folie bliebe grün. | Test vergleicht die Titel mit einer festen Liste; gegen eine Fassung mit geändertem Titel rot gesehen. |
+| Kann: Autorfeld mit Attributen (`<dc:creator xml:lang="de">`) nicht erkannt. | Regex erlaubt Attribute; rot gesehen. |
+| Kann: 95 Einträge in `[Content_Types].xml` für entfernte Teile. | Datei ohne sie neu erzeugt; Inhalt der Folien byte-gleich. |
+| Kann: STATUS nannte nicht alles Entfernte und keinen Weg, eine neue Fassung zu bereinigen. | Ergänzt, Menüpfad nach der Hilfe von Microsoft. |
+| Nachprüfung, Kann: Menüpfad in STATUS nicht im Wortlaut der Hilfe von Microsoft. | „Datei > Info > Auf Probleme prüfen > Dokument prüfen“. |
+| Nachprüfung, Kann: „ohne Vorschaubild speichern“ nennt nicht, wo man das einstellt. | Gestrichen; PowerPoint schrieb beim Speichern keines, der Test erkennt eines. |
+| Nachprüfung, Kann: Nichts prüfte die Sprechernotizen, die der Dokumentinspektor ebenfalls entfernen kann. | Test zählt die Notizseiten; STATUS: Notizen nicht entfernen. |
+| Zweite Nachprüfung, Muss: Der Inspektor leert die Notizseiten, statt sie zu löschen; die Zählung blieb grün. | Es zählen nur Notizseiten mit Text; gegen eine geleerte und eine fehlende Notizseite rot gesehen. |
+| Zweite Nachprüfung, Kann: In der Anforderung standen die roten Fälle beim falschen Test. | Je Test eigene Liste der roten Fälle. |
+| Dritte Nachprüfung, Muss: Eine Foliennummer auf der Notizseite zählte als Text; nach dem Inspektor blieb der Test grün. | Es zählt nur Text im Notizfeld (`type="body"`); gegen die vom Inspektor bereinigte Fassung mit Foliennummern rot gesehen. |
+| Dritte Nachprüfung, Soll: Zahl der Kann-Punkte in STATUS und hier verschieden. | Fehlende zwei Zeilen ergänzt. |
+| Nicht übernommen: 53 ungenutzte Layouts der Vorlage; Suche nach Matrikelnummern im Folientext. | Layouts ohne persönliche Daten; die Titelliste schließt Team-Folien aus. |
+| Vierte Nachprüfung, Kann, nicht übernommen: Eine Tabelle mit Text direkt vor einem leeren Notizfeld zählt als Notiz; ein Notizfeld nur mit Leerzeichen ebenso. | Beides auf Notizseiten sehr selten; die Datei hat keines davon. |
+
 ## Offen aus den Reviews
 
 Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.

@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 09.12.2026, 01:23 (Systemuhr).
+Stand: 09.12.2026, 17:28 (Systemuhr).
 
 ## Ziel
 
@@ -63,7 +63,9 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Ent
 | --- | --- |
 | Auftrag | „#4 ist gemerged, puche bitte auch die PPTX ins Repo und bau noch die Sprachumschaltung ein. Den Rest machen wir morgen“ |
 | 00:47 Sprachwahl | Umschalter EN \| DE im Kopf, Wahl im Browser und in der Adresse (`?lang=de`), BC-61. Englisch bleibt die Quelle im Code; 838 deutsche Texte in `de.js`, `i18n.js` tauscht sie beim Anzeigen, Zahlen im deutschen Format. Prüfung `test/i18n.html` (auch in GitHub Actions): 0 englische Texte von 2.015 im deutschen Modus. Die Sichtprüfung fand abgeschnittene Achsen und Beschriftungen: Die Ränder der Diagramme waren feste Pixelwerte für die kürzeren englischen Texte. Jetzt werden die Beschriftungen gemessen; die Prüfung kontrolliert in beiden Sprachen und bei Handybreite, dass keine Beschriftung aus dem Diagramm ragt oder eine andere überdeckt (vorher rot, 68 Funde, darunter drei schon im Englischen: „Go-live“ über „KPI gate“ im Worst-Fall, überlappende Marken im Finanzierungsdiagramm am Handy). Englischer Text bei 1.400 px in allen 153 Zuständen bis auf den Umschalter unverändert; bei Handybreite entfällt im Histogramm die Beschriftung „€0“, wenn sie die Randbeschriftung überdeckt. Unabhängiges Review mit Ausführen: 0 Muss, 4 Soll, 8 Kann, alle behoben; Nachprüfung: 1 Muss (Steuerzeichen im README-Befehl, jetzt mit Test), 2 Soll, 1 Kann, behoben, siehe [docs/reviews.md](docs/reviews.md). 41 Node-Tests, 34 Browser-Tests grün. |
-| PPTX | Nicht ins Repo gelegt: Das Deck enthält drei Matrikelnummern, Namen von Dozent und Hochschule und den ganzen Team-Foliensatz; das Repo ist öffentlich. Entscheidung offen, siehe „Nächste Schritte“. |
+| PPTX | Nicht ins Repo gelegt: Das Deck enthält drei Matrikelnummern, Namen von Dozent und Hochschule und den ganzen Team-Foliensatz; das Repo ist öffentlich. |
+| Entscheidung PPTX | „Lade nur deine Folien in das Repo. Entferne die nicht von dir erstellten um keine Persönlichen Daten in das Repo zu laden“ |
+| 17:28 Folien | `slides/PowerLoop-BusinessCase.pptx` mit den 13 Folien, die Claude gebaut hat (Business-Case-Teil und Backup-Folie „Assumptions and sources“), BC-62. Entfernt: die 47 Folien des Teams sowie Metadaten mit persönlichen Daten, die in keiner Folie stehen: Name eines Teammitglieds als Kommentar-Autor, Ersteller in den Dateieigenschaften, Vorschaubild der Titelfolie, Kennung des Microsoft-Mandanten, Klassifizierung „Internal“ (Fußzeile und Dateieigenschaft), Kennung der Bearbeitungssitzung, Kommentare, Add-ins. Unabhängiges Review mit Ausführen und vier Nachprüfungen: 2 Muss (vom Dokumentinspektor geleerte Notizen blieben grün, auch über eine Foliennummer), 2 Soll, 11 Kann; behoben bis auf vier Kann-Punkte, siehe [docs/reviews.md](docs/reviews.md). Die Folien zählen jetzt 1–13. Gerendert in PowerPoint und angesehen; Prüfung der Datei ohne Fehler. Neuer Test `test/slides.test.js` (gegen das ganze Deck rot). 43 Node-Tests grün. |
 
 ## Entscheidungen zum Modell
 
@@ -78,15 +80,14 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. PR Sprachwahl (BC-61) prüfen und freigeben.
-2. PPTX: Entscheidung, ob eine Fassung ohne Titel-/Teamfolie und Matrikelnummern, nur die Business-Case-Folien oder gar nichts ins öffentliche Repo kommt.
-3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
-4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
-5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+1. PR Business-Case-Folien (BC-62) prüfen und freigeben.
+2. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
+3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
+4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (41 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (43 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
-- Das Repo ist öffentlich: keine Vorlesungsfolien, keine Namen aus dem Team, keine Matrikelnummern.
+- Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
