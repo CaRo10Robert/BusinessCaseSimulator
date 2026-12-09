@@ -46,8 +46,9 @@ test('the slide file holds only the 13 business-case slides, each with speaker n
   const slides = names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
   const titles = slides.map((n) => (String(parts[n]).match(/<a:t>([^<]*)<\/a:t>/) || [])[1]);
   assert.deepEqual(titles.sort(), [...TITLES].sort());
-  // The document inspector offers to remove the notes too
-  assert.equal(names.filter((n) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n)).length, TITLES.length);
+  // The document inspector offers to remove the notes too; it empties the notes pages instead of deleting them
+  const notes = names.filter((n) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n) && /<a:t>[^<]/.test(String(parts[n])));
+  assert.equal(notes.length, TITLES.length);
 });
 
 test('the slide file names no author and carries no comments, preview or account data (BC-62)', () => {
