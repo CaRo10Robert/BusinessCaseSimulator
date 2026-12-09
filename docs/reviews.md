@@ -68,7 +68,7 @@ Ein unabhängiger Prüfer hat Diff und Anforderung geprüft, Tests ausgeführt, 
 
 ## Review Business-Case-Folien BC-62 (09.12.2026)
 
-Unabhängiges Review mit Ausführen, danach drei Nachprüfungen der geänderten Stellen. Gesucht wurde mit 49 Merkmalen aus dem ganzen Deck (Namen, Kennungen, Kommentartexte, Matrikelnummern) in allen Teilen der Datei, auch in den Tabellen hinter den Diagrammen: 0 Treffer, gegen das ganze Deck 59.
+Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten Stellen; die vierte fand 0 Muss, 0 Soll. Gesucht wurde mit 49 Merkmalen aus dem ganzen Deck (Namen, Kennungen, Kommentartexte, Matrikelnummern) in allen Teilen der Datei, auch in den Tabellen hinter den Diagrammen: 0 Treffer, gegen das ganze Deck 59.
 
 | Befund | Korrektur |
 | --- | --- |
@@ -84,6 +84,7 @@ Unabhängiges Review mit Ausführen, danach drei Nachprüfungen der geänderten 
 | Dritte Nachprüfung, Muss: Eine Foliennummer auf der Notizseite zählte als Text; nach dem Inspektor blieb der Test grün. | Es zählt nur Text im Notizfeld (`type="body"`); gegen die vom Inspektor bereinigte Fassung mit Foliennummern rot gesehen. |
 | Dritte Nachprüfung, Soll: Zahl der Kann-Punkte in STATUS und hier verschieden. | Fehlende zwei Zeilen ergänzt. |
 | Nicht übernommen: 53 ungenutzte Layouts der Vorlage; Suche nach Matrikelnummern im Folientext. | Layouts ohne persönliche Daten; die Titelliste schließt Team-Folien aus. |
+| Vierte Nachprüfung, Kann, nicht übernommen: Eine Tabelle mit Text direkt vor einem leeren Notizfeld zählt als Notiz; ein Notizfeld nur mit Leerzeichen ebenso. | Beides auf Notizseiten sehr selten; die Datei hat keines davon. |
 
 ## Offen aus den Reviews
 
