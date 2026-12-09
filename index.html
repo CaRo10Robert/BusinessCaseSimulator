@@ -847,7 +847,7 @@ function niceTicks(lo, hi, n) {
 }
 // Month axis shared by the cumulated cash flow and the burn chart below it: years, year lines, go-live and KPI gate.
 // Both use the same margins and month slots (monthX), so a month sits at the same x in both (BC-65).
-function monthGrid(X, m, W, H, R) {
+function monthGrid(X, m, H, R) {
  let g = '';
  for (let y = 0; y < 5; y++) { g += `<text x="${X(y * 12 + 5.5)}" y="${H - 8}" text-anchor="middle">${2027 + y}</text>`; if (y) g += `<line x1="${X(y * 12 - 0.5)}" x2="${X(y * 12 - 0.5)}" y1="${m.t}" y2="${H - m.b}" class="grid"/>`; }
  const vls = [[R.goLive - 1, T('Go-live'), 'end'], [10, T('KPI gate'), 'start']], at = (i, a) => X(i) + (a === 'end' ? -6 : 6);
@@ -870,7 +870,7 @@ function drawFan() {
  const X = monthX(m, W), Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
  let g = ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" class="${t === 0 ? 'zero' : 'grid'}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
  g += `<polygon class="band-a" points="${mc.fan.p90.map((v, i) => X(i) + ',' + Y(v)).concat(mc.fan.p10.map((v, i) => X(i) + ',' + Y(v)).reverse()).join(' ')}"/>`;
- g += monthGrid(X, m, W, H, R);
+ g += monthGrid(X, m, H, R);
  for (const k of keys) g += `<path class="ln ${k}${k === SCN ? ' sel' : ''}" d="${sc[k].cum.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}"/>`;
  const labs = keys.map((k) => ({ k, v: sc[k].cum[59], y: Y(sc[k].cum[59]) })).sort((a, b) => a.y - b.y);
  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 17) labs[i].y = labs[i - 1].y + 17;
@@ -1103,10 +1103,9 @@ function drawBurn() {
  const [s, W, H] = dims('#burn'); if (!W || !H) return;
  const R = LAST.R, cf = R.monthlyCf, b = PL.burn(R);
  const ticks = burnTicks(R, W), lo = ticks[0], hi = ticks[ticks.length - 1];
- const m = { l: GEO.m.l, r: GEO.m.r, t: 26, b: 32 }, step = (W - m.l - m.r) / 60;
- const X = monthX(m, W), Y = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+ const m = { l: GEO.m.l, r: GEO.m.r, t: 26, b: 32 }, X = monthX(m, W), step = X(1) - X(0), Y = (v) => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
  let g = ticks.map((t) => `<line class="${t === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${eur(t)}</text>`).join('');
- g += monthGrid(X, m, W, H, R);
+ g += monthGrid(X, m, H, R);
  // One bar per month slot, under the same month of the line above; each month answers to hover over the full height, also a 1 px bar
  g += cf.map((v, i) => {
   const tip = T('Month {m}, {y}', { m: i + 1, y: 2027 + Math.floor(i / 12) }) + '<br>' + T(v < 0 ? 'Burn <b>{v}</b>' : 'Surplus <b>{v}</b>', { v: eur(Math.abs(v)) });
@@ -1171,7 +1170,7 @@ function drawHeat() {
 }
 
 /* Hover tooltips for the charts that mark their parts with data-tip */
-for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {
+for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {   // #burn is redrawn with the fan (drawFan)
  const fig = $(id), tipEl = fig.querySelector('.tip');
  fig.addEventListener('pointermove', (e) => {
   const t = e.target.closest && e.target.closest('[data-tip]');
@@ -1182,7 +1181,7 @@ for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {
   tipEl.style.left = Math.max(0, x) + 'px'; tipEl.style.top = Math.max(0, e.clientY - r.top - tipEl.offsetHeight - 10) + 'px';
  });
  fig.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
- new ResizeObserver(() => { if (LAST) ({ '#burn': drawBurn, '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
+ if (id !== '#burn') new ResizeObserver(() => { if (LAST) ({ '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
 }
 
 /* ---------- Buttons on both pages ---------- */

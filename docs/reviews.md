@@ -98,6 +98,8 @@ Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten 
 | Kann: Kopie für Excel schreibt 0 statt „–“. | In BC-64 festgehalten. |
 | Kann: Die Prüfung rechnet mit Startwerten und speichert den Klappzustand. | Kopfkommentar und Anforderung sagen das. |
 | Kann: Kommentar über `drawBurn` ohne Warum. | Ergänzt. |
+| Nachprüfung, Soll: Die gemeinsame Monatsachse hatte keine automatische Prüfung. | `test/i18n.html` vergleicht die x-Werte der Jahres-, Start- und KPI-Linien beider Diagramme und jede Balkenmitte mit dem Punkt der Linie darüber (gegen die alte Achse rot). |
+| Nachprüfung, Kann: Das Burn-Diagramm wurde bei Größenänderung zuerst mit alten Rändern gezeichnet; `monthGrid` hatte einen ungenutzten Parameter; Slotbreite doppelt gerechnet. | Nur noch über `drawFan` neu gezeichnet; Parameter entfernt; Slotbreite aus `monthX`. |
 
 ## Offen aus den Reviews
 
