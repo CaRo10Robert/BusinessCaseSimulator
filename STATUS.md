@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 09.12.2026, 22:46 (Systemuhr).
+Stand: 09.12.2026, 23:17 (Systemuhr).
 
 ## Ziel
 
@@ -69,6 +69,9 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Ent
 | Frage | „Hattest du die Folien entlang der Vorlesungsunterlagen erstellt?“ Abgleich mit dem Skript „Draft the Business Case“: Tabelle, Kosten einmalig/laufend, NBW mit Endwert, IKV, Amortisation, Gesamtrisiko, Bottom-up und Finanzierungsrunden folgen ihm; Szenarien, Tornado und Monte Carlo kommen aus der Recherche ähnlicher Werkzeuge. Nicht auf den Folien: Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte. |
 | Auftrag | „Kannst du in der Simulation noch diese Bindestriche entfernen“, „Kannst du noch die Burnrate einbauen?“; auf Rückfrage: Diagramm je Monat und Zeile in der Tabelle. |
 | 22:46 Burn-Rate | BC-63: Gruppenzeilen der Tabelle ohne Minuszeichen. BC-64: Zeile „Burn rate per month (net)“ (2027: 13 T€ im Monat). BC-65: Diagramm „Burn rate: cash flow month by month“ unter dem kumulierten Cashflow; zeigt den Automatenkauf vor dem Start (−57 T€) und den Kauf der nächsten Standorte im Dezember 2028 (−32 T€). Mitbehoben: Zugeklappte Gruppenzeilen blieben im deutschen Modus englisch (seit BC-61; die Sprachprüfung klappte die Tabelle nie zu, jetzt schon, vorher rot mit 4 Resten). Beim Ansehen gefunden: Die Balken hießen `bar` wie die Balken der Break-even-Tabelle, deren CSS-Höhe von 16 px die Balkenhöhe überschrieb; eigener Klassenname, und `test/i18n.html` prüft jetzt die Höhe jedes Balkens gegen seinen Betrag (mit dem alten Namen rot). 45 Node-Tests, 35 Browser-Tests, Sprachprüfung 0 Reste von 2.202 Texten, 0 Layoutprobleme. |
+| Frage | „Haben wir Skalierung über Metcalfe's Law bezüglich Network Economy in der Simulation berücksichtigt?“ Nein. Vorschlag: ein Netzwerk-Treiber nach n·log n. Nicht gebaut. |
+| Frage | „Macht es Sinn, zu Worst, Base, Best noch die Optionen Steady und Growth hinzuzufügen …?“ Empfehlung: Steady/Growth nicht als weitere Optionen neben Worst/Base/Best, sondern als eigene Planwahl; Worst/Base/Best gibt es dann je Plan. Nicht gebaut; siehe Nächste Schritte. |
+| 23:17 Merge | PR #7 Burn-Rate (BC-63 bis BC-65) auf Bitte des Auftraggebers („Kannst du alles auf Main mergen wenn du fertig bist“) von Claude mit dem Konto des Auftraggebers gemergt, nach drei Nachprüfungen (die letzte ohne Muss und Soll) und grüner CI. |
 
 ## Entscheidungen zum Modell
 
@@ -83,7 +86,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. PR Burn-Rate (BC-63 bis BC-65) prüfen und freigeben.
+1. Vier Entscheidungen zum Growth-Plan: (a) Start; (b) Größe und Passantenzahl der Stationen; (c) Standorte; (d) Stärke des Netzwerkeffekts (0 / 0,05 / 0,1). Danach Planwahl Steady/Growth, Vergleichstabelle und Netzwerk-Treiber in einem PR.
 2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
 3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
 4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
