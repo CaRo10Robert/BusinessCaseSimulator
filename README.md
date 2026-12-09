@@ -56,6 +56,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `test/page.test.js`: prüft den Quelltext der Seite, die mitgelieferten Datensätze, die deutschen Texte und dass keine Textdatei Steuerzeichen enthält (nur in Node)
 - `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
 - `test/i18n.html`: Sprachprüfung; öffnet die Seite auf Englisch und Deutsch, liest jeden Text beider Seiten, aller Info-Fenster und Tooltips und listet, was im deutschen Modus noch englisch ist; prüft außerdem in beiden Sprachen, ob jede Diagrammbeschriftung in ihr Diagramm passt und jedes Info-Fenster im Fenster bleibt und seinen Knopf nicht verdeckt
+- `slides/PowerLoop-BusinessCase.pptx`: die 13 Business-Case-Folien für die Präsentation (Englisch, mit Sprechernotizen), Zahlen aus dem Simulator; ohne Folien des Teams und ohne persönliche Daten (BC-62, geprüft von `test/slides.test.js`)
 - `datasets/kapazitaet-varianten.json`: Vergleichsvarianten zur Kapazität (Entscheidung 1), in Settings über „Import file“ laden; die Datei enthält nur die abweichenden Werte, alles andere kommt aus den aktuellen Startwerten
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, Entscheidungen zum Modell, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
