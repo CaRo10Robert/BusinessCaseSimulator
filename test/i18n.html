@@ -66,8 +66,9 @@
     const xs = (sel) => [...doc.querySelectorAll(sel)].filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Math.round(+l.getAttribute('x1')));
     const axis = (id) => xs(`#${id} svg line.vl`).concat(xs(`#${id} svg line.grid`)).join(' ');
     if (axis('fan') !== axis('burn')) bad.push(`${where} #burn: month axis ${axis('burn')} differs from the cumulated cash flow ${axis('fan')}`);
-    const pts = (doc.querySelector('#fan svg path.ln.base').getAttribute('d').match(/[ML][\d.]+/g) || []).map((p) => +p.slice(1));
-    const apart = bars.filter((b, i) => Math.abs(+b.getAttribute('x') + +b.getAttribute('width') / 2 - pts[i]) > 0.5).length;
+    // Month i of the line above is the centre of slot i of its plot area (the hover area over the whole plot)
+    const plot = doc.querySelector('#fan svg rect.hit'), px = +plot.getAttribute('x'), pw = +plot.getAttribute('width');
+    const apart = bars.filter((b, i) => !(Math.abs(+b.getAttribute('x') + +b.getAttribute('width') / 2 - (px + (i + 0.5) * pw / 60)) <= 0.5)).length;
     if (apart) bad.push(`${where} #burn: ${apart} bars not under their month of the cumulated cash flow`);
     const row = [...doc.querySelectorAll('#bc tr.b td')].slice(1, 6).map((td) => td.textContent);
     const exp = R.cf.map((v) => (v < 0 ? String(Math.round(-v / 12 / 1000)) : '–'));

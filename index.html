@@ -1170,7 +1170,7 @@ function drawHeat() {
 }
 
 /* Hover tooltips for the charts that mark their parts with data-tip */
-for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {   // #burn is redrawn with the fan (drawFan)
+for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {
  const fig = $(id), tipEl = fig.querySelector('.tip');
  fig.addEventListener('pointermove', (e) => {
   const t = e.target.closest && e.target.closest('[data-tip]');
@@ -1181,6 +1181,7 @@ for (const id of ['#burn', '#wf', '#mix', '#fund', '#curve', '#heat']) {   // #b
   tipEl.style.left = Math.max(0, x) + 'px'; tipEl.style.top = Math.max(0, e.clientY - r.top - tipEl.offsetHeight - 10) + 'px';
  });
  fig.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+ // #burn takes the fan's margins and is redrawn by drawFan; its own observer would draw first with the old margins
  if (id !== '#burn') new ResizeObserver(() => { if (LAST) ({ '#wf': drawWaterfall, '#mix': drawMix, '#fund': drawFund, '#curve': drawCurve, '#heat': drawHeat })[id](); }).observe(fig.querySelector('svg'));
 }
 

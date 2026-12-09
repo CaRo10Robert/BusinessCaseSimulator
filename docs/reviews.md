@@ -100,6 +100,7 @@ Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten 
 | Kann: Kommentar über `drawBurn` ohne Warum. | Ergänzt. |
 | Nachprüfung, Soll: Die gemeinsame Monatsachse hatte keine automatische Prüfung. | `test/i18n.html` vergleicht die x-Werte der Jahres-, Start- und KPI-Linien beider Diagramme und jede Balkenmitte mit dem Punkt der Linie darüber (gegen die alte Achse rot). |
 | Nachprüfung, Kann: Das Burn-Diagramm wurde bei Größenänderung zuerst mit alten Rändern gezeichnet; `monthGrid` hatte einen ungenutzten Parameter; Slotbreite doppelt gerechnet. | Nur noch über `drawFan` neu gezeichnet; Parameter entfernt; Slotbreite aus `monthX`. |
+| Zweite Nachprüfung, Soll: Die Prüfung der Balkenmitten las die Punkte aus dem Pfad und wurde bei anderem Pfadformat stillschweigend grün. | Sie rechnet die Monatsmitten aus der Hover-Fläche des Diagramms darüber; ein fehlender Wert zählt als Abweichung. |
 
 ## Offen aus den Reviews
 
