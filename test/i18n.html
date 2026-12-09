@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language check</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:24px}pre{white-space:pre-wrap}iframe{width:1400px;height:1600px;border:0;position:absolute;left:-9999px}</style>
+</head>
+<body>
+<h1 id="sum">Running…</h1>
+<pre id="out"></pre>
+<script>
+/* BC-61: opens the page in English and in German, reads every text it shows (both pages, every info
+   pop-up, every tooltip, labels for screen readers) and lists German-mode texts that are still English.
+   Also lists chart labels that stick out of their chart or overlap (both languages, wide and phone width) and
+   info pop-ups that open outside a low window or over their button although they would fit.
+   Run in Chrome or Edge with --allow-file-access-from-files, or from a local web server.
+   Reads data only: scenario buttons, pop-ups and the settings page; nothing is saved. */
+(function () {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Words that do not occur in German texts
+  const ENGLISH = /\b(the|and|of|with|without|from|each|every|only|this|that|which|for|month|months|year|years|day|days|rental|rentals|cost|value|default|setting|settings|changed|shows?|lowest|after|before|above|below)\b/i;
+
+  function collect(doc, where, out) {
+    const add = (t, w) => { t = t.replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && !out.has(t)) out.set(t, w); };
+    const skip = (el) => !el || el.closest('script,style,[translate=no]');
+    const tw = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let n = tw.currentNode; n; n = tw.nextNode()) {
+      // Sources keep their English titles: a source counts as left over only if nothing in it is German
+      if (n.nodeType === 3) { if (!skip(n.parentElement)) add(n.nodeValue, n.parentElement.closest('.src > span') ? where + ' (source)' : where); continue; }
+      if (skip(n)) continue;
+      for (const a of ['aria-label', 'title', 'placeholder']) if (n.hasAttribute(a)) add(n.getAttribute(a), where + ' @' + a);
+      if (n.dataset && n.dataset.tip) { const d = doc.createElement('div'); d.innerHTML = n.dataset.tip; add(d.textContent, where + ' tooltip'); }
+    }
+    add(doc.title, where + ' title');
+  }
+
+  // Chart labels that stick out of their chart or overlap another label (German labels are longer)
+  function fit(doc, where, bad) {
+    for (const svg of doc.querySelectorAll('#v-results svg')) {
+      const W = svg.clientWidth, H = svg.clientHeight, id = svg.closest('[id]').id;
+      const bs = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => ({ t: t.textContent, b: t.getBBox() }));
+      bs.forEach(({ t, b }, i) => {
+        if (b.x < -1 || b.x + b.width > W + 1 || b.y < -1 || b.y + b.height > H + 1) bad.push(`${where} #${id}: outside the chart: ${t}`);
+        for (const o of bs.slice(i + 1)) {
+          const c = o.b, dx = Math.min(b.x + b.width, c.x + c.width) - Math.max(b.x, c.x), dy = Math.min(b.y + b.height, c.y + c.height) - Math.max(b.y, c.y);
+          if (dx > 2 && dy > 2) bad.push(`${where} #${id}: overlaps: ${t} | ${o.t}`);
+        }
+      });
+    }
+  }
+
+  async function load(lang, width, height) {
+    const f = document.createElement('iframe');
+    if (width) f.style.width = width + 'px';
+    if (height) f.style.height = height + 'px';
+    document.body.append(f);
+    f.src = '../index.html?lang=' + lang + '#results';
+    await new Promise((r) => { f.onload = r; });
+    for (let i = 0; i < 50 && !f.contentDocument.querySelector('#kpis .kpi'); i++) await wait(100);
+    await wait(300);
+    return f;
+  }
+
+  // Every info pop-up opened at the bottom of a low window stays inside it and off its button where it fits above it
+  // (it is placed by its height, and the German text is longer)
+  async function popups(lang, bad) {
+    const f = await load(lang, 1400, 700), w = f.contentWindow, doc = w.document;
+    const click = async (el, ms) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(ms); };
+    const check = async (sel, page) => {
+      for (const b of doc.querySelectorAll(sel)) {
+        if (!b.offsetParent) continue;
+        w.scrollTo(0, b.getBoundingClientRect().top + w.scrollY - w.innerHeight + 60);
+        await wait(10);
+        const r = b.getBoundingClientRect();
+        await click(b, 30);
+        const p = doc.getElementById('pop').getBoundingClientRect();
+        const covers = p.bottom > r.top + 1 && p.top < r.bottom - 1;
+        if ((p.bottom > w.innerHeight + 1 || p.top < -1 || covers) && p.height + 8 < r.top) bad.push(`${lang} ${page}: pop-up ${b.dataset.lit || b.dataset.uses || b.dataset.pinfo} outside the window or over its button`);
+        await click(b, 10);
+      }
+    };
+    await check('[data-lit], [data-uses]', 'results');
+    w.location.hash = '#settings';
+    await wait(400);
+    await check('[data-pinfo]', 'settings');
+    f.remove();
+  }
+
+  async function open(lang) {
+    // Phone width in a page of its own: a frame resized later does not redraw its charts in headless mode
+    const p = await load(lang, 390), bad = [];
+    fit(p.contentDocument, lang + ' phone', bad);
+    p.remove();
+    await popups(lang, bad);
+    const f = await load(lang), w = f.contentWindow, doc = w.document, out = new Map();
+    // The page translates new content in a MutationObserver, which runs after the click handler: wait for it
+    const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
+    for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); }
+    const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
+    svg.dispatchEvent(new w.PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + 50 }));
+    await wait(20);
+    collect(doc, 'fan tooltip', out);
+    for (const b of doc.querySelectorAll('[data-lit], [data-uses]')) { await click(b); collect(doc, 'pop ' + (b.dataset.lit || b.dataset.uses), out); await click(b); }
+    w.location.hash = '#settings';
+    await wait(400);
+    collect(doc, 'settings', out);
+    for (const b of doc.querySelectorAll('[data-pinfo]')) { await click(b); collect(doc, 'pop ' + b.dataset.pinfo, out); await click(b); }
+    await click(doc.querySelector('#resetAll')); collect(doc, 'armed button', out);   // first click only arms it
+    await wait(3200);
+    const same = w.PL_DE || {};
+    f.remove();
+    return { out, same, bad };
+  }
+
+  window.addEventListener('load', async () => {
+    try {
+      const E = await open('en'), en = E.out, { out: de, same, bad } = await open('de');
+      // A de.js entry that maps a text to itself marks it as the same in German (names, sources, loanwords)
+      const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
+      const layout = [...new Set(E.bad.concat(bad))];
+      document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups)`;
+      document.getElementById('sum').textContent = s; document.title = s;
+    } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
+  });
+})();
+</script>
+</body>
+</html>

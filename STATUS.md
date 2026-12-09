@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 08.12.2026, 22:56 (Systemuhr).
+Stand: 09.12.2026, 01:23 (Systemuhr).
 
 ## Ziel
 
@@ -57,6 +57,14 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Ent
 | 21:02 Entscheidung 6 | „Eine Einstellung ρ, Start 0,5“: `model.js` zieht die Treiber über einen gemeinsamen Faktor; neue Einstellung „Correlation of drivers (Monte Carlo)“ unter Valuation, Hilfe und Info-Texte angepasst. Test `Monte Carlo: a higher correlation of drivers widens the spread` (vorher rot). Monte-Carlo-Zahlen in „Ergebnisse“ neu gerechnet. |
 | 22:56 Settings und Monte Carlo | Auftrag vom Abend: KPI-Zeile auf Settings entfernt; Settings in Clustern Costs, B2C, B2B, Best case / worst case, Monte Carlo, Valuation (BC-58). Monte Carlo mit eigenen Grenzen und Verteilungsform je Treiber (Dreieck, Gleichverteilung, Normal mit Grenzen als 5-/95-%-Quantil, BC-59). Startwerte = Worst/Best und Dreieck, deshalb bleiben alle Ergebnisse unten gleich (Test prüft 95,4 % und P10/P50/P90 exakt). Szenarienvergleich mit Spalte Monte Carlo: Median und P10–P90 je Zeile (BC-60). Ein Datensatz ohne eigene MC-Grenzen startet mit seinen Worst/Best-Werten. Zwei unabhängige Reviews mit Ausführen: alle Befunde behoben, u. a. Tests, die falsche Grenzen, eine übergangene Form, fehlendes Kappen und fehlende Erweiterung bis zum Basiswert nicht erkannten (jetzt je in einer Kopie rot gesehen), ein „[object Object]“ im Info-Fenster der MC-Karte (Regel nach Werttyp, alle 99 Info-Fenster in Edge geprüft) und `notDeepEqual` in der Browser-Testseite (neuer Test gleicht die assert-Methoden ab). Sprachwahl Deutsch/Englisch folgt als BC-61 in einem eigenen PR. |
 
+## Erledigt am 09.12.2026
+
+| Schritt | Inhalt |
+| --- | --- |
+| Auftrag | „#4 ist gemerged, puche bitte auch die PPTX ins Repo und bau noch die Sprachumschaltung ein. Den Rest machen wir morgen“ |
+| 00:47 Sprachwahl | Umschalter EN \| DE im Kopf, Wahl im Browser und in der Adresse (`?lang=de`), BC-61. Englisch bleibt die Quelle im Code; 838 deutsche Texte in `de.js`, `i18n.js` tauscht sie beim Anzeigen, Zahlen im deutschen Format. Prüfung `test/i18n.html` (auch in GitHub Actions): 0 englische Texte von 2.015 im deutschen Modus. Die Sichtprüfung fand abgeschnittene Achsen und Beschriftungen: Die Ränder der Diagramme waren feste Pixelwerte für die kürzeren englischen Texte. Jetzt werden die Beschriftungen gemessen; die Prüfung kontrolliert in beiden Sprachen und bei Handybreite, dass keine Beschriftung aus dem Diagramm ragt oder eine andere überdeckt (vorher rot, 68 Funde, darunter drei schon im Englischen: „Go-live“ über „KPI gate“ im Worst-Fall, überlappende Marken im Finanzierungsdiagramm am Handy). Englischer Text bei 1.400 px in allen 153 Zuständen bis auf den Umschalter unverändert; bei Handybreite entfällt im Histogramm die Beschriftung „€0“, wenn sie die Randbeschriftung überdeckt. Unabhängiges Review mit Ausführen: 0 Muss, 4 Soll, 8 Kann, alle behoben; Nachprüfung: 1 Muss (Steuerzeichen im README-Befehl, jetzt mit Test), 2 Soll, 1 Kann, behoben, siehe [docs/reviews.md](docs/reviews.md). 41 Node-Tests, 34 Browser-Tests grün. |
+| PPTX | Nicht ins Repo gelegt: Das Deck enthält drei Matrikelnummern, Namen von Dozent und Hochschule und den ganzen Team-Foliensatz; das Repo ist öffentlich. Entscheidung offen, siehe „Nächste Schritte“. |
+
 ## Entscheidungen zum Modell
 
 Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschieden; die Zahlen nennen den Stand zum Zeitpunkt der Entscheidung.
@@ -70,14 +78,15 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Sprachwahl Deutsch/Englisch (BC-61) als eigener PR nach dem Merge des PR „Settings in Clustern, Monte Carlo je Treiber“.
-2. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
-3. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
-4. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+1. PR Sprachwahl (BC-61) prüfen und freigeben.
+2. PPTX: Entscheidung, ob eine Fassung ohne Titel-/Teamfolie und Matrikelnummern, nur die Business-Case-Folien oder gar nichts ins öffentliche Repo kommt.
+3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
+4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
+5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (38 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (41 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Namen aus dem Team, keine Matrikelnummern.

@@ -2,7 +2,7 @@
 
 Interaktiver Simulator für den Business Case von **PowerLoop**, einem Netz von Powerbank-Verleihautomaten an Bahnhöfen und in Malls (Frankfurt, Mannheim). Er setzt die Methode der Vorlesung *Business Model Development – Draft the Business Case* um und rechnet alle Kennzahlen sofort neu, wenn eine Annahme geändert wird.
 
-Oberfläche und Beschriftungen sind auf Englisch, passend zur Präsentation.
+Die Oberfläche ist auf Englisch, passend zur Präsentation, und lässt sich oben rechts mit **EN | DE** auf Deutsch umschalten. Die Wahl bleibt im Browser gespeichert und steht in der Adresse (`index.html?lang=de`), sodass ein Link in derselben Sprache öffnet.
 
 ## Starten
 
@@ -50,9 +50,12 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `index.html`: Oberfläche mit den Seiten Results und Settings, Diagramme und Tabellen
 - `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
 - `help.js`: Erklärungen zu jedem Einstellwert
+- `i18n.js`: Sprachwahl; tauscht jeden angezeigten englischen Text gegen seine deutsche Fassung (die Zahlenformate stehen in `index.html`)
+- `de.js`: alle deutschen Texte an einer Stelle (Schlüssel = englischer Text, wie die Seite ihn zeigt)
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
-- `test/page.test.js`: prüft den Quelltext der Seite und die mitgelieferten Datensätze (nur in Node)
+- `test/page.test.js`: prüft den Quelltext der Seite, die mitgelieferten Datensätze, die deutschen Texte und dass keine Textdatei Steuerzeichen enthält (nur in Node)
 - `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
+- `test/i18n.html`: Sprachprüfung; öffnet die Seite auf Englisch und Deutsch, liest jeden Text beider Seiten, aller Info-Fenster und Tooltips und listet, was im deutschen Modus noch englisch ist; prüft außerdem in beiden Sprachen, ob jede Diagrammbeschriftung in ihr Diagramm passt und jedes Info-Fenster im Fenster bleibt und seinen Knopf nicht verdeckt
 - `datasets/kapazitaet-varianten.json`: Vergleichsvarianten zur Kapazität (Entscheidung 1), in Settings über „Import file“ laden; die Datei enthält nur die abweichenden Werte, alles andere kommt aus den aktuellen Startwerten
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, Entscheidungen zum Modell, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
@@ -74,4 +77,12 @@ Ohne installiertes Node.js:
   $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
   ```
 
-Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions.
+Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome.
+
+Die Sprachprüfung lokal (Edge oder Chrome; `--allow-file-access-from-files` erlaubt den Zugriff der Testseite auf `index.html`, das eigene Profil sorgt dafür, dass es auch bei geöffnetem Edge ein Ergebnis gibt):
+
+```powershell
+& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless=new --user-data-dir="$env:TEMP\bcs-i18n" --allow-file-access-from-files --virtual-time-budget=60000 --dump-dom "file:///$PWD/test/i18n.html" | Select-String 'id="sum"'
+```
+
+Ein neuer Text auf der Seite braucht einen Eintrag in `de.js`: einen festen Text mit seinem englischen Wortlaut als Schlüssel; einen Text mit Zahlen im Code als `T('… {n} …', { n })` und mit derselben Vorlage als Schlüssel. Die Sprachprüfung nennt jeden fehlenden Text.
