@@ -96,3 +96,10 @@ test('no text file contains control characters (a backspace written by a script 
   const bad = files.filter((n) => /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(fs.readFileSync(path.join(root, n), 'utf8')));
   assert.deepEqual(bad, []);
 });
+
+test('the business case table has no minus sign before its group rows (BC-63)', () => {
+  const heads = [...html.matchAll(/\bhead\('([^']+)'/g)].map((m) => m[1]);
+  assert.ok(heads.length >= 4, `found ${heads.length} group rows`);
+  const de = loadDE();
+  assert.deepEqual(heads.concat(heads.map((h) => de[h] || '')).filter((h) => /^[−-]/.test(h)), []);
+});

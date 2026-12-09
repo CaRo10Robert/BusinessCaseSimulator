@@ -420,6 +420,11 @@
     return { avg: s.fundingNeed / s.troughMonth, peak: Math.max(0, -Math.min(...out)) };
   }
 
+  /* Net burn rate per month for each plan year: the year's negative cash flow over 12, zero in a year without burn. */
+  function burnByYear(s) {
+    return s.cf.map((v) => (v < 0 ? -v / 12 : 0));
+  }
+
   /* Two-way sensitivity: NPV on a grid of two drivers, each from the lower to the upper end of worst, base and best. */
   function grid(p, kx, ky, n = 7) {
     const axis = (k) => {
@@ -472,6 +477,6 @@
 
   root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, SHAPES, simulate, scenario, tornado, monteCarlo, draw, siteBreakEven,
     unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET,
-    waterfall, burn, grid };
+    waterfall, burn, burnByYear, grid };
   if (typeof module !== 'undefined') module.exports = root.PL;
 })(typeof window !== 'undefined' ? window : globalThis);

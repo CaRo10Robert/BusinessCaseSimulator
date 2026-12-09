@@ -12,9 +12,11 @@
 /* BC-61: opens the page in English and in German, reads every text it shows (both pages, every info
    pop-up, every tooltip, labels for screen readers) and lists German-mode texts that are still English.
    Also lists chart labels that stick out of their chart or overlap (both languages, wide and phone width) and
-   info pop-ups that open outside a low window or over their button although they would fit.
+   info pop-ups that open outside a low window or over their button although they would fit, and checks that
+   the burn rate chart and table row follow the cash flow of the page (BC-64, BC-65).
    Run in Chrome or Edge with --allow-file-access-from-files, or from a local web server.
-   Reads data only: scenario buttons, pop-ups and the settings page; nothing is saved. */
+   Reads data only: scenario buttons, pop-ups and the settings page; it saves nothing but the folding of the
+   business case table, which it folds and unfolds once. Expected burn values assume the default settings. */
 (function () {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Words that do not occur in German texts
@@ -46,6 +48,38 @@
           if (dx > 2 && dy > 2) bad.push(`${where} #${id}: overlaps: ${t} | ${o.t}`);
         }
       });
+    }
+  }
+
+  // Burn rate (BC-64, BC-65): one bar a month, red where the month loses cash; the table row is that year's loss
+  // over 12, in T€. Expected values come from the model with the default settings the check runs with.
+  function burn(w, scn, where, bad) {
+    const PL = w.PL, p = PL.clone(PL.DEFAULTS), R = PL.simulate(scn === 'base' ? p : PL.scenario(p, scn)), doc = w.document;
+    const bars = [...doc.querySelectorAll('#burn svg rect.mb')], red = bars.filter((b) => b.classList.contains('worst')).length;
+    const want = R.monthlyCf.filter((v) => v < 0).length;
+    if (bars.length !== 60 || red !== want) bad.push(`${where} #burn: ${bars.length} bars, ${red} red; expected 60 bars, ${want} red`);
+    // Drawn heights in proportion to the amounts (a style of the same class name once fixed them at 16 px)
+    const k = Math.max(...R.monthlyCf.map(Math.abs)) / Math.max(...bars.map((b) => b.getBBox().height));
+    const off = bars.filter((b, i) => Math.abs(b.getBBox().height * k - Math.abs(R.monthlyCf[i])) > 0.03 * Math.abs(R.monthlyCf[i]) + k * 1.5).length;
+    if (off) bad.push(`${where} #burn: ${off} bars not in proportion to their amount`);
+    // Same month axis as the cumulated cash flow above: year and go-live/KPI lines, bar centres on the month centres of its plot area
+    const xs = (sel) => [...doc.querySelectorAll(sel)].filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Math.round(+l.getAttribute('x1')));
+    const axis = (id) => xs(`#${id} svg line.vl`).concat(xs(`#${id} svg line.grid`)).join(' ');
+    if (axis('fan') !== axis('burn')) bad.push(`${where} #burn: month axis ${axis('burn')} differs from the cumulated cash flow ${axis('fan')}`);
+    // Month i of the line above is the centre of slot i of its plot area (the hover area over the whole plot)
+    const plot = doc.querySelector('#fan svg rect.hit'), px = +plot.getAttribute('x'), pw = +plot.getAttribute('width');
+    const apart = bars.filter((b, i) => !(Math.abs(+b.getAttribute('x') + +b.getAttribute('width') / 2 - (px + (i + 0.5) * pw / 60)) <= 0.5)).length;
+    if (apart) bad.push(`${where} #burn: ${apart} bars not under their month of the cumulated cash flow`);
+    const row = [...doc.querySelectorAll('#bc tr.b td')].slice(1, 6).map((td) => td.textContent);
+    const exp = R.cf.map((v) => (v < 0 ? String(Math.round(-v / 12 / 1000)) : '–'));
+    if (row.join('|') !== exp.join('|')) bad.push(`${where} burn row: ${row.join('|')}; expected ${exp.join('|')}`);
+  }
+
+  // The five-year column stays empty only for rows without a meaningful sum: cumulated, memo and burn rate
+  function totals(doc, where, bad) {
+    for (const tr of doc.querySelectorAll('#bc tbody tr:not(.h)')) {
+      const empty = !tr.lastElementChild.textContent.trim(), want = ['c', 'm', 'b'].includes(tr.className);
+      if (empty !== want) bad.push(`${where} table: five-year cell of “${tr.firstElementChild.textContent}” ${empty ? 'empty' : 'filled'}`);
     }
   }
 
@@ -95,7 +129,9 @@
     const f = await load(lang), w = f.contentWindow, doc = w.document, out = new Map();
     // The page translates new content in a MutationObserver, which runs after the click handler: wait for it
     const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
-    for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); }
+    for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
+    // Folded group rows show their label beside another arrow
+    await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
     svg.dispatchEvent(new w.PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + 50 }));
     await wait(20);
@@ -119,7 +155,7 @@
       const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
       const layout = [...new Set(E.bad.concat(bad))];
       document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
-      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups)`;
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate)`;
       document.getElementById('sum').textContent = s; document.title = s;
     } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
   });
