@@ -35,6 +35,37 @@ Am 07.12.2026 haben drei unabhängige Prüfer den Code geprüft, jeweils nur mit
 
 Ein Prüfer hat alle Zahlen in [STATUS.md](../STATUS.md) nachgerechnet: alle stimmen. Behoben: BC-07 nannte einen Test, der den Finanzierungsbedarf des Modells nicht prüft (neuer Test `funding need is the deepest point …`, vorher gegen einen eingebauten Fehler rot gesehen); Kapazität hieß „Fächer“, rechnet aber mit Powerbanks; Tests, die eine Anforderung nur teilweise abdecken, sind als „teilweise“ markiert.
 
+## Review Sprachwahl BC-61 (09.12.2026)
+
+Ein unabhängiger Prüfer hat Diff und Anforderung geprüft, Tests ausgeführt, Fehler in Kopien eingebaut (jede Prüfung wurde rot), die deutsche Seite angesehen und Eingaben mit HTML getestet (keine Einschleusung). Kein Muss-Befund.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: BC-61 sagte „englischer Modus unverändert“, aber Diagrammränder und Beschriftungszeilen ändern sich auch im Englischen. | Wortlaut präzisiert: Texte unverändert, Diagramme richten sich in beiden Sprachen nach der Beschriftung; STATUS nennt die 1.400 px des Vergleichs. |
+| Soll: Info-Fenster wurden mit der englischen Höhe platziert, ein deutsches lag am unteren Rand außerhalb. | `showPop` übersetzt vor dem Messen (`I18N.localize`). |
+| Soll: README-Befehl ohne eigenes Profil liefert bei geöffnetem Edge nichts. | `--user-data-dir` ergänzt. |
+| Soll: „Durchschnittlicher Burn, base“ klein; zwei Einträge in `de.js` wurden nie verwendet. | Szenarioname im Deutschen groß, Einträge entfernt. |
+| Kann: Breiten wurden vor dem Laden der Schrift gemessen. | Diagramme werden nach `document.fonts.ready` neu gezeichnet. |
+| Kann: ungenutzter Code (`I18N.keys`, Liste `en-texts`) und 12 nie verwendete Einträge. | Entfernt. |
+| Kann: deutsche Einheiten an zwei Stellen, „nach Start“ und „nach dem Start“. | Nur noch `de.js`; `unit()` übersetzt über `T()`. |
+| Kann: Quellen als `lang="en"` markiert, obwohl teils übersetzt; die Prüfung übersprang sie. | Markierung entfernt; die Prüfung liest die Quellen und meldet eine, die ganz englisch ist. Dabei fielen vier unübersetzte Quellen auf, jetzt übersetzt. |
+| Kann: CI zeigte bei Fehlern nur die Summenzeile. | Die Liste der Funde wird ausgegeben. |
+| Kann: README schrieb die Zahlenformate `i18n.js` zu. | Korrigiert. |
+| Kann: gekürzte Wasserfall-Beschriftung ohne vollen Text. | `<title>` an gekürzten Beschriftungen. |
+| Kann: „nach MwSt.“ missverständlich. | „nach Abzug von MwSt.“ |
+
+## Nachprüfung der Korrekturen zu BC-61 (09.12.2026)
+
+| Befund | Korrektur |
+| --- | --- |
+| Muss: Der README-Befehl enthielt ein Steuerzeichen (Rückschritt statt `\b`), geschrieben von einem Skript; der Befehl lief nicht. | Behoben; neuer Test `the docs contain no control characters …` prüft README, STATUS und docs (gegen die fehlerhafte Datei rot gesehen). Der Befehl läuft in PowerShell wie geschrieben. |
+| Soll: Die Ausnahme für Quellen galt für den ganzen Quellen-Absatz und verdeckte englische Reste in „Jetzt …; Startwert …“. | Ausnahme nur für die Liste der Quellentitel (`.src > span`); gegen eine Kopie ohne „days“ rot gesehen. |
+| Soll: Nichts prüfte die Lage der Info-Fenster. | `test/i18n.html` öffnet jedes Info-Fenster am unteren Rand eines 700 px hohen Fensters; gegen eine Kopie ohne Übersetzen vor dem Messen rot gesehen. |
+| Kann: Bei einem einzigen Fund gab CI den Rest der Testseite aus. | `sed` endet nach `</pre>`. |
+| Einfacher: Szenarioname für die Burn-Kacheln doppelt berechnet. | Einmal als `scn`. |
+| Zweite Nachprüfung, Soll: Die Prüfung der Info-Fenster fand den Fehler nur an einem von 72 betroffenen Fenstern. | Sie meldet auch ein Fenster, das seinen Knopf verdeckt; gegen die Kopie ohne Übersetzen vor dem Messen jetzt 72 Funde. |
+| Zweite Nachprüfung, Kann: Steuerzeichen-Test nur für die Doku. | Gilt für alle Textdateien (md, js, html, json, yml). |
+
 ## Offen aus den Reviews
 
 Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.

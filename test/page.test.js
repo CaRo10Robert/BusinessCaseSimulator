@@ -57,3 +57,42 @@ test('settings: no KPI row, clusters in the agreed order (BC-58)', () => {
   const groups = [...html.match(/const GROUPS = \[([\s\S]*?)\n\];/)[1].matchAll(/^ \{ t: '([^']+)'/gm)].map((x) => x[1]);
   assert.deepEqual([...inClusters].sort(), [...groups, 'ranges', 'mcRanges'].sort());
 });
+
+// German texts (BC-61): de.js assigns window.PL_DE; the page translates texts it builds with T('…', vars).
+const loadDE = () => { const ctx = { window: {} }; require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'de.js'), 'utf8'), ctx); return ctx.window.PL_DE; };
+// The string literals in the first argument of every T( … ) call, both arms of a ternary included
+function tKeys(src) {
+  const out = new Set();
+  for (const m of src.matchAll(/\bT\(/g)) {
+    let arg = '';
+    for (let i = m.index + 2, depth = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === "'") { const j = src.indexOf("'", i + 1); arg += src.slice(i, j + 1); i = j; continue; }
+      if ('([{'.includes(c)) depth++;
+      else if (')]}'.includes(c)) { if (!depth) break; depth--; } else if (c === ',' && !depth) break;
+      arg += c;
+    }
+    for (const s of arg.matchAll(/'([^']+)'/g)) out.add(s[1]);
+  }
+  return [...out];
+}
+
+test('every text the page translates in code has a German version (BC-61)', () => {
+  const de = loadDE(), keys = tKeys(html);
+  assert.ok(keys.length > 50, `found ${keys.length} texts`);
+  assert.deepEqual(keys.filter((k) => !Object.prototype.hasOwnProperty.call(de, k)), []);
+});
+
+test('German texts keep the placeholders and tags of the English ones (BC-61)', () => {
+  const marks = (s) => (s.match(/\{\w+\}|<\/?[a-z]+\b[^>]*>/g) || []).sort().join(' ');
+  const bad = Object.entries(loadDE()).filter(([en, de]) => typeof de !== 'string' || !de.trim() || marks(en) !== marks(de) || en.startsWith(' ') !== de.startsWith(' '));
+  assert.deepEqual(bad.map(([en]) => en), []);
+});
+
+test('no text file contains control characters (a backspace written by a script broke a command in the README)', () => {
+  const root = path.join(__dirname, '..');
+  const list = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name.startsWith('.') && e.name !== '.github' ? [] : list(path.join(d, e.name))) : [path.join(d, e.name)]));
+  const files = list('.').filter((n) => /\.(md|js|html|json|ya?ml)$/.test(n));
+  const bad = files.filter((n) => /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(fs.readFileSync(path.join(root, n), 'utf8')));
+  assert.deepEqual(bad, []);
+});
