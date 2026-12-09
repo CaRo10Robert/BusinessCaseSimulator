@@ -46,8 +46,10 @@ test('the slide file holds only the 13 business-case slides, each with speaker n
   const slides = names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
   const titles = slides.map((n) => (String(parts[n]).match(/<a:t>([^<]*)<\/a:t>/) || [])[1]);
   assert.deepEqual(titles.sort(), [...TITLES].sort());
-  // The document inspector offers to remove the notes too; it empties the notes pages instead of deleting them
-  const notes = names.filter((n) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n) && /<a:t>[^<]/.test(String(parts[n])));
+  // The document inspector offers to remove the notes too; it empties the notes placeholder and keeps the page
+  // (and a slide number field on it), so only text in the notes placeholder counts
+  const hasNotes = (xml) => xml.split('</p:sp>').some((sp) => sp.includes('type="body"') && /<a:t>[^<]/.test(sp));
+  const notes = names.filter((n) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n) && hasNotes(String(parts[n])));
   assert.equal(notes.length, TITLES.length);
 });
 
