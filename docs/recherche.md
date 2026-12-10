@@ -37,3 +37,16 @@ Abgerufen am 07.12.2026, Bildschirmwerbung und Event-Stationen am 08.12.2026. Di
 - Nicht gefunden: Umsatzanteile, die deutsche Bahnhöfe oder Malls verlangen. Der Startwert 15 % ist darum der untere Rand der allgemeinen Bandbreite; die Miete je Standort steht zusätzlich im Modell.
 - Ein Diskontsatz mit VC-Zuschlag und zusätzlich Worst-Szenarien zählt das Risiko doppelt. Die Seite weist darauf in der Plausibilitätsprüfung hin.
 - Herstellerangaben zur Auslastung sind Werbung; der Wert von INFORICH stammt aus einem Geschäftsbericht und gilt als verlässlicher.
+
+## Passagiere und Fahrgäste der Standorte (abgerufen am 10.12.2026, BC-70)
+
+| Standort | Passagiere am Tag (Startwert) | Herleitung | Quelle |
+| --- | --- | --- | --- |
+| Frankfurt Airport Terminal 1 | 34.900 | (63,2 Mio. − 13,5 Mio.) Passagiere im Jahr × (1 − 48,7 % Umsteiger) ÷ 2 (nur Ankünfte) ÷ 365. Annahme: Der Flughafen bleibt 2027 bei etwa 63 Mio.; Terminal 2 ist seit Juni 2026 zur Sanierung geschlossen, Terminal 1 hat den Rest. | [Fraport: Zahlen, Daten und Fakten](https://www.fraport.com/de/konzern/ueber-uns/zahlen--daten-und-fakten1.html) (63,2 Mio. 2025, 48,7 % Umsteiger); [dpa via ariva, 06.11.2026](https://www.ariva.de/news/neues-terminal-entspannt-betrieb-am-frankfurter-flughafen-12197846) (rund 63 Mio. 2026) |
+| Frankfurt Airport Terminal 3 | 9.500 | 13,5 Mio. Passagiere 2027 (Erwartung Fraport-Vorstand Focke, nach dem Umzug von Condor) × (1 − 48,7 %) ÷ 2 ÷ 365. Umsteiger sind in Terminal 3 vermutlich seltener als im Lufthansa-Drehkreuz Terminal 1; dazu gibt es keine veröffentlichte Zahl, daher derselbe Anteil. | [Radio Frankfurt, November 2026](https://radiofrankfurt.de/grosser-umbau-am-terminal-3-warum-der-condor-umzug-den-frankfurter-flughafen-veraendert/) |
+| Mannheim Paradeplatz | 44.910 | Ein- und Aussteiger je Werktag, Stadtbahn und Bus | [Nahverkehrsplan Mannheim 2018, Abb. 15](https://www.vrn.de/mam/verbund/vergabestelle/dokumente/nvp_mannheim_2018_web.pdf) (AFZS 07/2016–06/2017) |
+| Mannheim Abendakademie | 24.450 | wie oben | wie oben |
+| Mannheim Marktplatz | 21.930 | wie oben | wie oben |
+| Mannheim Alte Feuerwache | 21.420 | wie oben | wie oben |
+
+Die Summe beider Terminals (44.400) entspricht dem bisherigen Startwert „Frankfurt Airport arrivals“ (45.000). Mannheim Hbf (100.000) und Q 6 Q 7 (19.726) behalten ihre Werte aus dem Deck. Die sechs Mannheimer Stationen haben zusammen 232.436 Passanten am Tag; der bisherige Cluster „Next city“ hatte 420.000 ohne Quelle.

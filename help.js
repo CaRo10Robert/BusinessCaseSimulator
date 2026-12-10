@@ -60,7 +60,7 @@
     holdS: H('Amount held on the card for a smartphone power bank and kept if it is not returned.', 'Should exceed the cost of a power bank.', 'Revenue from lost power banks.'),
     holdL: H('Card hold for a laptop power bank.', 'Should exceed the cost of a laptop power bank.', 'Revenue from lost laptop power banks.'),
     // B2B
-    events: H('Event packages sold a year: a mobile automat at a fair, concert or company event.', 'Deck funnel: 1, 2, 4, 6, 8 a year.', 'Event revenue and event cost; the first one buys the mobile automat.'),
+    events: H('Event packages sold a year: the event automats at a fair, concert or company event.', 'Deck funnel: 1, 2, 4, 6, 8 a year.', 'Event revenue and event cost, from the month events start.'),
     adSlots: H('Ad slots booked per automat on its screen, on average, out of 12.', 'Deck: rises from 0.5 to 3.', 'Advertising revenue, together with the price per slot-day.'),
     adCampaigns: H('Ad campaigns a year, each paying a set-up fee.', 'Deck funnel: 2 to 14 a year.', 'Advertising revenue.'),
     corp: H('Companies with a contract for their employees.', 'Deck funnel: 0 to 4.', 'Corporate revenue.'),
@@ -88,7 +88,9 @@
     prototype: H('Prototype automat and field test before launch.', 'Team estimate.', 'Funding need.'),
     launchMkt: H('Launch marketing at go-live, including vouchers, spread over four months.', 'Deck: €31,000.', 'Funding need. It does not change conversion in the model.'),
     laterSiteMkt: H('Launch marketing for each automat that goes live after the first wave.', 'About €3,000 per automat.', 'Funding need in the rollout.'),
-    eventAutomat: H('Mobile automat for events, bought with the first event.', 'Automat plus case.', 'Investment in the first event year.'),
+    eventAutomat: H('Price of one mobile event automat.', 'Automat plus case.', 'Investment a month before events start; maintenance as a share of this price.'),
+    eventAutomats: H('Mobile automats for events. Stationary automats never serve events; each event uses all event automats, and price and cost per event day count per automat.', 'Decision of 10 Dec 2026: 2, for Messe Frankfurt.', 'Event revenue, event cost, platform, SIM and maintenance of the event automats, their investment and break-even.'),
+    eventsLive: H('Month the first events run. The event automats are bought a month before.', 'Decision of 10 Dec 2026: month 12, after the KPI gate in month 11. At the earliest 12.', 'Event revenue and cost, investment month of the event automats.'),
     // Running cost
     founders: H('Founders paid from the start.', 'Number of founders drawing a salary.', 'Staff cost and the funding need.'),
     founderCost: H('Cost per founder a month, including social security.', 'Default €3,500.', 'Staff cost.'),
@@ -125,7 +127,7 @@
       'Default 4, one a quarter. At most 12, one a month.',
       'Growth plan only: investment, rent, staff and demand of the new stations.'),
     growthFootfall: H('Passengers or visitors a day at each new station.',
-      'Default 60,000, a little below the median of the planned sites without Frankfurt Hbf and the next city cluster (about 69,000): later sites are usually weaker than the first.',
+      'Default 60,000 (BC-67, then a little below the median of the planned sites without Frankfurt Hbf). Since the rollout of 10 Dec 2026 (BC-70) that median is about 35,000.',
       'Growth plan only: demand of the new stations.'),
     growthAutomats: H('Automats at each new station.',
       'Default 1, like most planned sites.',

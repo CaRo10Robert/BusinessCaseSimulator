@@ -20,25 +20,27 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07:44, nach dem Netzwerkeffekt (e = 0,05, BC-66); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
+Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 21:35, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt, Flughafen Terminal 1 und 3 und zwei Event-Automaten ab Monat 12, Mannheim mit 6 Stationen ab Monat 25); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −3,33 Mio. € | 6,66 Mio. € | 22,68 Mio. € |
-| davon 5 Jahre | −1,11 Mio. € | 1,10 Mio. € | 4,83 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 153 % | – (Jahres-CF nie negativ) |
-| Abgezinste Amortisation | nicht in 5 Jahren | 2,2 Jahre | sofort |
-| Finanzierungsbedarf (max. negativer kum. CF) | 1,40 Mio. € (Monat 60, fällt weiter) | 162 T€ (Monat 10) | 140 T€ (Monat 7) |
-| Cash-Break-even | nicht in 5 Jahren | Monat 27 | Monat 11 |
-| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 258 (Ziel ≈ 192) | 545 |
+| NBW gesamt | −3,61 Mio. € | 4,13 Mio. € | 16,31 Mio. € |
+| davon 5 Jahre | −1,16 Mio. € | 0,60 Mio. € | 3,51 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 100 % | 3.914 % |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,7 Jahre | 1 Jahr |
+| Finanzierungsbedarf (max. negativer kum. CF) | 1,46 Mio. € (Monat 60, fällt weiter) | 179 T€ (Monat 11) | 134 T€ (Monat 7) |
+| Cash-Break-even | nicht in 5 Jahren | Monat 32 | Monat 13 |
+| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
 
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 96 %. NBW P10 1,36 / P50 6,15 / P90 11,63 Mio. €. Finanzierungsbedarf P50 184 T€, P90 351 T€, mit 20 % Sicherheitszuschlag zu beschaffen 421 T€.
-- NBW Base bei 15 %: 3,00 Mio. €; bei 25 %: 1,43 Mio. €; bei 50 %: 0,42 Mio. € (Monte-Carlo dort 83 %). Bei 8 % stammen 83 % des NBW aus dem Endwert.
-- Werbung 2031: 159 T€, 12 % des Cash-in.
-- Größte Hebel im Tornado (Worst / Best gegen Base): Anteil mit kritischem Akku (−3,51 / +2,42 Mio. €), Werbepreis (−1,47 / +3,33 Mio. €), Umläufe je Tag (−2,89 / +0,94 Mio. €), Conversion Dauerzustand (−2,59 / +1,01 Mio. €), Anteil Passanten (−2,09 / +1,09 Mio. €).
-- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 280 Ausleihen/Tag, bedient im Base-Fall 685/Tag.
-- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,71 Mio. € NBW, Bedarf 300 T€, Break-even Monat 45, Monte-Carlo 81 %; D −1,27 Mio. €, 755 T€, kein Break-even, 34 %; E −1,68 Mio. €, 912 T€, kein Break-even, 25 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
-- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 30 statt 14 Automaten Ende 2031): NBW Worst −5,38 / Base 11,93 / Best 43,74 Mio. €; IKV Base 186 %; Finanzierungsbedarf Base 165 T€ (Monat 12), Worst 1,88 Mio. €; Cash-Break-even Monat 26. Monte-Carlo: P(NBW > 0) 96 %, NBW P10 2,63 / P50 11,13 / P90 21,77 Mio. €, Finanzierungsbedarf P90 398 T€. B2C-Ausleihen im Monat 60: 1.290 statt 703 am Tag. Growth verdoppelt etwa den Wert, braucht im Base-Fall kaum mehr Kapital, verliert im Worst-Fall aber 2 Mio. € mehr.
+- Vorher (Stand 07:44, ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Der Rückgang kommt vor allem aus den belegten Passantenzahlen in Mannheim (232.436 statt 420.000; mit 420.000 wären es 5,07 Mio. €) und aus dem späteren Start von Mannheim Hbf und Q 6 Q 7 (Monat 25 statt 8; ab Monat 8 wären es 4,34 Mio. €).
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 91 %. NBW P10 0,23 / P50 3,91 / P90 8,06 Mio. €. Finanzierungsbedarf P50 201 T€, P90 423 T€, mit 20 % Sicherheitszuschlag zu beschaffen 507 T€.
+- NBW Base bei 15 %: 1,82 Mio. €; bei 25 %: 0,83 Mio. €; bei 50 %: 0,21 Mio. € (Monte-Carlo dort 71 %). Bei 8 % stammen 85 % des NBW aus dem Endwert.
+- Werbung 2031: 148 T€, 14 % des Cash-in.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Werbepreis (−1,37 / +3,09 Mio. €), Anteil mit kritischem Akku (−2,24 / +1,16 Mio. €), Umläufe je Tag (−2,10 / +0,94 Mio. €), B2B-Faktor (−1,17 / +1,17 Mio. €), Conversion Dauerzustand (−1,63 / +0,53 Mio. €).
+- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 278 Ausleihen/Tag, bedient im Base-Fall 480/Tag. Frankfurt Airport Terminal 3 bedient 6 Ausleihen am Tag, braucht 15 und amortisiert sich nie (1.000 € Miete); Terminal 1 bedient 23.
+- Event-Automaten (BC-72): je Automat 20 Event-Tage im Jahr 3, Break-even bei 5,8 Tagen im Jahr, Amortisation in 12 Monaten.
+- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 1,62 Mio. € NBW, Bedarf 330 T€, Break-even Monat 55, Monte-Carlo 72 %; D −1,31 Mio. €, 784 T€, kein Break-even, 31 %; E −1,77 Mio. €, 941 T€, kein Break-even, 22 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
+- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 29 statt 13 Automaten Ende 2031): NBW Worst −5,64 / Base 9,40 / Best 37,32 Mio. €; IKV Base 145 %; Finanzierungsbedarf Base 181 T€ (Monat 12), Worst 1,92 Mio. €; Cash-Break-even Monat 29. Monte-Carlo: P(NBW > 0) 94 %, NBW P10 1,46 / P50 8,91 / P90 18,15 Mio. €, Finanzierungsbedarf P90 440 T€. B2C-Ausleihen im Monat 60: 1.078 statt 493 am Tag.
 
 ## Erledigt am 08.12.2026
 
@@ -90,6 +92,9 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | 16:09 Nachprüfung Ergebnis-Export | 1 Muss: Das Ziel des KPI-Gates stand je Szenario in der Datei; die Seite und das Deck haben ein Ziel aus dem Plan des Base-Falls (192 am Tag). Jetzt ein Satz unter den Kennzahlen mit diesem Ziel und den Szenarien, die es erreichen. Dazu alle 60 Monate von Cash-in und Mieterlösen und die Werte des Tornados im Test. 57 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:14 Zweite Nachprüfung | Kein Muss. Test für das KPI-Gate ohne Plan und für den Basiswert im Tornado mit geändertem Treiber; Satz „met in base and best; missed in worst“. 58 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:16 Dritte Nachprüfung | Kein Muss, kein Soll; zwei Kann belassen, siehe [docs/reviews.md](docs/reviews.md). PR geöffnet. |
+| 16:25 Merge #11 | Ergebnis-Export (BC-69) in `main`. |
+| Frage Burn Ende 2028 | Ursache des negativen Monats 24: Der Cluster „Next city“ war ein Standort mit 6 Automaten, alle in Monat 24 gekauft (Automaten, Flotte, Startmarketing 47 T€). Das Modell kauft schon je Standort einen Monat vor dessen Start. |
+| 21:35 Rollout umgebaut | BC-70 bis BC-72 nach Roberts Entscheidungen: Start nur Frankfurt (5 Automaten); Flughafen Terminal 1 (34.900) und Terminal 3 (9.500 Passagiere am Tag, Fraport) und 2 Event-Automaten für die Messe Frankfurt ab Monat 12, nach dem KPI-Gate; Mannheim mit 6 Stationen ab Monat 25 (Fahrgäste aus dem Nahverkehrsplan, Quellen in [docs/recherche.md](docs/recherche.md)). Events laufen nur auf eigenen Automaten, jedes Event nutzt beide; laufende Kosten und Break-even je Event-Automat (Zeile unter „Break-even per site“ und im Export). Monat 24 bleibt negativ (−38 T€), weil alle 6 Stationen in Mannheim zusammen in Monat 25 starten, wie entschieden. 61 Node-Tests, Browser 42/42, Sprachprüfung grün. |
 
 ## Entscheidungen zum Modell
 
@@ -104,15 +109,16 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
-2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69), denn seit dem Netzwerkeffekt (BC-66) weichen sie leicht ab (zum Beispiel NBW Base 6,64 → 6,66 Mio. €, Monte-Carlo 95 → 96 % positiv).
-4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
-5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+1. Entscheidung: Startwert der Passanten je Wachstumsstation (60.000) lag etwas unter dem Median der geplanten Standorte ohne Frankfurt Hbf (69.000); seit BC-70 ist dieser Median 34.900. Entscheidung: Terminal 3 trägt sich mit 1.000 € Miete nicht (6 statt 15 Ausleihen am Tag).
+2. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
+3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
+4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit dem Rollout BC-70 bis BC-72 weichen sie deutlich ab (NBW Base 6,6 → 4,13 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 507 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten.
+5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
+6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (49 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (61 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
