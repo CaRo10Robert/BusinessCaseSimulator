@@ -13,10 +13,12 @@
    pop-up, every tooltip, labels for screen readers) and lists German-mode texts that are still English.
    Also lists chart labels that stick out of their chart or overlap (both languages, wide and phone width) and
    info pop-ups that open outside a low window or over their button although they would fit, and checks that
-   the burn rate chart and table row follow the cash flow of the page (BC-64, BC-65).
+   the burn rate chart and table row follow the cash flow of the page (BC-64, BC-65), and that the plan switch and the
+   table “Steady against growth” agree with the key figures (BC-67, BC-68).
    Run in Chrome or Edge with --allow-file-access-from-files, or from a local web server.
    Reads data only: scenario buttons, pop-ups and the settings page; it saves nothing but the folding of the
-   business case table, which it folds and unfolds once. Expected burn values assume the default settings. */
+   business case table, which it folds and unfolds once, and the plan, which it switches to growth and back.
+   Expected burn values assume the default settings. */
 (function () {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Words that do not occur in German texts
@@ -83,6 +85,23 @@
     }
   }
 
+  // Steady against growth (BC-67, BC-68): the column of the plan shown repeats the key figure NPV above
+  async function plans(w, click, where, bad, out) {
+    const doc = w.document, npv = () => doc.querySelector('#kpis .kpi b').textContent;
+    const cells = () => [...doc.querySelectorAll('#plans tbody tr')].map((tr) => [...tr.children].slice(1).map((td) => td.textContent));
+    const pressed = () => doc.querySelector('[data-plan][aria-pressed="true"]').dataset.plan;
+    let c = cells();
+    if (c.length !== 8 || c.some((r) => r.length !== 2)) bad.push(`${where} #plans: ${c.length} rows, expected 8 rows of 2 plans`);
+    if (pressed() !== 'steady' || c[0][0] !== npv()) bad.push(`${where} #plans: steady NPV ${c[0][0]}, key figure ${npv()}, plan ${pressed()}`);
+    const steady = npv();
+    await click(doc.querySelector('[data-plan="growth"]')); await wait(300);
+    c = cells();
+    if (pressed() !== 'growth' || c[0][1] !== npv() || npv() === steady) bad.push(`${where} #plans: growth NPV ${c[0][1]}, key figure ${npv()} (steady ${steady}), plan ${pressed()}`);
+    collect(doc, 'results growth', out); fit(doc, where + ' growth', bad);
+    await click(doc.querySelector('[data-plan="steady"]')); await wait(300);
+    if (pressed() !== 'steady' || npv() !== steady) bad.push(`${where} #plans: back to steady gives ${npv()}, expected ${steady}`);
+  }
+
   async function load(lang, width, height) {
     const f = document.createElement('iframe');
     if (width) f.style.width = width + 'px';
@@ -130,6 +149,7 @@
     // The page translates new content in a MutationObserver, which runs after the click handler: wait for it
     const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
+    await plans(w, click, lang, bad, out);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
@@ -155,7 +175,7 @@
       const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
       const layout = [...new Set(E.bad.concat(bad))];
       document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
-      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate)`;
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans)`;
       document.getElementById('sum').textContent = s; document.title = s;
     } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
   });

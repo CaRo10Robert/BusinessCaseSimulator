@@ -272,8 +272,9 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   assert.deepEqual(p.mcRanges, p.ranges);
   assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
   const m = PL.monteCarlo(p, 1000, 42);
-  assert.equal(m.pPositive, 0.954);
-  assert.deepEqual(m.npvP.map(Math.round), [1097252, 6015800, 12050750]);
+  // Values since BC-66 (network effect as a further driver; before: 0.954, 1097252, 6015800, 12050750)
+  assert.equal(m.pPositive, 0.964);
+  assert.deepEqual(m.npvP.map(Math.round), [1355701, 6147437, 11632014]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
   const q = PL.clone(p);
   q.mcRanges.need = [0.019, 0.021];
@@ -340,4 +341,67 @@ test('burn rate per month: negative yearly cash flow over 12, zero in years with
   r.cf.forEach((cf, y) => near(b[y], cf < 0 ? -cf / 12 : 0, 1e-9));
   assert.ok(b[0] > 0, 'the plan burns cash in its first year');
   assert.ok(b.some((x) => x === 0), 'and stops burning in a later year');
+});
+
+// Two sites of 1 automat each; the second goes live in month 13 in the city given
+const twoSites = (cityB) => {
+  const p = PL.clone(PL.DEFAULTS);
+  p.sites = [{ name: 'A', city: 'X', footfall: 100000, automats: 1, live: 1, rent: 0, on: true },
+    { name: 'B', city: cityB, footfall: 100000, automats: 1, live: 13, rent: 0, on: true }];
+  p.maxTurns = 1e9; p.footfallGrowth = 0; p.convY1 = p.convSteady = 0.05;
+  return p;
+};
+const demandAt = (p, e, i) => { const q = PL.clone(p); q.netEffect = e; return PL.simulate(q).demand[i]; };
+
+test('network effect: conversion grows with n·log n of the automats live in the site\'s city (BC-66)', () => {
+  const same = twoSites('X');
+  near(demandAt(same, 0.1, 11) / demandAt(same, 0, 11), 1, 1e-12);                     // month 12: one automat in X
+  near(demandAt(same, 0.1, 12) / demandAt(same, 0, 12), 1 + 0.1 * Math.log(2), 1e-12);  // month 13: two
+  const other = twoSites('Y'), own = twoSites('');                                       // '' = a city of its own
+  near(demandAt(other, 0.1, 12) / demandAt(other, 0, 12), 1, 1e-12);
+  near(demandAt(own, 0.1, 12) / demandAt(own, 0, 12), 1, 1e-12);
+  // A driver like the others: base 0.05, worst 0, best 0.1
+  assert.deepEqual([PL.DEFAULTS.netEffect, PL.DEFAULTS.ranges.netEffect], [0.05, [0, 0.1]]);
+  assert.ok(PL.DRIVERS.some((d) => d.key === 'netEffect'));
+  assert.deepEqual(['worst', 'best'].map((k) => PL.scenario(PL.DEFAULTS, k).netEffect), [0, 0.1]);
+  assert.ok(Number.isNaN(PL.bound('netEffect', 1.5)), 'at most 1');
+});
+
+test('sites keep their city; sets saved without one take it from the default site of the same name (BC-66)', () => {
+  const s = PL.sanitize({ version: 1, sites: [{ name: 'Mannheim Hbf', footfall: 1, automats: 1, live: 1, rent: 0 },
+    { name: 'Elsewhere', city: 'Köln', footfall: 1, automats: 1, live: 1, rent: 0 }, { name: 'Unknown' }] });
+  assert.deepEqual(s.sites.map((x) => x.city), ['Mannheim', 'Köln', '']);
+  const saved = { version: 1, sites: PL.DEFAULTS.sites.map(({ city, ...x }) => x) };   // stored before BC-66
+  assert.deepEqual(PL.changes(PL.sanitize(saved)), []);
+  assert.deepEqual(PL.changes(PL.sanitize(PL.clone(PL.DEFAULTS))), []);
+});
+
+test('growth plan: four stations a year from January 2028 in the cities already live (BC-67)', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  assert.equal(p.growth, false);
+  assert.deepEqual(PL.planSites(p), p.sites.filter((s) => s.on));
+  p.growth = true;
+  const g = PL.planSites(p).filter((s) => s.growth);
+  assert.deepEqual(g.map((s) => s.live), Array.from({ length: 16 }, (_, k) => 13 + 3 * k));   // 4 a year, 2028–2031
+  for (const s of g) {
+    assert.deepEqual([s.automats, s.footfall, s.rent], [1, 60000, 400]);
+    const live = p.sites.filter((x) => x.on && x.live <= s.live).map((x) => x.city);
+    assert.ok(live.includes(s.city), `${s.name} in ${s.city}, month ${s.live}`);
+  }
+  assert.deepEqual([...new Set(g.map((s) => s.city))].sort(), [...new Set(p.sites.map((s) => s.city))].sort());
+  const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
+  assert.equal(growth.live[59], steady.live[59] + 16);
+  assert.ok(growth.cashIn[4] > steady.cashIn[4]);
+});
+
+test('growth plan follows the go-live delay and its settings are bounded (BC-67)', () => {
+  const p = PL.clone(PL.DEFAULTS); p.delay = 2;
+  const q = PL.clone(p); q.growth = true;
+  const a = PL.simulate(p).live, b = PL.simulate(q).live;
+  assert.equal(b.findIndex((x, i) => x !== a[i]) + 1, 15);   // January 2028 plus 2 months
+  assert.ok(Number.isNaN(PL.bound('growthPerYear', 13)) && PL.bound('growthPerYear', 12) === 12);
+  assert.ok(Number.isNaN(PL.bound('growthStart', 0)));
+  const s = PL.sanitize({ version: 1, growth: 'yes', growthPerYear: 100, growthStart: 25 });
+  assert.deepEqual([s.growth, s.growthPerYear, s.growthStart], [false, 4, 25]);
+  assert.equal(PL.sanitize({ version: 1, growth: true }).growth, true);
 });

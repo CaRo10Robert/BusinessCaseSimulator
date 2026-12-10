@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 09.12.2026, 23:17 (Systemuhr).
+Stand: 10.12.2026, 07:44 (Systemuhr).
 
 ## Ziel
 
@@ -20,24 +20,25 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Entscheidung 3 (Werbepreis 10 € je Slot-Tag) und 6 (Korrelation ρ = 0,5); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
+Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07:44, nach dem Netzwerkeffekt (e = 0,05, BC-66); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −3,33 Mio. € | 6,64 Mio. € | 22,65 Mio. € |
-| davon 5 Jahre | −1,11 Mio. € | 1,09 Mio. € | 4,82 Mio. € |
+| NBW gesamt | −3,33 Mio. € | 6,66 Mio. € | 22,68 Mio. € |
+| davon 5 Jahre | −1,11 Mio. € | 1,10 Mio. € | 4,83 Mio. € |
 | IKV | – (kein Vorzeichenwechsel) | 153 % | – (Jahres-CF nie negativ) |
 | Abgezinste Amortisation | nicht in 5 Jahren | 2,2 Jahre | sofort |
 | Finanzierungsbedarf (max. negativer kum. CF) | 1,40 Mio. € (Monat 60, fällt weiter) | 162 T€ (Monat 10) | 140 T€ (Monat 7) |
 | Cash-Break-even | nicht in 5 Jahren | Monat 27 | Monat 11 |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 258 (Ziel ≈ 192) | 545 |
 
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 95 %. NBW P10 1,10 / P50 6,02 / P90 12,05 Mio. €. Finanzierungsbedarf P50 187 T€, P90 368 T€, mit 20 % Sicherheitszuschlag zu beschaffen 441 T€.
-- NBW Base bei 15 %: 2,99 Mio. €; bei 25 %: 1,43 Mio. €; bei 50 %: 0,42 Mio. € (Monte-Carlo dort 81 %). Bei 8 % stammen 84 % des NBW aus dem Endwert.
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 96 %. NBW P10 1,36 / P50 6,15 / P90 11,63 Mio. €. Finanzierungsbedarf P50 184 T€, P90 351 T€, mit 20 % Sicherheitszuschlag zu beschaffen 421 T€.
+- NBW Base bei 15 %: 3,00 Mio. €; bei 25 %: 1,43 Mio. €; bei 50 %: 0,42 Mio. € (Monte-Carlo dort 83 %). Bei 8 % stammen 83 % des NBW aus dem Endwert.
 - Werbung 2031: 159 T€, 12 % des Cash-in.
-- Größte Hebel im Tornado (Worst / Best gegen Base): Anteil mit kritischem Akku (−3,50 / +2,43 Mio. €), Werbepreis (−1,47 / +3,33 Mio. €), Umläufe je Tag (−2,88 / +0,93 Mio. €), Conversion Dauerzustand (−2,59 / +1,03 Mio. €), Anteil Passanten (−2,08 / +1,10 Mio. €).
+- Größte Hebel im Tornado (Worst / Best gegen Base): Anteil mit kritischem Akku (−3,51 / +2,42 Mio. €), Werbepreis (−1,47 / +3,33 Mio. €), Umläufe je Tag (−2,89 / +0,94 Mio. €), Conversion Dauerzustand (−2,59 / +1,01 Mio. €), Anteil Passanten (−2,09 / +1,09 Mio. €).
 - Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 280 Ausleihen/Tag, bedient im Base-Fall 685/Tag.
-- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,70 Mio. € NBW, Bedarf 302 T€, Break-even Monat 45, Monte-Carlo 78 %; D −1,27 Mio. €, 755 T€, kein Break-even, 32 %; E −1,68 Mio. €, 913 T€, kein Break-even, 24 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
+- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,71 Mio. € NBW, Bedarf 300 T€, Break-even Monat 45, Monte-Carlo 81 %; D −1,27 Mio. €, 755 T€, kein Break-even, 34 %; E −1,68 Mio. €, 912 T€, kein Break-even, 25 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
+- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 30 statt 14 Automaten Ende 2031): NBW Worst −5,38 / Base 11,97 / Best 43,92 Mio. €; IKV Base 187 %; Finanzierungsbedarf Base 165 T€ (Monat 12), Worst 1,88 Mio. €; Cash-Break-even Monat 26. Monte-Carlo: P(NBW > 0) 96 %, NBW P10 2,64 / P50 11,17 / P90 21,83 Mio. €, Finanzierungsbedarf P90 397 T€. B2C-Ausleihen im Monat 60: 1.294 statt 703 am Tag. Growth verdoppelt etwa den Wert, braucht im Base-Fall kaum mehr Kapital, verliert im Worst-Fall aber 2 Mio. € mehr.
 
 ## Erledigt am 08.12.2026
 
@@ -73,6 +74,13 @@ Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 08.12.2026, 21:02, nach Ent
 | Frage | „Macht es Sinn, zu Worst, Base, Best noch die Optionen Steady und Growth hinzuzufügen …?“ Empfehlung: Steady/Growth nicht als weitere Optionen neben Worst/Base/Best, sondern als eigene Planwahl; Worst/Base/Best gibt es dann je Plan. Nicht gebaut; siehe Nächste Schritte. |
 | 23:17 Merge | PR #7 Burn-Rate (BC-63 bis BC-65) auf Bitte des Auftraggebers („Kannst du alles auf Main mergen wenn du fertig bist“) von Claude mit dem Konto des Auftraggebers gemergt, nach drei Nachprüfungen (die letzte ohne Muss und Soll) und grüner CI. |
 
+## Erledigt am 10.12.2026
+
+| Zeit | Schritt |
+| --- | --- |
+| Entscheidungen | Growth-Plan: Start ab 2028 (nach dem KPI-Gate); neue Station mit 1 Automaten und 60.000 Passanten am Tag; Standorte in den bestehenden Städten; Netzwerkeffekt e = 0 / 0,05 / 0,1 für Worst / Base / Best. Auftrag: „mach bitte alles fertig und merge wieder in Main“. |
+| 07:44 Growth-Plan | BC-66: Netzwerkeffekt als Treiber (Conversion × (1 + e · ln(Automaten der Stadt ÷ Automaten beim Start der Stadt)), n · log n statt Metcalfes n²); Standorte haben eine Stadt. BC-67: Planwahl Steady/Growth auf der Ergebnisseite und in der neuen Karte „Growth plan“ der Settings. BC-68: Tabelle „Steady against growth“. Ohne Rückfrage festgelegt: 400 € Miete und eine neue Station je Quartal, reihum in den Städten, die schon laufen. Der Netzwerkeffekt gilt auch im Steady-Plan; dort wirkt er nur, wenn der Flughafen dazukommt (Frankfurt 5 → 6 Automaten), deshalb steigt der NBW Base von 6,64 auf 6,66 Mio. € und Monte-Carlo P(NBW > 0) von 95 auf 96 % (ein Treiber mehr). Ergebnisse oben neu gerechnet. 49 Node-Tests, 39 Browser-Tests, Sprachprüfung 0 Reste von 2.687 Texten, 0 Layoutprobleme. |
+
 ## Entscheidungen zum Modell
 
 Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschieden; die Zahlen nennen den Stand zum Zeitpunkt der Entscheidung.
@@ -86,7 +94,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Vier Entscheidungen zum Growth-Plan: (a) Start; (b) Größe und Passantenzahl der Stationen; (c) Standorte; (d) Stärke des Netzwerkeffekts (0 / 0,05 / 0,1). Danach Planwahl Steady/Growth, Vergleichstabelle und Netzwerk-Treiber in einem PR.
+1. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
 2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
 3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
 4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
@@ -94,7 +102,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (45 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (49 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.

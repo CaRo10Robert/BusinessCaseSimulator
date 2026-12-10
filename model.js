@@ -14,16 +14,19 @@
     pass: 0.50, smart: 0.86, noPB: 0.76, need: 0.02,
     convY1: 0.05, convSteady: 0.10, rampEnd: 24, footfallGrowth: 0.01,
     maxTurns: 2,                 // capacity: rentals per power bank per day an automat can serve
+    netEffect: 0.05,             // network effect on conversion (BC-66)
     sites: [
-      { name: 'Frankfurt Hbf', footfall: 493000, automats: 2, live: 8, rent: 800, on: true },
-      { name: 'Frankfurt Hauptwache', footfall: 93000, automats: 1, live: 8, rent: 400, on: true },
-      { name: 'Frankfurt Konstablerwache', footfall: 98000, automats: 1, live: 8, rent: 400, on: true },
-      { name: 'Mannheim Hbf', footfall: 100000, automats: 1, live: 8, rent: 500, on: true },
-      { name: 'MyZeil mall', footfall: 35890, automats: 1, live: 8, rent: 300, on: true },
-      { name: 'Q 6 Q 7 mall', footfall: 19726, automats: 1, live: 8, rent: 300, on: true },
-      { name: 'Frankfurt Airport arrivals', footfall: 45000, automats: 1, live: 13, rent: 1000, on: true },
-      { name: 'Next city cluster (6 automats)', footfall: 420000, automats: 6, live: 25, rent: 400, on: true }
+      { name: 'Frankfurt Hbf', city: 'Frankfurt', footfall: 493000, automats: 2, live: 8, rent: 800, on: true },
+      { name: 'Frankfurt Hauptwache', city: 'Frankfurt', footfall: 93000, automats: 1, live: 8, rent: 400, on: true },
+      { name: 'Frankfurt Konstablerwache', city: 'Frankfurt', footfall: 98000, automats: 1, live: 8, rent: 400, on: true },
+      { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 100000, automats: 1, live: 8, rent: 500, on: true },
+      { name: 'MyZeil mall', city: 'Frankfurt', footfall: 35890, automats: 1, live: 8, rent: 300, on: true },
+      { name: 'Q 6 Q 7 mall', city: 'Mannheim', footfall: 19726, automats: 1, live: 8, rent: 300, on: true },
+      { name: 'Frankfurt Airport arrivals', city: 'Frankfurt', footfall: 45000, automats: 1, live: 13, rent: 1000, on: true },
+      { name: 'Next city cluster (6 automats)', city: 'Next city', footfall: 420000, automats: 6, live: 25, rent: 400, on: true }
     ],
+    // Growth plan (BC-67, decisions of 10 Dec 2026): from January 2028, 4 stations a year in the cities already live
+    growth: false, growthStart: 13, growthPerYear: 4, growthFootfall: 60000, growthAutomats: 1, growthRent: 400,
     // Prices (slides 4, 5, 9)
     priceS: 5, priceL: 10, laptopShare: 0, vatIncl: true,
     lateShare: 0.10, lateDays: 1, lateFeeS: 1, lateFeeL: 1.5, lossRate: 0.01, holdS: 15, holdL: 25,
@@ -50,7 +53,8 @@
     ranges: {
       convY1: [0.03, 0.08], convSteady: [0.06, 0.12], need: [0.01, 0.03], pass: [0.35, 0.60],
       maxTurns: [1, 3], delay: [4, 0], rentFactor: [1.5, 0.7], hostShare: [0.30, 0.10], automatPrice: [5500, 2000], bankCostS: [25, 10],
-      lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1.15, 30], b2bFactor: [0.5, 1.5]
+      lossRate: [0.03, 0.005], fieldPerAutomat: [450, 200], adPricePerDay: [1.15, 30], b2bFactor: [0.5, 1.5],
+      netEffect: [0, 0.1]
     }
   };
   // Monte Carlo has its own limits per driver [worst side, best side] and a shape: tri, uni or norm.
@@ -73,7 +77,8 @@
     { key: 'lossRate', label: 'Power banks not returned', fmt: 'pct' },
     { key: 'fieldPerAutomat', label: 'Field service per automat-month', fmt: 'eur' },
     { key: 'adPricePerDay', label: 'Ad price per slot-day', fmt: 'eur' },
-    { key: 'b2bFactor', label: 'B2B volumes, factor', fmt: 'x' }
+    { key: 'b2bFactor', label: 'B2B volumes, factor', fmt: 'x' },
+    { key: 'netEffect', label: 'Network effect on conversion', fmt: 'num2' }
   ];
 
   const LINES = {
@@ -116,11 +121,43 @@
 
   const funnel = (p) => p.pass * p.smart * p.noPB * p.need;
   const capacity = (p, s) => s.automats * p.banksPerAutomat * p.maxTurns;
+  const cityOf = (s) => s.city || s.name;   // an empty city is a city of its own
+
+  /* Sites of the plan: those switched on and, in the growth plan, growthPerYear new stations a year from month
+     growthStart, spread evenly over the year and in turn in the cities where a site is already live (BC-67). */
+  function planSites(p) {
+    const sites = p.sites.filter((s) => s.on);
+    if (!p.growth || p.growthPerYear < 1) return sites;
+    const out = sites.slice();
+    for (let k = 0; ; k++) {
+      const live = Math.round(p.growthStart + k * 12 / p.growthPerYear);
+      if (live > MONTHS) return out;
+      const cities = [...new Set(sites.filter((s) => s.live <= live).map(cityOf))];
+      if (cities.length) out.push({ name: `Growth station ${k + 1}`, city: cities[k % cities.length], footfall: p.growthFootfall,
+        automats: p.growthAutomats, live, rent: p.growthRent, on: true, growth: true });
+    }
+  }
+
+  /* Network effect (BC-66): conversion × (1 + e · ln(automats live in the city ÷ automats at the city's first go-live)).
+     Value grows with n · log n, not with Metcalfe's n², which overstates large networks (Odlyzko, Tilly 2005).
+     Returns per city the factor for each month. */
+  function networkFactors(p, sites, delay) {
+    const aut = {};
+    for (const s of sites) {
+      const a = (aut[cityOf(s)] ||= zeros(MONTHS));
+      for (let m = s.live + delay; m <= MONTHS; m++) a[m - 1] += s.automats;
+    }
+    for (const c in aut) {
+      const a = aut[c], n0 = a.find((x) => x > 0);
+      aut[c] = a.map((n) => (n0 && n ? 1 + p.netEffect * Math.log(n / n0) : 1));
+    }
+    return aut;
+  }
 
   function simulate(p) {
     const u = unitEconomics(p);
     const delay = Math.round(p.delay);
-    const sites = p.sites.filter((s) => s.on);
+    const sites = planSites(p), net = networkFactors(p, sites, delay);
     const plannedStart = sites.length ? Math.min(...sites.map((s) => s.live)) : 1;
     const goLive = plannedStart + delay;
     const f = p.b2bFactor;
@@ -148,7 +185,7 @@
           if (start > goLive) L.launch[i] += p.laterSiteMkt * s.automats;
         }
         if (m >= start) {
-          const want = s.footfall * growth * funnel(p) * convAt(p, m - start);
+          const want = s.footfall * growth * funnel(p) * convAt(p, m - start) * net[cityOf(s)][i];
           const d = Math.min(want, capacity(p, s));
           demand[i] += want; perDay[i] += d; rentals += d * DPM; aut += s.automats;
           L.rent[i] += s.automats * s.rent * p.rentFactor;
@@ -353,9 +390,10 @@
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
      counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
   const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer', 'mcCorr',
-    'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct']);
-  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live']);
-  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1 };
+    'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct', 'netEffect']);
+  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats']);
+  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 1 };
+  const MAX = { rate: 2, adSlots: 12, growthPerYear: 12 };   // growthPerYear: at most one new station a month
   function bound(k, x) {
     if (typeof x !== 'number' && !(typeof x === 'string' && x.trim() !== '')) return NaN;   // not null, '', true, [5]
     let v = Number(x);
@@ -364,7 +402,7 @@
     const [lo, hi] = limits(k);
     return v < lo || v > hi ? NaN : v;
   }
-  const limits = (k) => [MIN[k] ?? 0, SHARE.has(k) ? 1 : k === 'rate' ? 2 : k === 'adSlots' ? 12 : 1e7];
+  const limits = (k) => [MIN[k] ?? 0, SHARE.has(k) ? 1 : MAX[k] ?? 1e7];
   // A drawn value outside the allowed values is set to the nearest allowed one (a normal draw can leave them).
   const clampToBound = (k, x) => { const [lo, hi] = limits(k); return bound(k, Math.min(hi, Math.max(lo, x))); };
 
@@ -381,8 +419,10 @@
       else if (Array.isArray(d[k]) && Array.isArray(s[k])) o[k] = d[k].map((def, y) => n(k, s[k][y], def));
     }
     if (Array.isArray(s.sites)) {
+      // A set saved before sites had a city takes the city of the default site of the same name (BC-66)
+      const city = (x) => (typeof x.city === 'string' ? x.city : d.sites.find((y) => y.name === x.name)?.city ?? '').slice(0, 80);
       o.sites = s.sites.filter((x) => x && typeof x === 'object').map((x) => ({
-        name: String(x.name ?? 'Site').slice(0, 80), footfall: n('footfall', x.footfall, 0), automats: n('automats', x.automats, 1),
+        name: String(x.name ?? 'Site').slice(0, 80), city: city(x), footfall: n('footfall', x.footfall, 0), automats: n('automats', x.automats, 1),
         live: n('live', x.live, 1), rent: n('rent', x.rent, 0), on: flag(x.on, true) }));
     }
     for (const rk of ['ranges', 'mcRanges']) {
@@ -477,6 +517,6 @@
 
   root.PL = { DEFAULTS, DRIVERS, LINES, MONTHS, YEARS, DPM, SHAPES, simulate, scenario, tornado, monteCarlo, draw, siteBreakEven,
     unitEconomics, npvAt, irr, hasIrr, valuation, clone, funnel, sanitize, bound, convAt, changes, sanitizeStore, DEFAULT_SET,
-    waterfall, burn, burnByYear, grid };
+    waterfall, burn, burnByYear, grid, planSites };
   if (typeof module !== 'undefined') module.exports = root.PL;
 })(typeof window !== 'undefined' ? window : globalThis);
