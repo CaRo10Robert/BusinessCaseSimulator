@@ -44,6 +44,7 @@ test('default sites: Frankfurt at go-live, airport terminals 1 and 3 after the g
 test('events run on their own automats from month 12: bought in month 11, revenue and cost per automat, running cost (BC-71)', () => {
   const p = PL.clone(PL.DEFAULTS);
   assert.deepEqual([p.eventAutomats, p.eventsLive], [2, 12]);
+  assert.deepEqual(p.events, [2, 4, 8, 12, 16]);   // Messe Frankfurt 1, 2, 4, 6, 8 plus SAP Arena the same
   const R = PL.simulate(p), none = PL.clone(p);
   none.eventAutomats = 0;
   const R0 = PL.simulate(none);
@@ -339,8 +340,9 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   assert.deepEqual(p.mcRanges, p.ranges);
   assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
   const m = PL.monteCarlo(p, 1000, 42);
-  // Values since BC-70/71 (new rollout, events of Messe Frankfurt and SAP Arena after the KPI gate; before: 0.964,
-  // 1355701, 6147437, 11632014; before BC-66: 0.954, 1097252, 6015800, 12050750)
+  // Values since BC-70/71 (new rollout, events of Messe Frankfurt and SAP Arena after the KPI gate; before the SAP
+  // Arena: 0.964, 1029163, 4612554, 8637702; before BC-70: 0.964, 1355701, 6147437, 11632014; before BC-66: 0.954,
+  // 1097252, 6015800, 12050750)
   assert.equal(m.pPositive, 0.975);
   assert.deepEqual(m.npvP.map(Math.round), [1252008, 4905394, 8969446]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
