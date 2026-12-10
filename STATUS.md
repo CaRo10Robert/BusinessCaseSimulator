@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 23:11 (Systemuhr).
+Stand: 10.12.2026, 23:16 (Systemuhr).
 
 ## Ziel
 
@@ -122,6 +122,7 @@ Growth-Plan:
 | 22:52 Review Event-Orte | Kein Muss, 3 Soll, 7 Kann, siehe [docs/reviews.md](docs/reviews.md). Soll 3 war eine Frage an Robert: Kalenderjahre ab dem Startjahr ließen schon einen Monat Verzögerung des Go-live den Trichter der Messe um ein Jahr springen (−81 T€). Entschieden: „12 Monate ab Start“. |
 | Auftrag | Robert: „Wir haben die Folgenden Expansions Cluster für die Growth Variante / Monat 8 - Go-Live: Frankfurt / Monat 13 - Cluster Frankfurt 2: Flughafen und Mess / Monat 25 - Cluster Mannheim: Mannheim und SAP Arena / Monat 37 - Cluster 3: 6 Stationen mit jeweils 50.000 / Monat 49 - Cluster 4: 6 Stationen mit jeweils 50.000“. Auf Rückfrage gewählt: Frankfurt 2 in Monat 13, Steady nur Go-live Frankfurt, je Cluster eine Einstellung, Jahre der Event-Orte 12 Monate ab Start. |
 | 23:11 Expansionscluster | BC-67, BC-70 bis BC-72 neu, BC-74 neu: Steady ist der Go-live in Frankfurt (4 Standorte, 5 Automaten). Growth nimmt dazu Flughafen Terminal 1 und 3 und 2 Event-Automaten der Messe in Monat 13, Mannheim (4) und 2 Event-Automaten der SAP Arena in Monat 25, Cluster 3 und 4 mit je 6 Stationen à 50.000 in Monat 37 und 49 (23 Automaten Ende 2031). Standorte und Event-Orte haben ein Häkchen „Nur Growth“; die Cluster stehen in einer eigenen Tabelle; alle drei Tabellen baut eine Funktion. Ohne Rückfrage: Cluster-Stationen mit 1 Automat und 400 € Miete, jeder Cluster eine eigene Stadt. Ergebnisse Base: Steady NBW 2,31 Mio. €, Bedarf 155 T€, Break-even Monat 30, Monte-Carlo 91 %; Growth 7,38 Mio. €, 176 T€, Monat 29, 93 %. Der Ergebnisabschnitt oben zeigt jetzt beide Pläne. Korrekturen aus dem Review: Tests für die Bedienung der Tabellen (mit kaputtem Entfernen rot), Zeile „Event-Pakete je Ort, seine Jahre 1–5“, Quellenverzeichnis mit „geplanten“ Standorten, Bitkom und einem Test für Nummer und Abrufdatum jeder Quelle. 64 Node-Tests, Browser 42/42, Sprachprüfung 0 Reste von 2.737 Texten, 0 Layoutprobleme. |
+| 23:16 Tagesende | Auf Roberts Bitte („Bitte alles dokumentieren, wir sind fertig für heute.“) dokumentiert. Commits 9102ea2 und a4c4c2b liegen nur lokal auf dem Branch `feat/szenario-events-gate`, nicht gepusht: Das unabhängige Review von a4c4c2b lief noch; gepusht wird erst danach. [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) hat noch Titel und Text vom Stand vor den Event-Orten und ist nicht bereit zur Freigabe. |
 
 ## Entscheidungen zum Modell
 
@@ -136,11 +137,14 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
+0. Für Claude zuerst (offen seit 10.12.2026, 23:16): Befunde des Reviews von a4c4c2b in [docs/reviews.md](docs/reviews.md) eintragen und beheben, jede Korrektur nachprüfen lassen; dann pushen, Titel und Text von [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) auf die Expansionscluster bringen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten, Freigabe erbitten mit Merge-Reihenfolge (nur #12).
 1. ~~Entscheidung: Startwert der Passanten je Wachstumsstation.~~ Entschieden am 10.12.2026: 50.000 je Station der Cluster 3 und 4 (vorher 60.000; Median der geplanten Standorte ohne Frankfurt Hbf 44.910).
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (1 Automat und 400 € Miete je Cluster-Station, jeder Cluster eine eigene Stadt) bei Bedarf in den Settings ändern. Die SAP Arena liegt in ihrem ersten Jahr mit 5 Event-Tagen je Automat unter dem Break-even von 5,8 Tagen (Amortisation 79 Monate).
 3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
 4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit den Expansionsclustern weichen sie deutlich ab (NBW Base 6,6 → Steady 2,31 und Growth 7,38 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 348 und 468 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten; der Event-Trichter des Decks (1, 2, 4, 6, 8) gilt jetzt je Event-Ort in 12-Monats-Abschnitten ab seinem Start: Messe Frankfurt ab Monat 13, SAP Arena ab Monat 25, beide nur im Growth-Plan. Die Frankfurter Startstandorte haben ihre Passagierzahlen aus dem Deck ohne öffentliche Quelle (siehe [docs/quellen.md](docs/quellen.md)). Der Name des Start-Datensatzes „Base case (deck defaults)“ passt dann wieder.
 5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
+5a. Entscheidung: Sollen die Frankfurter Startstandorte (Hbf, Hauptwache, Konstablerwache, MyZeil) öffentliche Quellen für ihre Passagierzahlen bekommen statt der Werte aus dem Deck?
+5b. Entscheidung: Drei Commits vom 08.12.2026 tragen im öffentlichen Repo eine andere E-Mail-Adresse des Auftraggebers als die übrigen. Entfernen geht nur, indem die Geschichte neu geschrieben und per Force-Push ersetzt wird; das geschieht nur auf ausdrückliche Entscheidung.
 6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
