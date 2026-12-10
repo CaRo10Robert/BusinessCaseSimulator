@@ -121,20 +121,21 @@
 
   const funnel = (p) => p.pass * p.smart * p.noPB * p.need;
   const capacity = (p, s) => s.automats * p.banksPerAutomat * p.maxTurns;
-  const cityOf = (s) => s.city || s.name;   // an empty city is a city of its own
-
   /* Sites of the plan: those switched on and, in the growth plan, growthPerYear new stations a year from month
-     growthStart, spread evenly over the year and in turn in the cities where a site is already live (BC-67). */
+     growthStart, spread evenly over the year and in turn in the cities where a site is already live (BC-67).
+     net is the network a site belongs to: its city, or the site alone if it has none (BC-66). */
   function planSites(p) {
-    const sites = p.sites.filter((s) => s.on);
+    const sites = p.sites.filter((s) => s.on).map((s, i) => ({ ...s, net: (s.city || '').trim() || '\u0000site ' + i }));
     if (!p.growth || p.growthPerYear < 1) return sites;
-    const out = sites.slice();
-    for (let k = 0; ; k++) {
+    const own = sites.slice();
+    for (let k = 0, next = 0; ; k++) {
       const live = Math.round(p.growthStart + k * 12 / p.growthPerYear);
-      if (live > MONTHS) return out;
-      const cities = [...new Set(sites.filter((s) => s.live <= live).map(cityOf))];
-      if (cities.length) out.push({ name: `Growth station ${k + 1}`, city: cities[k % cities.length], footfall: p.growthFootfall,
-        automats: p.growthAutomats, live, rent: p.growthRent, on: true, growth: true });
+      if (live > MONTHS) return sites;
+      const nets = [...new Set(own.filter((s) => s.live <= live).map((s) => s.net))];
+      if (!nets.length) continue;
+      const net = nets[next % nets.length];   // the city after the last one served, also when a new city has joined
+      next = nets.indexOf(net) + 1;
+      sites.push({ name: `Growth station ${k + 1}`, net, footfall: p.growthFootfall, automats: p.growthAutomats, live, rent: p.growthRent, growth: true });
     }
   }
 
@@ -144,7 +145,7 @@
   function networkFactors(p, sites, delay) {
     const aut = {};
     for (const s of sites) {
-      const a = (aut[cityOf(s)] ||= zeros(MONTHS));
+      const a = (aut[s.net] ||= zeros(MONTHS));
       for (let m = s.live + delay; m <= MONTHS; m++) a[m - 1] += s.automats;
     }
     for (const c in aut) {
@@ -185,7 +186,7 @@
           if (start > goLive) L.launch[i] += p.laterSiteMkt * s.automats;
         }
         if (m >= start) {
-          const want = s.footfall * growth * funnel(p) * convAt(p, m - start) * net[cityOf(s)][i];
+          const want = s.footfall * growth * funnel(p) * convAt(p, m - start) * net[s.net][i];
           const d = Math.min(want, capacity(p, s));
           demand[i] += want; perDay[i] += d; rentals += d * DPM; aut += s.automats;
           L.rent[i] += s.automats * s.rent * p.rentFactor;
@@ -392,7 +393,7 @@
   const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer', 'mcCorr',
     'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct', 'netEffect']);
   const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats']);
-  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 1 };
+  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 12 };   // growth after the KPI gate
   const MAX = { rate: 2, adSlots: 12, growthPerYear: 12 };   // growthPerYear: at most one new station a month
   function bound(k, x) {
     if (typeof x !== 'number' && !(typeof x === 'string' && x.trim() !== '')) return NaN;   // not null, '', true, [5]

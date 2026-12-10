@@ -85,21 +85,30 @@
     }
   }
 
-  // Steady against growth (BC-67, BC-68): the column of the plan shown repeats the key figure NPV above
+  // Steady against growth (BC-67, BC-68): each column equals the key figure NPV with its plan shown, and the plan
+  // switch on the results page and the tick on the settings page are one setting, whichever is used
   async function plans(w, click, where, bad, out) {
     const doc = w.document, npv = () => doc.querySelector('#kpis .kpi b').textContent;
     const cells = () => [...doc.querySelectorAll('#plans tbody tr')].map((tr) => [...tr.children].slice(1).map((td) => td.textContent));
     const pressed = () => doc.querySelector('[data-plan][aria-pressed="true"]').dataset.plan;
-    let c = cells();
-    if (c.length !== 8 || c.some((r) => r.length !== 2)) bad.push(`${where} #plans: ${c.length} rows, expected 8 rows of 2 plans`);
-    if (pressed() !== 'steady' || c[0][0] !== npv()) bad.push(`${where} #plans: steady NPV ${c[0][0]}, key figure ${npv()}, plan ${pressed()}`);
+    const go = async (h) => { w.location.hash = h; await wait(400); };
+    await go('#settings'); await go('#results');   // the settings page is drawn once before the switch is used
+    const before = cells();
+    if (before.length !== 8 || before.some((r) => r.length !== 2)) bad.push(`${where} #plans: ${before.length} rows, expected 8 rows of 2 plans`);
+    if (pressed() !== 'steady' || before[0][0] !== npv()) bad.push(`${where} #plans: steady NPV ${before[0][0]}, key figure ${npv()}, plan ${pressed()}`);
     const steady = npv();
     await click(doc.querySelector('[data-plan="growth"]')); await wait(300);
-    c = cells();
-    if (pressed() !== 'growth' || c[0][1] !== npv() || npv() === steady) bad.push(`${where} #plans: growth NPV ${c[0][1]}, key figure ${npv()} (steady ${steady}), plan ${pressed()}`);
+    const after = cells();
+    if (pressed() !== 'growth' || after[0][1] !== npv() || before[0][1] !== npv() || npv() === steady || after[0][0] !== steady) {
+      bad.push(`${where} #plans: growth NPV ${before[0][1]} before and ${after[0][1]} after the switch, key figure ${npv()}; steady ${after[0][0]}, was ${steady}; plan ${pressed()}`);
+    }
     collect(doc, 'results growth', out); fit(doc, where + ' growth', bad);
-    await click(doc.querySelector('[data-plan="steady"]')); await wait(300);
-    if (pressed() !== 'steady' || npv() !== steady) bad.push(`${where} #plans: back to steady gives ${npv()}, expected ${steady}`);
+    await go('#settings');
+    const tick = doc.querySelector('#f-growth');
+    if (!tick.checked) bad.push(`${where} settings: growth tick off after the switch on the results page`);
+    tick.checked = false; tick.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await go('#results');
+    if (pressed() !== 'steady' || npv() !== steady) bad.push(`${where} #plans: tick off on the settings page gives plan ${pressed()}, NPV ${npv()}, expected steady ${steady}`);
   }
 
   async function load(lang, width, height) {

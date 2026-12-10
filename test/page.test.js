@@ -95,6 +95,8 @@ test('no text file contains control characters (a backspace written by a script 
   const files = list('.').filter((n) => /\.(md|js|html|json|ya?ml)$/.test(n));
   const bad = files.filter((n) => /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(fs.readFileSync(path.join(root, n), 'utf8')));
   assert.deepEqual(bad, []);
+  // A lone carriage return keeps git from converting a file's line ends, so it goes in with CRLF (de.js, 10.12.2026)
+  assert.deepEqual(files.filter((n) => /\r(?!\n)/.test(fs.readFileSync(path.join(root, n), 'utf8'))), []);
 });
 
 test('the business case table has no minus sign before its group rows (BC-63)', () => {

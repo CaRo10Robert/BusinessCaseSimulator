@@ -360,6 +360,16 @@ test('network effect: conversion grows with n·log n of the automats live in the
   const other = twoSites('Y'), own = twoSites('');                                       // '' = a city of its own
   near(demandAt(other, 0.1, 12) / demandAt(other, 0, 12), 1, 1e-12);
   near(demandAt(own, 0.1, 12) / demandAt(own, 0, 12), 1, 1e-12);
+  const none = twoSites(''); none.sites[0].city = '';                                    // two sites without a city
+  near(demandAt(none, 0.1, 12) / demandAt(none, 0, 12), 1, 1e-12);
+  const named = twoSites(''); named.sites[1].name = 'X';                                 // site “X” is not city X
+  near(demandAt(named, 0.1, 12) / demandAt(named, 0, 12), 1, 1e-12);
+  const big = twoSites('X'); big.sites[0].automats = 2;                                  // from 2 to 3 automats
+  near(demandAt(big, 0.1, 12) / demandAt(big, 0, 12), 1 + 0.1 * Math.log(3 / 2), 1e-12);
+  const late = twoSites('X'); late.delay = 2;                                            // the effect moves with go-live
+  near(demandAt(late, 0.1, 13) / demandAt(late, 0, 13), 1, 1e-12);
+  near(demandAt(late, 0.1, 14) / demandAt(late, 0, 14), 1 + 0.1 * Math.log(2), 1e-12);
+  const spaced = twoSites('X '); near(demandAt(spaced, 0.1, 12) / demandAt(spaced, 0, 12), 1 + 0.1 * Math.log(2), 1e-12);
   // A driver like the others: base 0.05, worst 0, best 0.1
   assert.deepEqual([PL.DEFAULTS.netEffect, PL.DEFAULTS.ranges.netEffect], [0.05, [0, 0.1]]);
   assert.ok(PL.DRIVERS.some((d) => d.key === 'netEffect'));
@@ -379,16 +389,17 @@ test('sites keep their city; sets saved without one take it from the default sit
 test('growth plan: four stations a year from January 2028 in the cities already live (BC-67)', () => {
   const p = PL.clone(PL.DEFAULTS);
   assert.equal(p.growth, false);
-  assert.deepEqual(PL.planSites(p), p.sites.filter((s) => s.on));
+  assert.deepEqual(PL.planSites(p).map(({ net, ...s }) => s), p.sites.filter((s) => s.on));
   p.growth = true;
   const g = PL.planSites(p).filter((s) => s.growth);
   assert.deepEqual(g.map((s) => s.live), Array.from({ length: 16 }, (_, k) => 13 + 3 * k));   // 4 a year, 2028–2031
   for (const s of g) {
     assert.deepEqual([s.automats, s.footfall, s.rent], [1, 60000, 400]);
     const live = p.sites.filter((x) => x.on && x.live <= s.live).map((x) => x.city);
-    assert.ok(live.includes(s.city), `${s.name} in ${s.city}, month ${s.live}`);
+    assert.ok(live.includes(s.net), `${s.name} in ${s.net}, month ${s.live}`);
   }
-  assert.deepEqual([...new Set(g.map((s) => s.city))].sort(), [...new Set(p.sites.map((s) => s.city))].sort());
+  // In turn: the city after the last one served, also once the next city has joined in month 25
+  assert.deepEqual(g.map((s) => s.net).slice(0, 8), ['Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim', 'Next city', 'Frankfurt', 'Mannheim', 'Next city']);
   const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
   assert.equal(growth.live[59], steady.live[59] + 16);
   assert.ok(growth.cashIn[4] > steady.cashIn[4]);
@@ -400,7 +411,7 @@ test('growth plan follows the go-live delay and its settings are bounded (BC-67)
   const a = PL.simulate(p).live, b = PL.simulate(q).live;
   assert.equal(b.findIndex((x, i) => x !== a[i]) + 1, 15);   // January 2028 plus 2 months
   assert.ok(Number.isNaN(PL.bound('growthPerYear', 13)) && PL.bound('growthPerYear', 12) === 12);
-  assert.ok(Number.isNaN(PL.bound('growthStart', 0)));
+  assert.ok(Number.isNaN(PL.bound('growthStart', 11)) && PL.bound('growthStart', 12) === 12, 'new stations only after the KPI gate');
   const s = PL.sanitize({ version: 1, growth: 'yes', growthPerYear: 100, growthStart: 25 });
   assert.deepEqual([s.growth, s.growthPerYear, s.growthStart], [false, 4, 25]);
   assert.equal(PL.sanitize({ version: 1, growth: true }).growth, true);
