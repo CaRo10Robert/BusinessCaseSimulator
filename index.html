@@ -157,7 +157,7 @@ tr.chg td.def{color:var(--ink)}
 .yt input,.ranges input{min-width:4.6em;padding:6px 4px}
 .sites th,.sites td{padding:4px 3px}
 .sites input[type=number],.sites input[type=text]{font-size:14px;padding:6px 4px;min-height:36px}
-.sites td:nth-child(2) input{min-width:11em}.sites td:nth-child(3) input{width:7.5em}.sites td:nth-child(4) input,.sites td:nth-child(5) input{width:4.2em}.sites td:nth-child(6) input{width:5.5em}
+.sites td:nth-child(2) input{min-width:11em}.sites td:nth-child(3) input{width:7.5em}.sites td:nth-child(4) input{width:7.5em}.sites td:nth-child(5) input,.sites td:nth-child(6) input{width:4.2em}.sites td:nth-child(7) input{width:5.5em}
 .presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 /* Info buttons: i = explanation from the literature, sliders = settings used here */
 .hd{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px}
@@ -216,6 +216,9 @@ svg text.cv{font-size:12px;fill:var(--ink)}
    <div class="bar2">
     <div class="seg" role="group" aria-label="Scenario shown">
      <button type="button" data-scn="worst" aria-pressed="false">Worst</button><button type="button" data-scn="base" aria-pressed="true">Base</button><button type="button" data-scn="best" aria-pressed="false">Best</button>
+    </div>
+    <div class="seg" role="group" aria-label="Plan">
+     <button type="button" data-plan="steady" aria-pressed="true">Steady</button><button type="button" data-plan="growth" aria-pressed="false">Growth</button>
     </div>
     <span class="setchip" id="setchip"></span>
    </div>
@@ -280,6 +283,8 @@ svg text.cv{font-size:12px;fill:var(--ink)}
  </section>
 
  <section aria-labelledby="cmp-h"><div class="hd"><h2 id="cmp-h">Scenarios side by side</h2><span class="ibs" data-info="cmp"></span></div><div class="scroll"><table id="cmp"></table></div></section>
+
+ <section aria-labelledby="plans-h"><div class="hd"><h2 id="plans-h">Steady against growth</h2><span class="ibs" data-info="plans"></span></div><p class="note" id="plans-note"></p><div class="scroll"><table id="plans"></table></div></section>
 
  <section aria-labelledby="pl-h"><div class="hd"><h2 id="pl-h">Plausibility checks</h2><span class="ibs" data-info="pl"></span></div><p class="note">Bottom-up against top-down and against what operators publish.</p><div class="plaus" id="plaus"></div></section>
 </main>
@@ -405,7 +410,7 @@ const clip = (s, px, bold) => { if (textW(s, bold) <= px) return s; let t = s; w
 const span = (x, w, anchor) => (anchor === 'end' ? [x - w, x] : anchor === 'middle' ? [x - w / 2, x + w / 2] : [x, x + w]);
 // Row (0, 1, …) for each label span [from, to]: a label moves down a row while it would overlap one before it
 const rows = (spans) => { const used = []; return spans.map(([a, b]) => { let r = 0; while ((used[r] || []).some(([c, d]) => a < d + 4 && c < b + 4)) r++; (used[r] = used[r] || []).push([a, b]); return r; }); };
-const fmtD = (d, x) => d.fmt === 'pct' ? pct(x) : d.fmt === 'eur' ? money(num(x, 2)) : d.fmt === 'x' ? num(x, 2) + '×' : num(x, 1);
+const fmtD = (d, x) => d.fmt === 'pct' ? pct(x) : d.fmt === 'eur' ? money(num(x, 2)) : d.fmt === 'x' ? num(x, 2) + '×' : num(x, d.fmt === 'num2' ? 2 : 1);
 const yrs = (p) => p === null ? T('after year 5') : p === 0 ? T('within year 1') : num(p, 1) + unit(+p.toFixed(1), 'years');
 const when = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? T('not yet changed') : new Date(t).toLocaleString(LOC, { dateStyle: 'medium', timeStyle: 'short' }); };
 
@@ -456,8 +461,9 @@ const f = (k, l, u = '', st = 1, h = '', min = 0) => ({ k, l, u, st, h, min });
 const GROUPS = [
  { t: 'Valuation', presets: true, f: [f('rate', 'Discount rate i', '%', 0.5, 'Comparable-company WACC (lecture): Damodaran 7.2–8.0 %. VC start-up hurdle 50–70 %. Use one, not both.', 0.1), { k: 'tv', l: 'Terminal value after year 5', cb: true }] },
  { t: 'Monte Carlo', f: [f('mcCorr', 'Correlation of drivers', '', 0.1, '0 = independent, 1 = all drivers equally good or bad'), f('fundBuffer', 'Safety buffer on funding', '%', 5, 'Added to the P90 funding need from the Monte Carlo')] },
- { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease')] },
+ { t: 'Demand funnel', f: [f('pass', 'Passers-by who see the automat', '%', 1), f('smart', 'Smartphone users', '%', 1, 'Bitkom'), f('noPB', 'Without own power bank at hand', '%', 1, 'Bitkom 2022'), f('need', 'Battery critically low right then', '%', 0.1), f('convY1', 'Conversion, first 12 months', '%', 0.5), f('convSteady', 'Conversion, steady state', '%', 0.5), f('rampEnd', 'Steady state reached in month', 'after go-live', 1, '', 12), f('footfallGrowth', 'Footfall growth a year', '%', 0.5), f('maxTurns', 'Max. rentals per power bank a day', '', 0.1, 'Capacity; operators report 1–5 rentals per station a day'), f('delay', 'Go-live delay', 'months', 1, 'Roadmap: 2 months buffer for the DB lease'), f('netEffect', 'Network effect on conversion', '', 0.01, 'Conversion × (1 + e · ln(automats live in the city ÷ automats at its start)): n · log n, not Metcalfe’s n²')] },
  { t: 'Sites', sites: true },
+ { t: 'Growth plan', f: [{ k: 'growth', l: 'Growth plan', h: 'Off: steady, only the sites above. Same switch as on the results page.', cb: true }, f('growthStart', 'First new station in month', '', 1, 'At the earliest 12, after the KPI gate in month 11; 13 = January 2028', 12), f('growthPerYear', 'New stations a year', '', 1, 'Spread evenly over the year, in turn in the cities already live; at most 12'), f('growthFootfall', 'Passengers a day per new station', '', 1000), f('growthAutomats', 'Automats per new station', '', 1), f('growthRent', 'Rent per automat a month, new stations', '€', 50)] },
  { t: 'Prices and returns', f: [f('priceS', 'Smartphone rental', '€', 0.5, 'Price the customer pays, incl. VAT'), f('priceL', 'Laptop rental', '€', 0.5), f('laptopShare', 'Laptop share of rentals', '%', 1), { k: 'vatIncl', l: 'B2C prices include 19 % VAT', h: 'Ticked: revenue is calculated net of VAT (agreed). Untick only if prices are entered net.', cb: true }, f('lateShare', 'Returned after 48 h', '%', 1), f('lateDays', 'Average days late', 'days', 0.5), f('lateFeeS', 'Late fee a day, smartphone', '€', 0.5), f('lateFeeL', 'Late fee a day, laptop', '€', 0.5), f('lossRate', 'Not returned, hold kept', '%', 0.1, 'Operators 0.5–3.5 %'), f('holdS', 'Card hold, smartphone', '€', 1), f('holdL', 'Card hold, laptop', '€', 1)] },
  { t: 'B2B revenue', years: [['events', 'Event packages a year'], ['adSlots', 'Booked ad slots per automat (of 12)'], ['adCampaigns', 'Ad campaigns a year (set-up fee)'], ['corp', 'Corporate contracts']], f: [f('eventDays', 'Days per event package', 'days', 1), f('eventPricePerDay', 'Event price a day', '€', 50), f('eventCostPerDay', 'Event cost a day', '€', 10), f('adPricePerDay', 'Ad price per slot-day', '€', 1, 'Station screens about €9–10 per 1,000 contacts (Ströer 2026)'), f('adSetup', 'Campaign set-up fee', '€', 50), f('corpEmployees', 'Renting employees per contract', '', 10), f('corpRentals', 'Rentals per employee a month', '', 0.5), f('corpDiscount', 'Corporate volume discount', '%', 1, 'On the smartphone price, net of VAT like B2C'), f('b2bFactor', 'Factor on all B2B volumes', '×', 0.1)] },
  { t: 'One-off investment', f: [f('automatPrice', 'Automat, 48 slots, screen', '€', 100, 'Wholesale $735–1,520; turnkey $4,999'), f('install', 'Installation per automat', '€', 50), f('banksPerAutomat', 'Power banks per automat', '', 1), f('bankCostS', 'Power bank, smartphone', '€', 1, 'Wholesale about $11, retail $20–40'), f('bankCostL', 'Power bank, laptop', '€', 1), f('legal', 'Formation, legal check', '€', 500), f('platformSetup', 'Platform set-up', '€', 500), f('prototype', 'Prototype and test', '€', 500), f('launchMkt', 'Launch marketing incl. vouchers', '€', 1000, 'Deck: €31,000'), f('laterSiteMkt', 'Launch per later automat', '€', 500), f('eventAutomat', 'Mobile event automat', '€', 500)] },
@@ -492,9 +498,9 @@ function sitesCard() {
  const def = D.sites.map((s) => T('{name} ({f}/day, {a} aut., month {m}, €{r})', { name: s.name, f: num(s.footfall), a: s.automats, m: s.live, r: num(s.rent) })).join('; ');
  return `<section class="card wide" data-ck="sites" data-q="${q('sites site passengers footfall automats go-live rent', ...P.sites.map((s) => s.name))}">
   <div class="cardh"><h3>Sites</h3>${pib('sites', 'Sites')}<span class="badge" hidden></span>${resetBtn('sites', 'all sites')}</div>
-  <div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>Passengers a day</th><th>Automats</th><th>Go-live month</th><th>Rent €/automat/month</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="${T('Include {n}', { n: esc(s.name) })}"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}" maxlength="80" aria-label="Site name"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="${T('Remove {n}', { n: esc(s.name) })}">×</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="sites"><thead><tr><th>On</th><th>Site</th><th>City</th><th>Passengers a day</th><th>Automats</th><th>Go-live month</th><th>Rent €/automat/month</th><th></th></tr></thead><tbody>${P.sites.map((s, i) => `<tr><td><input type="checkbox" id="s-${i}-on" data-s="${i}" data-sk="on" ${s.on ? 'checked' : ''} aria-label="${T('Include {n}', { n: esc(s.name) })}"></td><td><input type="text" id="s-${i}-name" data-s="${i}" data-sk="name" value="${esc(s.name)}" maxlength="80" aria-label="Site name"></td><td><input type="text" id="s-${i}-city" data-s="${i}" data-sk="city" value="${esc(s.city)}" maxlength="80" aria-label="${T('City of {n}', { n: esc(s.name) })}"></td><td>${n(i, 'footfall', 1000)}</td><td>${n(i, 'automats', 1)}</td><td>${n(i, 'live', 1)}</td><td>${n(i, 'rent', 50)}</td><td><button type="button" class="x" data-del="${i}" aria-label="${T('Remove {n}', { n: esc(s.name) })}">×</button></td></tr>`).join('')}</tbody></table></div>
   <div class="tools" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addSite">Add site</button></div>
-  <p class="note">${T('Passengers a day: passengers or visitors a day (malls: a year ÷ 365). Go-live month: 1 = January 2027. Rent: fixed rent per automat a month. Defaults: {d}.', { d: esc(def) })}</p>
+  <p class="note">${T('Passengers a day: passengers or visitors a day (malls: a year ÷ 365). Go-live month: 1 = January 2027. Rent: fixed rent per automat a month. Sites in the same city share the network effect; a site without a city is a network of its own and gets no new stations in the growth plan. Defaults: {d}.', { d: esc(def) })}</p>
  </section>`;
 }
 function rangesCard() {
@@ -508,7 +514,7 @@ function rangesCard() {
 }
 const PRESETS = '<div class="presets"><button type="button" class="btn ghost sm" data-rate="0.08">8 % WACC</button><button type="button" class="btn ghost sm" data-rate="0.25">25 %</button><button type="button" class="btn ghost sm" data-rate="0.5">50 % VC</button></div>';
 // Settings page order (BC-58): cluster title and its cards; 'ranges' and 'mcRanges' are the two driver tables
-const CLUSTERS = [['Costs', ['One-off investment', 'Running cost']], ['B2C', ['Demand funnel', 'Prices and returns', 'Sites']], ['B2B', ['B2B revenue']], ['Best case / worst case', ['ranges']], ['Monte Carlo', ['Monte Carlo', 'mcRanges']], ['Valuation', ['Valuation']]];
+const CLUSTERS = [['Costs', ['One-off investment', 'Running cost']], ['B2C', ['Demand funnel', 'Prices and returns', 'Sites', 'Growth plan']], ['B2B', ['B2B revenue']], ['Best case / worst case', ['ranges']], ['Monte Carlo', ['Monte Carlo', 'mcRanges']], ['Valuation', ['Valuation']]];
 function mcCard() {
  return `<section class="card wide" data-card="mcRanges"><div class="cardh"><h3>Monte Carlo: limits and shape per driver</h3>${pib('mcRanges', 'Monte Carlo limits')}<span class="badge" hidden></span></div>
   <p class="note" style="margin-top:0">Each of the 1,000 runs draws every driver between its limits. Triangle: peak at base. Uniform: every value between the limits equally likely. Normal: median at base, the limits are the 5 % and 95 % quantiles, so for each driver one draw in ten lies outside them; shares stay within 0–100 %. Start: the worst and best values, triangle.</p>
@@ -588,7 +594,7 @@ function onInput(e) {
  } else if (d.arr) { b = ok(d.arr, v); if (Number.isNaN(b)) return; P[d.arr][+d.y] = b; }
  else if (d.s) {
   const s = P.sites[+d.s];
-  if (d.sk === 'on') s.on = t.checked; else if (d.sk === 'name') s.name = t.value.slice(0, 80);
+  if (d.sk === 'on') s.on = t.checked; else if (d.sk === 'name' || d.sk === 'city') s[d.sk] = t.value.slice(0, 80);
   else { b = ok(d.sk, v); if (Number.isNaN(b)) return; s[d.sk] = b; }
  } else if (d.r) { b = ok(d.r, v / +d.m); if (Number.isNaN(b)) return; P.ranges[d.r][+d.j] = b; }
  else if (d.mr) { b = ok(d.mr, v / +d.m); if (Number.isNaN(b)) return; P.mcRanges[d.mr][+d.j] = b; }
@@ -701,7 +707,11 @@ Object.assign(INFO, {
  heat: { t: 'Two-way sensitivity', uses: ['ranges'],
   p: ['NPV for every combination of two drivers, each from the lower to the upper end of its range, all other drivers at base. The tornado moves one driver at a time; this shows how two act together.',
    'Useful where drivers interact, for example conversion and the capacity per power bank: more demand helps only while capacity is free.'],
-  src: ['Clemen, Reilly: Making Hard Decisions (two-way sensitivity analysis)'] }
+  src: ['Clemen, Reilly: Making Hard Decisions (two-way sensitivity analysis)'] },
+ plans: { t: 'Steady against growth', uses: ['growth', 'growthStart', 'growthPerYear', 'growthFootfall', 'growthAutomats', 'growthRent', 'netEffect', 'sites'],
+  p: ['Two alternative plans, each with its own risk: steady runs the sites above; growth adds new stations every year in the cities already live. The scenario buttons stay what they are: uncertainty about the values, not a decision.',
+   'More stations in a city raise its conversion through the network effect: the denser the network, the easier it is to rent and return. Its value grows with n · log n of the automats; Metcalfe’s n² is held to overstate large networks. PowerLoop users do not connect to each other, so the effect is weaker than in communication networks and set low.'],
+  src: [LIT.lecture + ' (network economy; financial KPIs to evaluate alternative solutions)', 'Odlyzko, A., Tilly, B. (2005): A refutation of Metcalfe’s Law and a better estimate for the value of networks and network interconnections', 'Briscoe, B., Odlyzko, A., Tilly, B. (2006): Metcalfe’s Law is Wrong. IEEE Spectrum', 'Shapiro, C., Varian, H. R. (1999): Information Rules. Harvard Business School Press (network effects)'] }
 });
 function pinfoHTML(k) {
  const rm = /^(ranges|mcRanges)\.(.+)$/.exec(k), isRange = !!rm, isMc = isRange && rm[1] === 'mcRanges', key = rm ? rm[2] : k, h = window.PL_HELP[key];
@@ -807,11 +817,12 @@ function render() {
  const sc = { worst: PL.simulate(PL.scenario(P, 'worst')), base: PL.simulate(P), best: PL.simulate(PL.scenario(P, 'best')) };
  const R = sc[SCN], mc = PL.monteCarlo(P, 1000, 42, CMP_METRICS), qq = PL.scenario(P, SCN), be = PL.siteBreakEven(qq);
  LAST = { sc, R, mc, q: qq, be }; DIRTY = false;
- kpis(R, mc, sc.base.gate.plan); finding(R, mc); table(R); tornado(); breakEven(be); compare(sc, mc); plaus(R, be, qq);
+ kpis(R, mc, sc.base.gate.plan); finding(R, mc); table(R); tornado(); breakEven(be); compare(sc, mc); plans(R, mc); plaus(R, be, qq);
  drawCharts();
  const n = PL.changes(P).length;
  $('#setchip').innerHTML = `${T('Data set:')} <b translate="no">${esc(cur().name)}</b>${n ? T(n === 1 ? ', {n} setting changed from defaults' : ', {n} settings changed from defaults', { n }) : T(', all defaults')} · <a href="#settings">${T('Edit settings')}</a>`;
  $$('[data-scn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scn === SCN)));
+ $$('[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.plan === 'growth') === P.growth)));
 }
 
 function seedNote(x) { return x < 0.9e6 ? 'pre-seed size' : x <= 3.7e6 ? 'seed-round size' : 'Series A size'; }
@@ -996,6 +1007,23 @@ function compare(sc, mc) {
  const k = ['worst', 'base', 'best'];
  const mcCell = (l, fmt) => { const [lo, med, hi] = mc.q[l]; return `${fmt(med)}<small>${fmt(lo)} – ${fmt(hi)}</small>`; };
  $('#cmp').innerHTML = `<thead><tr><th></th>${k.map((x) => `<th>${cap(x)}</th>`).join('')}<th>Monte Carlo<small>median, P10 – P90</small></th></tr></thead><tbody>${CMP_ROWS.map(([l, v, fmt]) => `<tr><td>${l}</td>${k.map((x) => `<td>${fmt(v(sc[x]))}</td>`).join('')}<td>${mcCell(l, fmt)}</td></tr>`).join('')}</tbody>`;
+}
+
+/* Steady against growth (BC-68): the selected scenario under both plans. The column of the plan shown repeats the
+   results above; the other plan is simulated here, with a Monte Carlo of its own for the P90. */
+const PLAN_ROWS = [
+ ['NPV', (r) => eur(r.npv)], ['IRR', irrText], ['Funding need', (r) => eur(r.fundingNeed)],
+ ['Funding need P90 (Monte Carlo)', (r, m) => eur(m.needP[2])],
+ ['Peak burn a month', (r) => { const b = PL.burn(r).peak; return b ? eur(b) : '–'; }],
+ ['Cash break-even', (r) => (r.breakEvenMonth ? T('month {m}', { m: r.breakEvenMonth }) : '–')],
+ ['Automats at the end of 2031', (r) => num(r.live[59])], ['B2C rentals a day, month 60', (r) => num(r.perDay[59])]
+];
+function plans(R, mc) {
+ const q = PL.clone(P); q.growth = !P.growth;
+ const other = { r: PL.simulate(PL.scenario(q, SCN)), m: PL.monteCarlo(q, 1000, 42) }, shown = { r: R, m: mc };
+ const cols = P.growth ? [other, shown] : [shown, other];
+ $('#plans').innerHTML = `<thead><tr><th></th><th>Steady</th><th>Growth</th></tr></thead><tbody>${PLAN_ROWS.map(([l, v]) => `<tr><td>${l}</td>${cols.map((c) => `<td>${v(c.r, c.m)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#plans-note').textContent = T('{Scn} scenario; the P90 comes from the Monte Carlo around base. Growth: {n} new stations a year from month {s} (automats per station: {a}, passengers a day: {f}), in turn in the cities already live.', { Scn: cap(SCN), n: P.growthPerYear, s: P.growthStart, a: num(P.growthAutomats), f: num(P.growthFootfall) });
 }
 
 function plaus(R, b, qq) {
@@ -1208,6 +1236,7 @@ document.addEventListener('click', (e) => {
  if (t.id === 'bcAll') { fold(BC_GROUPS, !BC_GROUPS.every((g) => FOLD.has(g))); return; }
  if (t.id === 'focusClear') { setFocus(null); filter(); return; }
  if (t.dataset.scn) { SCN = t.dataset.scn; render(); }
+ else if (t.dataset.plan) { P.growth = t.dataset.plan === 'growth'; save(); settingsDrawn = false; render(); }   // a setting of the data set (BC-67)
  else if (t.dataset.rate) { P.rate = +t.dataset.rate; save(); renderCards(); markChanges(); }
  else if (t.dataset.reset) {
   const k = t.dataset.reset;
@@ -1217,7 +1246,7 @@ document.addEventListener('click', (e) => {
   const back = document.querySelector(`[data-reset="${k}"]`); if (back) back.focus();
  }
  else if (t.dataset.del) { P.sites.splice(+t.dataset.del, 1); save(); renderCards(); markChanges(); }
- else if (t.id === 'addSite') { P.sites.push({ name: T('New site'), footfall: 50000, automats: 1, live: 13, rent: 400, on: true }); save(); renderCards(); markChanges(); }
+ else if (t.id === 'addSite') { P.sites.push({ name: T('New site'), city: '', footfall: 50000, automats: 1, live: 13, rent: 400, on: true }); save(); renderCards(); markChanges(); }
  else if (t.id === 'resetAll') armed(t, 'Reset all to defaults', () => { cur().p = PL.clone(D); P = cur().p; save(); renderSettings(); msg('All settings of this data set are back at their defaults.'); });
  else if (t.id === 'newSet') { const s = addSet({ name: T('New data set'), note: '', updated: now(), p: PL.clone(D) }); activate(s.id); $('#setName').select(); msg('New data set with the default values.'); }
  else if (t.id === 'dupSet') { const c = cur(), s = addSet({ name: c.name + T(' (copy)'), note: c.note, updated: now(), p: PL.clone(c.p) }); activate(s.id); $('#setName').select(); msg('Copy created: rename it and change what differs.'); }

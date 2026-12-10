@@ -103,6 +103,38 @@ Unabhängiges Review mit Ausführen, danach vier Nachprüfungen der geänderten 
 | Zweite Nachprüfung, Soll: Die Prüfung der Balkenmitten las die Punkte aus dem Pfad und wurde bei anderem Pfadformat stillschweigend grün. | Sie rechnet die Monatsmitten aus der Hover-Fläche des Diagramms darüber; ein fehlender Wert zählt als Abweichung. |
 | Dritte Nachprüfung, Kann: Die Bemerkung über der Prüfung sprach noch von den Punkten der Linie. | Angepasst: Monatsmitten der Plotfläche. |
 
+## Review Growth-Plan BC-66 bis BC-68 (10.12.2026)
+
+Unabhängiger Agent, nur Diff und Anforderungen, mit Ausführen: Node-Tests, Browser-Tests, Sprachprüfung, eigene Prüfseite für Schalter und Häkchen, zwölf Mutationen in einer Kopie, alle Zahlen in STATUS.md nachgerechnet (ohne Abweichung).
+
+| Befund | Korrektur |
+| --- | --- |
+| Muss: `de.js` ging mit CRLF ins Repo (1.760 geänderte Zeilen statt 54). Ursache: Ein Skript ließ beim Entfernen eines Eintrags ein einzelnes CR stehen; eine Datei mit einzelnem CR stellt Git nicht auf LF um. | Zurück auf LF. `test/page.test.js` meldet jede Textdatei mit einzelnem CR (gegen den Commit rot). |
+| Soll: Zwei Standorte ohne Stadt teilten sich ein Netz; ein Standort „X“ ohne Stadt teilte es mit der Stadt „X“. | Jeder Standort ohne Stadt bildet sein eigenes Netz (Schlüssel je Standort); zwei Fälle im Test (gegen den alten Stand rot). |
+| Soll: Die Prüfung von BC-68 sah nicht, wenn beide Spalten denselben Plan zeigen. | `test/i18n.html` vergleicht die Growth-Spalte vor dem Umschalten mit der Kennzahl danach (gegen die Mutation rot). |
+| Soll: Kein Test, dass Schalter und Häkchen eine Einstellung sind. | `test/i18n.html` schaltet auf der Ergebnisseite um, prüft das Häkchen in den Settings und schaltet dort zurück (gegen die Mutation ohne Neuzeichnen der Settings rot). |
+| Soll: Mit früherem Start gingen neue Stationen in das KPI-Gate ein; die Anforderung sagte „ohne“. | Neue Stationen frühestens im Monat 12, nach dem Gate (Test). Anforderung genauer: Das Ziel des Gates rechnet ohne Netzwerkeffekt, die gemessenen Ausleihen enthalten ihn, wenn vor dem Gate ein weiterer Standort in derselben Stadt startet. |
+| Soll: Hilfetext nannte 69.000 als Median ohne Frankfurt Hbf; das gilt nur ohne Hbf und ohne den Städte-Cluster. | Text ergänzt. |
+| Kann: „Reihum“ sprang, wenn eine Stadt dazukam (Mannheim zweimal hintereinander). | Die Stadt nach der zuletzt bedienten kommt dran; Test der ersten acht Stationen. Growth-Zahlen in STATUS.md neu gerechnet. |
+| Kann: Stationen vor dem ersten Start fielen still weg. | Durch den frühesten Start 12 erledigt. |
+| Kann: Leerzeichen am Rand der Stadt ergaben eine neue Stadt. | Die Stadt wird ohne Leerzeichen am Rand verglichen (Test). |
+| Kann: „about 3.5 % conversion“ ließ sich als Prozentpunkte lesen. | „by about 3.5 % of itself, from 10 % to 10.35 %“. |
+| Kann: Der Test prüfte weder den Startbezug noch die Verzögerung. | Fälle mit 2 Automaten am ersten Standort und mit Verzögerung (gegen den alten Stand rot). |
+| Kann: Der zweite Monte Carlo wird bei jedem Zeichnen gerechnet. | Belassen: Die Seite rechnet ihren eigenen Monte Carlo bei jedem Szenario-Klick ebenfalls neu; ein Zwischenspeicher wäre zusätzliche Logik für etwa 0,2 s. |
+| Kann: `on: true` an neuen Stationen, Kopie der Liste, `PL.burn` doppelt. | `on: true` und die doppelte Rechnung entfernt. |
+| Nachprüfung, Soll: Reihum hing von der Reihenfolge der Tabelle ab (eine neue Stadt vor einer laufenden: Mannheim wieder zweimal). Zweiter Befund derselben Art, deshalb Ansatz geändert. | Die Städte kommen in der Reihenfolge ihres Starts dran; eine neue steht damit immer hinter den laufenden, der Zeiger auf die Stadt nach der zuletzt bedienten bleibt. Test mit umgekehrter Tabelle. |
+| Nachprüfung, Kann: Stationen vor dem ersten Start einer Stadt fallen weiter weg. | So gewollt und jetzt in BC-67 genannt: Ohne laufende Stadt gibt es keinen Ort für die Station. Die Zeile „durch den frühesten Start 12 erledigt“ galt nur, solange ein Standort spätestens im Monat 12 startet. |
+| Nachprüfung, Kann: Das Ziel des KPI-Gates konnte neue Stationen enthalten, wenn alle Standorte erst im Monat 13 starten. | Neue Stationen zählen nie zum Ziel (Test). |
+| Nachprüfung, Kann: Ein Standort ohne Stadt bekam im Growth-Plan neue Stationen in sein Netz. | Neue Stationen gehen nur in Städte; BC-67 nennt das (Test). |
+| Nachprüfung, Kann: Kommentar „per city“ an `networkFactors`. | „per network (city)“. |
+| Zweite Nachprüfung, Kann: Der Hinweis unter der Standort-Tabelle sagte nicht, dass ein Standort ohne Stadt keine neuen Stationen bekommt. | Ergänzt, auch auf Deutsch. |
+| Zweite Nachprüfung, Kann: Gleicher Startmonat nicht beschrieben; „kommt nach allen laufenden an die Reihe“ mehrdeutig. | BC-67: bei gleichem Startmonat Reihenfolge der Tabelle; „reiht sich hinter die laufenden ein“. Testkommentar angepasst. |
+| Zweite Nachprüfung, Kann: Kein Test für „ohne laufende Stadt entfällt die Station“. | Fall mit allen Standorten ab Monat 20: Stationen ab Monat 22. |
+| Zweite Nachprüfung, Kann: `indexOf` als Umweg. | Zeiger direkt über den Index. |
+| Dritte Nachprüfung (50.000 Zufallstabellen gegen die vorige Fassung, 0 Abweichungen), Kann: „bei gleichem Startmonat in der Reihenfolge der Tabelle“ lässt offen, welche Zeile zählt; es ist die Zeile des Standorts, mit dem die Stadt startet, nicht die erste Zeile der Stadt. | Offen, siehe unten. |
+
 ## Offen aus den Reviews
 
-Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.
+- Wortlaut von BC-67 bei gleichem Startmonat (Kann aus der dritten Nachprüfung des Growth-Plans): Das Verhalten ist gewollt, der Text sagt nicht, welche Zeile der Tabelle zählt.
+
+Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.
