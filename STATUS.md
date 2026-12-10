@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 16:14 (Systemuhr).
+Stand: 10.12.2026, 16:16 (Systemuhr).
 
 ## Ziel
 
@@ -89,6 +89,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | 16:03 Review Ergebnis-Export | Kein Muss, 2 Soll, 10 Kann, siehe [docs/reviews.md](docs/reviews.md). Ein Test prüft jetzt jeden Abschnitt der Datei in beiden Plänen gegen das Modell (alle 17 Mutationen des Reviews rot); neu in der Datei: Ziel des KPI-Gates, Cash-in und Mieterlöse je Monat, Basiswert im Tornado. 56 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:09 Nachprüfung Ergebnis-Export | 1 Muss: Das Ziel des KPI-Gates stand je Szenario in der Datei; die Seite und das Deck haben ein Ziel aus dem Plan des Base-Falls (192 am Tag). Jetzt ein Satz unter den Kennzahlen mit diesem Ziel und den Szenarien, die es erreichen. Dazu alle 60 Monate von Cash-in und Mieterlösen und die Werte des Tornados im Test. 57 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:14 Zweite Nachprüfung | Kein Muss. Test für das KPI-Gate ohne Plan und für den Basiswert im Tornado mit geändertem Treiber; Satz „met in base and best; missed in worst“. 58 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
+| 16:16 Dritte Nachprüfung | Kein Muss, kein Soll; zwei Kann belassen, siehe [docs/reviews.md](docs/reviews.md). PR geöffnet. |
 
 ## Entscheidungen zum Modell
 
