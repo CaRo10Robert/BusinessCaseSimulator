@@ -8,7 +8,7 @@ Die Oberfläche ist auf Englisch, passend zur Präsentation, und lässt sich obe
 
 `index.html` im Browser öffnen. Es braucht keinen Server und keinen Build. Die Datei hat zwei Seiten:
 
-- **Results** (`index.html#results`): Kennzahlen, Fächer des kumulierten Cashflows, Business-Case-Tabelle, Tornado, Monte-Carlo, Break-even je Standort, Szenarienvergleich, Plausibilitätsprüfungen.
+- **Results** (`index.html#results`): Kennzahlen, Fächer des kumulierten Cashflows, Business-Case-Tabelle, Tornado, Monte-Carlo, Break-even je Standort, Szenarienvergleich, Plausibilitätsprüfungen. „Export results“ lädt alle Ergebnisse des Datensatzes als Markdown-Datei auf Englisch herunter, für die Folien: Kennzahlen je Szenario und Plan, Monte Carlo, Business-Case-Tabellen, die 60 Monate, NBW je Diskontsatz, Tornado, Einheit je Ausleihe und Break-even je Standort (`report.js`).
 - **Settings** (`index.html#settings`): alle Einstellwerte mit dem Startwert daneben, nach den Datensätzen in sechs Clustern: Costs, B2C, B2B, Best case / worst case, Monte Carlo, Valuation. Geänderte Werte sind markiert und lassen sich einzeln zurücksetzen. Mit einem Filter findet man jeden Wert, auf Wunsch nur die geänderten. Darüber werden **Datensätze** verwaltet: anlegen, duplizieren, umbenennen, mit Notiz versehen, löschen, als JSON-Datei exportieren und importieren, als Text kopieren und einfügen.
 
 Datensätze bleiben im Browser gespeichert. Für einen anderen Rechner oder das Team: „Export this set“ oder „Export all sets“, dort „Import file“. Einstellungen, die mit der früheren Version kopiert wurden, lassen sich weiter einfügen; ein früher im Browser gespeicherter Stand erscheint beim ersten Öffnen als eigener Datensatz.
