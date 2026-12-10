@@ -128,14 +128,17 @@
     if (!ok) bad.push(`${where} export: file ${name || 'none'}, ${text.length} characters, NPV ${npv} ${text.includes(npv) ? 'found' : 'missing'}`);
   }
 
-  // Break-even of the event automats (BC-72): last row of the table, with the planned and the break-even event days of the model
+  // Break-even of the event automats (BC-72): one row per venue at the end of the table, with the planned and the break-even event days of the model
   function eventRow(w, where, bad) {
-    const PL = w.PL, e = PL.siteBreakEven(PL.scenario(PL.clone(PL.DEFAULTS), 'base')).events;
-    const cells = [...[...w.document.querySelectorAll('#be tr')].pop().cells].map((c) => c.textContent);
+    const PL = w.PL, ev = PL.siteBreakEven(PL.scenario(PL.clone(PL.DEFAULTS), 'base')).events;
+    const rows = [...w.document.querySelectorAll('#be tr')].slice(-ev.length);
     const num = (x) => x.toLocaleString(w.I18N.LOC, { maximumFractionDigits: 0 });
-    const want = [num(e.plannedDays), num(e.breakEvenDays), num(Math.round(e.paybackMonths))];
-    const got = [cells[2], cells[3], cells[6].replace(/\D+$/, '')];
-    if (!cells[0].includes(`(${e.automats})`) || got.join('|') !== want.join('|')) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${want.join('|')}`);
+    ev.forEach((e, i) => {
+      const cells = [...rows[i].cells].map((c) => c.textContent);
+      const want = [num(e.plannedDays), num(e.breakEvenDays), num(Math.round(e.paybackMonths))];
+      const got = [cells[2], cells[3], cells[6].replace(/\D+$/, '')];
+      if (!cells[0].includes(`${e.name} (${e.automats})`) || got.join('|') !== want.join('|')) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${e.name} ${want.join('|')}`);
+    });
   }
 
   async function load(lang, width, height) {

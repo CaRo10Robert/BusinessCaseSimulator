@@ -57,7 +57,9 @@ function section(stamp) {
   const thin = be.rows.filter((r) => r.forecast >= r.breakEven && r.forecast < 1.3 * r.breakEven)
     .map((r) => `${r.name} (${de(r.forecast)} zu ${de(r.breakEven)}, Amortisation ${de(r.paybackMonths)} Monate)`).join(', ');
   const below = be.rows.filter((r) => r.forecast < r.breakEven).map((r) => r.name).join(', ');
-  const ev = be.events;
+  const ev = must(be.events, 'an event venue');
+  const messe = must(p.venues.find((v) => /Messe/.test(v.name)), 'Messe Frankfurt'), arena = must(p.venues.find((v) => /SAP Arena/.test(v.name)), 'SAP Arena');
+  const months = (x) => (isFinite(x) ? de(x) + ' Monate' : 'nie');
   const sets = PL.sanitizeStore(JSON.parse(fs.readFileSync(path.join(ROOT, 'datasets', 'kapazitaet-varianten.json'), 'utf8'))).sets;
   const variants = sets.map((s) => ({ name: s.name[0], r: PL.simulate(s.p), m: PL.monteCarlo(s.p, 1000, 42) }));
   const g = PL.clone(p); g.growth = true;
@@ -68,11 +70,14 @@ function section(stamp) {
   const arrivals = PL.clone(p);
   must(arrivals.sites.find((s) => /Terminal 1/.test(s.name)), 'Airport Terminal 1').footfall = 34900;
   must(arrivals.sites.find((s) => /Terminal 3/.test(s.name)), 'Airport Terminal 3').footfall = 9500;
-  const messeOnly = PL.clone(p); messeOnly.events = [1, 2, 4, 6, 8];
+  // Before the correction of the late evening: SAP Arena on the Messe automats from month 12, its packages added to the Messe's
+  const arenaOnMesse = PL.clone(p); arenaOnMesse.venues = arenaOnMesse.venues.filter((v) => v.name !== arena.name);
+  arenaOnMesse.events = p.events.map((x) => 2 * x);
+  const g60 = PL.clone(g); g60.growthFootfall = 60000;
   const npv = (q) => mio(PL.simulate(q).npv);
 
   return `${HEADING}
-Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), Steady-Plan. Stand ${stamp}, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und ${p.eventAutomats} Event-Automaten für Messe Frankfurt und SAP Arena ab Monat ${p.eventsLive}; Mannheim mit ${ma.length} zentralen Knotenpunkten ab Monat ${ma[0].live}). Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), Steady-Plan. Stand ${stamp}, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und ${messe.automats} Event-Automaten der ${messe.name} ab Monat ${messe.live}; Mannheim mit ${ma.length} zentralen Knotenpunkten ab Monat ${ma[0].live} und ${arena.automats} Event-Automaten der ${arena.name} ab Monat ${arena.live}; Event-Pakete je Ort ${p.events.join(', ')} ab seinem Startjahr). Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
@@ -84,16 +89,17 @@ Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), S
 | Cash-Break-even | ${sc.map(breakEven).join(' | ')} |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | ${de(sc[0].gate.perDay)} | ${de(B.gate.perDay)} (Ziel ≈ ${de(0.7 * B.gate.plan)}) | ${de(sc[2].gate.perDay)} |
 
-- Vorher (Stand 10.12.2026, 07:44; ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte, Events nur Messe ab Monat 8): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und weniger Personen hat; mehr bringen Flughafen und SAP Arena. Gegenproben Base: Mannheimer Knotenpunkte proportional auf 420.000 Personen skaliert ${npv(scaled)}; Flughafen nur Ankünfte (34.900 und 9.500) ${npv(arrivals)}; Events nur Messe (1, 2, 4, 6, 8) ${npv(messeOnly)}.
+- Vorher (Stand 10.12.2026, 07:44; ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte, Events nur Messe ab Monat 8): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und weniger Personen hat; mehr bringen Flughafen und SAP Arena. Gegenproben Base: Mannheimer Knotenpunkte proportional auf 420.000 Personen skaliert ${npv(scaled)}; Flughafen nur Ankünfte (34.900 und 9.500) ${npv(arrivals)}.
+- Vor der Korrektur am späten Abend des 10.12.2026 (SAP Arena auf den Messe-Automaten ab Monat 12, Pakete 2, 4, 8, 12, 16; Wachstumsstationen mit 60.000): NBW Base ${npv(arenaOnMesse)}, Monte-Carlo 98 %. Mit eigenen Event-Automaten ab Monat 25 kommen die Pakete der SAP Arena zwei Jahre später und ihre Automaten kosten zusätzlich.
 - Monte-Carlo (1.000 Läufe, Seed 42, ρ = ${de(p.mcCorr, 1)}): P(NBW > 0) = ${pct(mc.pPositive)}. NBW P10 ${de(mc.npvP[0] / 1e6, 2)} / P50 ${de(mc.npvP[1] / 1e6, 2)} / P90 ${de(mc.npvP[2] / 1e6, 2)} Mio. €. Finanzierungsbedarf P50 ${tsd(mc.needP[1])}, P90 ${tsd(mc.needP[2])}, mit ${pct(p.fundBuffer)} Sicherheitszuschlag zu beschaffen ${tsd(mc.needP[2] * (1 + p.fundBuffer))}.
 - NBW Base bei 15 %: ${mio(at(0.15))}; bei 25 %: ${mio(at(0.25))}; bei 50 %: ${mio(at(0.5))} (Monte-Carlo dort ${pct(mc50.pPositive)}). Bei ${pct(p.rate)} stammen ${pct(B.tvPv / B.npv)} des NBW aus dem Endwert.
 - Werbung 2031: ${tsd(B.yearly.ads[4])}, ${pct(B.yearly.ads[4] / B.cashIn[4])} des Cash-in. Event-Pakete 2031: ${tsd(B.yearly.events[4])}.
 - Größte Hebel im Tornado (Worst / Best gegen Base): ${tornado}.
 - Deckungsbeitrag je B2C-Ausleihe: ${de(be.contribution, 2)} €. Frankfurt Hbf: Nachfrage ${de(hbf.demand)}/Tag, bedient ${de(hbf.forecast)}/Tag (Kapazitätsgrenze). Netz-Break-even: ${de(be.network.breakEven)} Ausleihen/Tag, bedient im Base-Fall ${de(be.network.served)}/Tag. Unter dem Break-even: ${below || 'keiner'}. Knapp darüber (weniger als 30 %): ${thin || 'keiner'}.
-- Event-Automaten (BC-72): je Automat ${de(ev.plannedDays)} Event-Tage im Jahr 3, Break-even bei ${de(ev.breakEvenDays, 1)} Tagen im Jahr, Amortisation in ${de(ev.paybackMonths, 1)} Monaten.
-- Monat ${ma[0].live - 1} (Kauf der Mannheimer Stationen): ${tsd(B.monthlyCf[ma[0].live - 2])}.
+- Event-Automaten (BC-72): Break-even bei ${de(ev[0].breakEvenDays, 1)} Event-Tagen im Jahr je Automat. Im Jahr 3 geplant: ${ev.map((e) => `${e.name} ${de(e.plannedDays)} Tage, Amortisation ${months(e.paybackMonths)}`).join('; ')}.
+- Monat ${messe.live - 1} (Kauf der Flughafen-Stationen und der Event-Automaten der Messe): ${tsd(B.monthlyCf[messe.live - 2])}. Monat ${ma[0].live - 1} (Kauf der Mannheimer Stationen und der Event-Automaten der SAP Arena): ${tsd(B.monthlyCf[ma[0].live - 2])}.
 - Vergleichsdatensätze (Entscheidung 1) mit Werbepreis ${de(p.adPricePerDay)} €: ${variants.map(({ name, r, m }) => `${name} ${mio(r.npv)} NBW, Bedarf ${money(r.fundingNeed)}, ${r.breakEvenMonth ? 'Break-even Monat ' + r.breakEvenMonth : 'kein Break-even'}, Monte-Carlo ${pct(m.pPositive)}`).join('; ')}.${variants.slice(1).every((v) => v.r.npv < 0) ? ` Liegt die Auslastung auf Benchmark-Niveau (D, E), trägt sich das Geschäft mit ${de(p.adPricePerDay)} € Werbepreis nicht.` : ''}
-- Growth-Plan (BC-67; ${p.growthPerYear} Stationen im Jahr ab Monat ${p.growthStart}, ${gs[1].live[59]} statt ${B.live[59]} Automaten Ende 2031): NBW Worst ${de(gs[0].npv / 1e6, 2)} / Base ${de(gs[1].npv / 1e6, 2)} / Best ${de(gs[2].npv / 1e6, 2)} Mio. €; IKV Base ${pct(gs[1].irr)}; Finanzierungsbedarf Base ${need(gs[1])}, Worst ${money(gs[0].fundingNeed)}; Cash-Break-even ${breakEven(gs[1])}. Monte-Carlo: P(NBW > 0) ${pct(gm.pPositive)}, NBW P10 ${de(gm.npvP[0] / 1e6, 2)} / P50 ${de(gm.npvP[1] / 1e6, 2)} / P90 ${de(gm.npvP[2] / 1e6, 2)} Mio. €, Finanzierungsbedarf P90 ${tsd(gm.needP[2])}. B2C-Ausleihen im Monat 60: ${de(gs[1].perDay[59])} statt ${de(B.perDay[59])} am Tag.
+- Growth-Plan (BC-67; ${p.growthPerYear} Stationen im Jahr ab Monat ${p.growthStart}, ${gs[1].live[59]} statt ${B.live[59]} Automaten Ende 2031): NBW Worst ${de(gs[0].npv / 1e6, 2)} / Base ${de(gs[1].npv / 1e6, 2)} / Best ${de(gs[2].npv / 1e6, 2)} Mio. €; IKV Base ${pct(gs[1].irr)}; Finanzierungsbedarf Base ${need(gs[1])}, Worst ${money(gs[0].fundingNeed)}; Cash-Break-even ${breakEven(gs[1])}. Monte-Carlo: P(NBW > 0) ${pct(gm.pPositive)}, NBW P10 ${de(gm.npvP[0] / 1e6, 2)} / P50 ${de(gm.npvP[1] / 1e6, 2)} / P90 ${de(gm.npvP[2] / 1e6, 2)} Mio. €, Finanzierungsbedarf P90 ${tsd(gm.needP[2])}. B2C-Ausleihen im Monat 60: ${de(gs[1].perDay[59])} statt ${de(B.perDay[59])} am Tag. Neue Stationen mit ${de(p.growthFootfall)} Passanten am Tag; mit 60.000 wie vorher NBW Base ${npv(g60)}.
 `;
 }
 

@@ -1,6 +1,6 @@
 # Recherche
 
-Abgerufen am 07.12.2026, Bildschirmwerbung und Event-Stationen am 08.12.2026. Die Links stehen auch im Abschnitt „Method and sources“ der Seite. Alle Werte gelten, bis Angebote vorliegen.
+Abgerufen am 07.12.2026, Bildschirmwerbung und Event-Stationen am 08.12.2026. Die Links stehen auch im Abschnitt „Method and sources“ der Seite; alle Quellen nummeriert in [quellen.md](quellen.md). Alle Werte gelten, bis Angebote vorliegen.
 
 ## Ähnliche Werkzeuge und was übernommen wurde
 
@@ -50,6 +50,6 @@ Zählweise wie bei den Bahnhöfen: alle, die am Standort vorbeikommen. Am Flugha
 | Mannheim Paradeplatz | 44.910 | Ein- und Aussteiger je Werktag, Stadtbahn und Bus | [Nahverkehrsplan Mannheim 2018, Abb. 15](https://www.vrn.de/mam/verbund/vergabestelle/dokumente/nvp_mannheim_2018_web.pdf) (AFZS 07/2016–06/2017) |
 | Mannheim Neckartor (Haltestelle Abendakademie) | 24.450 | wie oben; die Haltestelle Neckartor heißt seit Juni 2009 Abendakademie | wie oben, Abb. 15; [Wikipedia: Nahverkehr in Mannheim](https://de.wikipedia.org/wiki/Nahverkehr_in_Mannheim) (Umbenennung) |
 | Mannheim Wasserturm | 15.890 | wie oben | wie oben, Abb. 16 (Seite 32; Name und Wert stehen auf derselben Zeile) |
-| SAP Arena (Event-Automaten, kein Standort) | – | 982.389 Besucher 2025, rund 100–125 Veranstaltungen im Jahr, also etwa 8.000–10.000 je Veranstaltung | [Stadionwelt: Arena-Ranking 2025](https://www.stadionwelt.de/news/118791/arena-ranking-entertainment-bleibt-taktgeber) (Besucher); [Stadt Mannheim](https://www.mannheim.de/de/kultur-erleben/veranstaltungsorte/sap-arena) (etwa 100 Veranstaltungen); [Stadionwelt: SAP Arena](https://www.stadionwelt.de/company/4639/sap-arena) (etwa 125) |
+| SAP Arena (2 Event-Automaten ab Monat 25, kein Standort) | – | 982.389 Besucher 2025, rund 100–125 Veranstaltungen im Jahr, also etwa 8.000–10.000 je Veranstaltung | [Stadionwelt: Arena-Ranking 2025](https://www.stadionwelt.de/news/118791/arena-ranking-entertainment-bleibt-taktgeber) (Besucher); [Stadt Mannheim](https://www.mannheim.de/de/kultur-erleben/veranstaltungsorte/sap-arena) (etwa 100 Veranstaltungen); [Stadionwelt: SAP Arena](https://www.stadionwelt.de/company/4639/sap-arena) (etwa 125) |
 
 Mannheim Hbf zählt mit der DB Reisende und Besucher; die Haltestellen zählen Ein- und Aussteiger von Stadtbahn und Bus an Werktagen. Frankfurt Hbf (493.000) und die übrigen Frankfurter Standorte behalten ihre Werte aus dem Deck. Der bisherige Cluster „Next city“ hatte 420.000 Passanten am Tag ohne Quelle; die vier Mannheimer Knotenpunkte haben zusammen 186.350.

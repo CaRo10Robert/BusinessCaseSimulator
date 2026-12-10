@@ -112,19 +112,21 @@
     text('### Sites');
     table(['Site', 'City', 'Passengers a day', 'Automats', 'Go-live month', 'Rent per automat a month', 'On'],
       p.sites.map((s) => [clean(s.name), clean(s.city || '') || '–', num(s.footfall), num(s.automats), s.live, '€' + num(s.rent), s.on ? 'yes' : 'no']));
+    text('### Event venues');
+    table(['Venue', 'Event automats', 'Go-live month', 'On'], p.venues.map((v) => [clean(v.name), num(v.automats), v.live, v.on ? 'yes' : 'no']));
 
     text('## Unit economics per rental (base case)');
     table(['Step', '€ per rental'], PL.waterfall(p).map((s) => [s.label, FMT.cent(s.v)]));
     const be = PL.siteBreakEven(p);
-    text('## Break-even per site (base case)', 'Steady state with year-3 footfall and steady conversion; break-even covers the site cost per automat. Event automats: event days in year 3 against the days that cover running cost and depreciation.');
+    text('## Break-even per site (base case)', 'Steady state with year-3 footfall and steady conversion; break-even covers the site cost per automat. Event automats per venue: event days in year 3 against the days that cover running cost and depreciation.');
     table(['Site', 'Served a day', 'Break-even a day', 'Per automat a day', 'Utilisation', 'Payback per automat', 'Unserved a day'],
       be.rows.map((r) => [clean(r.name), num(r.forecast), isFinite(r.breakEven) ? num(r.breakEven) : 'never', num(r.perAutomat), pct(r.utilisation),
         isFinite(r.paybackMonths) ? months(r.paybackMonths) : 'never', num(r.demand - r.forecast)])
         .concat([['Network incl. founders and overhead', num(be.network.served), isFinite(be.network.breakEven) ? num(be.network.breakEven) : 'never', '', '', '', '']])
-        // Event automats (BC-72), as on the page only when there are any
-        .concat(be.events.automats ? [[`Event automats (${be.events.automats}), event days a year each`, num(be.events.plannedDays),
-          isFinite(be.events.breakEvenDays) ? num(be.events.breakEvenDays) : 'never', '', '',
-          isFinite(be.events.paybackMonths) ? months(be.events.paybackMonths) : 'never', '']] : []));
+        // Event automats per venue (BC-72), as on the page
+        .concat(be.events.map((e) => [`Event automats, ${clean(e.name)} (${e.automats}), event days a year each`, num(e.plannedDays),
+          isFinite(e.breakEvenDays) ? num(e.breakEvenDays) : 'never', '', '',
+          isFinite(e.paybackMonths) ? months(e.paybackMonths) : 'never', ''])));
 
     text('## Steady against growth (base case)', 'The Monte Carlo P90 of each plan comes from its own runs around base.');
     table(['', 'Steady', 'Growth'], PLAN_ROWS.map(([l, v, kind]) => [l, ...plans.map((x) => FMT[kind](v(x.sc.base, x.mc)))]));

@@ -125,10 +125,14 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
   const be = PL.siteBreakEven(PL.DEFAULTS), bet = section(md, '## Break-even per site (base case)');
   assert.deepEqual(row(bet, 'Frankfurt Hbf').slice(0, 2), [be.rows[0].forecast, be.rows[0].breakEven].map(F.num));
   assert.deepEqual(row(bet, 'Network incl. founders and overhead').slice(0, 2), [be.network.served, be.network.breakEven].map(F.num));
-  // Event automats (BC-72): planned and break-even event days a year per automat, payback
-  assert.deepEqual(row(bet, 'Event automats (2), event days a year each'), [F.num(be.events.plannedDays), F.num(be.events.breakEvenDays), '', '',
-    `${Math.round(be.events.paybackMonths)} months`, '']);
-  const noEvents = PL.clone(PL.DEFAULTS); noEvents.eventAutomats = 0;
+  // Event automats per venue (BC-72): planned and break-even event days a year per automat, payback
+  assert.equal(be.events.length, 2);
+  for (const e of be.events) {
+    assert.deepEqual(row(bet, `Event automats, ${e.name} (${e.automats}), event days a year each`), [F.num(e.plannedDays), F.num(e.breakEvenDays), '', '',
+      `${Math.round(e.paybackMonths)} months`, ''], e.name);
+  }
+  assert.deepEqual(PL.DEFAULTS.venues.map((v) => row(section(md, '### Event venues'), v.name)), PL.DEFAULTS.venues.map((v) => [String(v.automats), String(v.live), 'yes']));
+  const noEvents = PL.clone(PL.DEFAULTS); noEvents.venues = [];
   assert.ok(!section(report(noEvents), '## Break-even per site (base case)').includes('| Event automats'), 'no row without event automats, as on the page');
   for (const { p, R } of both) {
     const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');

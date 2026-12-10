@@ -67,6 +67,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - [STATUS.md](STATUS.md): Stand, Ergebnisse, Entscheidungen zum Modell, nächste Schritte
 - [docs/anforderungen.md](docs/anforderungen.md): Anforderungen mit ID und zugehörigem Test
 - [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten
+- [docs/quellen.md](docs/quellen.md): Quellenverzeichnis, jede Quelle nummeriert mit Link und Abrufdatum, den Startwerten zugeordnet (BC-73)
 - [docs/reviews.md](docs/reviews.md): Befunde der Reviews und ihre Korrektur
 
 ## Tests

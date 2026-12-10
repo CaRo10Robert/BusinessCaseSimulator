@@ -29,8 +29,13 @@
       { name: 'Mannheim Paradeplatz', city: 'Mannheim', footfall: 44910, automats: 1, live: 25, rent: 400, on: true },
       { name: 'Mannheim Neckartor (stop Abendakademie)', city: 'Mannheim', footfall: 24450, automats: 1, live: 25, rent: 400, on: true }
     ],
+    // Event venues with their own event automats (BC-71): Messe Frankfurt with the airport after the KPI gate, SAP Arena with Mannheim
+    venues: [
+      { name: 'Messe Frankfurt', automats: 2, live: 12, on: true },
+      { name: 'SAP Arena Mannheim', automats: 2, live: 25, on: true }
+    ],
     // Growth plan (BC-67, decisions of 10 Dec 2026): from January 2028, 4 stations a year in the cities already live
-    growth: false, growthStart: 13, growthPerYear: 4, growthFootfall: 60000, growthAutomats: 1, growthRent: 400,
+    growth: false, growthStart: 13, growthPerYear: 4, growthFootfall: 50000, growthAutomats: 1, growthRent: 400,
     // Prices (slides 4, 5, 9)
     priceS: 5, priceL: 10, laptopShare: 0, vatIncl: true,
     lateShare: 0.10, lateDays: 1, lateFeeS: 1, lateFeeL: 1.5, lossRate: 0.01, holdS: 15, holdL: 25,
@@ -42,13 +47,13 @@
     rentFactor: 1, platformPerAutomat: 25, simPerAutomat: 10, fieldPerAutomat: 300,
     // One-off set-up (lecture slide 7, "invest")
     legal: 8000, platformSetup: 5000, prototype: 10000, launchMkt: 31000, laterSiteMkt: 3000,
-    eventAutomat: 6000, eventAutomats: 2, eventsLive: 12,   // two event automats for Messe Frankfurt and SAP Arena, after the KPI gate (BC-71)
+    eventAutomat: 6000,
     // Company running cost
     founders: 3, founderCost: 3500, automatsPerFTE: 12, fteCost: 5000,
     adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
     // B2B revenue lines by year 1..5 (slide 5 funnels)
-    // Event packages a year: Messe Frankfurt 1, 2, 4, 6, 8 (deck funnel) plus SAP Arena the same, both from month 12 (BC-71)
-    events: [2, 4, 8, 12, 16], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
+    // Event packages a year per venue, counted from the year the venue starts (deck funnel, BC-71)
+    events: [1, 2, 4, 6, 8], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
     adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 10, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
@@ -174,9 +179,7 @@
     for (const g of Object.values(LINES)) for (const [k] of g) L[k] = zeros(MONTHS);
     const perDay = zeros(MONTHS), demand = zeros(MONTHS), live = zeros(MONTHS);
     const activeMonths = (y, from) => { let n = 0; for (let m = 12 * y - 11; m <= 12 * y; m++) if (m >= from) n++; return n; };
-    // Events run only on their own automats, from eventsLive on; each event uses all of them (BC-71)
-    const eventStart = p.eventsLive + delay;
-    const eventRun = p.eventAutomats * eventRunMonth(p);
+    const venues = eventVenues(p, delay);
     const spread = (key, from, n, total) => { for (let j = 0; j < n; j++) { const m = Math.max(1, from + j); if (m <= MONTHS) L[key][m - 1] += total / n; } };
 
     spread('setup', 1, 3, p.legal);
@@ -210,11 +213,12 @@
       L.field[i] += aut * p.fieldPerAutomat;
       L.staff[i] += p.founders * p.founderCost + Math.floor(aut / p.automatsPerFTE) * p.fteCost;
       L.overhead[i] += p.adminPerMonth + p.insurancePerYear / 12 + (m >= goLive ? p.mktPerMonth : 0);
-      if (m === eventStart - 1) L.automats[i] += p.eventAutomats * p.eventAutomat;
-      if (m >= eventStart) {
-        const ev = (p.events[y - 1] || 0) * f / activeMonths(y, eventStart);
-        L.events[i] += ev * p.eventDays * p.eventPricePerDay * p.eventAutomats;
-        L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay * p.eventAutomats + eventRun;
+      for (const v of venues) {
+        if (m === v.start - 1) L.automats[i] += v.automats * p.eventAutomat;
+        if (m < v.start) continue;
+        const ev = (p.events[y - v.year] || 0) * f / activeMonths(y, v.start);
+        L.events[i] += ev * p.eventDays * p.eventPricePerDay * v.automats;
+        L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay * v.automats + v.automats * eventRunMonth(p);
       }
       if (m >= goLive) {
         const act = activeMonths(y, goLive);
@@ -377,6 +381,10 @@
 
   // Running cost of one event automat a month: platform, SIM and maintenance, no rent and no field service (BC-71)
   const eventRunMonth = (p) => p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12;
+  // Venues that run events (BC-71): start month with the go-live delay, and the year it falls in, from which the
+  // packages a year count; each event of a venue uses all its event automats
+  const eventVenues = (p, delay) => p.venues.filter((v) => v.on && v.automats > 0)
+    .map((v) => ({ name: v.name, automats: v.automats, start: v.live + delay, year: Math.ceil((v.live + delay) / 12) }));
 
   function siteBreakEven(p) {                          // steady state, year 3 footfall
     const u = unitEconomics(p);
@@ -399,24 +407,26 @@
     const overheadDay = (p.founders * p.founderCost + p.adminPerMonth + p.insurancePerYear / 12 + p.mktPerMonth) / DPM;
     const fixedDay = rows.reduce((a, r) => a + r.fixedDay, 0);
     const served = rows.reduce((a, r) => a + r.forecast, 0);
-    // Event automat (BC-72): event days a year to cover its running cost and depreciation; payback at the event days of year 3
+    // Event automats per venue (BC-72): event days a year to cover running cost and depreciation; payback at the event days of year 3
     const day = p.eventPricePerDay - p.eventCostPerDay;
     const runYear = 12 * eventRunMonth(p);
-    // Year 3 has events only with event automats and a start no later than month 36, go-live delay included
-    const plannedDays = p.eventAutomats > 0 && p.eventsLive + Math.round(p.delay) <= 36 ? (p.events[2] || 0) * p.eventDays * p.b2bFactor : 0;
-    const eventMargin = (plannedDays * day - runYear) / 12;
-    return { rows, contribution: u.contribution, overheadDay,
-      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity },
-      events: { automats: p.eventAutomats, plannedDays, breakEvenDays: day > 0 ? (runYear + p.eventAutomat / p.automatLife) / day : Infinity,
-        paybackMonths: eventMargin > 0 ? p.eventAutomat / eventMargin : Infinity } };
+    const events = eventVenues(p, Math.round(p.delay)).map((v) => {
+      // Year 3 has events only when the venue starts no later than month 36; its packages count from its start year
+      const plannedDays = v.start <= 36 ? (p.events[3 - v.year] || 0) * p.eventDays * p.b2bFactor : 0;
+      const margin = (plannedDays * day - runYear) / 12;
+      return { name: v.name, automats: v.automats, plannedDays, breakEvenDays: day > 0 ? (runYear + p.eventAutomat / p.automatLife) / day : Infinity,
+        paybackMonths: margin > 0 ? p.eventAutomat / margin : Infinity };
+    });
+    return { rows, contribution: u.contribution, overheadDay, events,
+      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity } };
   }
 
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
      counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
   const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer', 'mcCorr',
     'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct', 'netEffect']);
-  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats', 'eventAutomats', 'eventsLive']);
-  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 12, eventsLive: 12 };   // growth and events after the KPI gate
+  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats', 'venueAutomats', 'venueLive']);
+  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 12, venueLive: 12 };   // growth and events after the KPI gate
   const MAX = { rate: 2, adSlots: 12, growthPerYear: 12 };   // growthPerYear: at most one new station a month
   function bound(k, x) {
     if (typeof x !== 'number' && !(typeof x === 'string' && x.trim() !== '')) return NaN;   // not null, '', true, [5]
@@ -437,7 +447,7 @@
     const n = (k, x, def) => { const v = bound(k, x); return Number.isNaN(v) ? def : v; };
     const flag = (x, def) => (typeof x === 'boolean' ? x : def);
     for (const k of Object.keys(d)) {
-      if (!(k in s) || k === 'sites' || k === 'ranges' || k === 'mcRanges' || k === 'mcDist' || k === 'version') continue;
+      if (!(k in s) || k === 'sites' || k === 'venues' || k === 'ranges' || k === 'mcRanges' || k === 'mcDist' || k === 'version') continue;
       if (typeof d[k] === 'number') o[k] = n(k, s[k], d[k]);
       else if (typeof d[k] === 'boolean') o[k] = flag(s[k], d[k]);
       else if (Array.isArray(d[k]) && Array.isArray(s[k])) o[k] = d[k].map((def, y) => n(k, s[k][y], def));
@@ -448,6 +458,10 @@
       o.sites = s.sites.filter((x) => x && typeof x === 'object').map((x) => ({
         name: String(x.name ?? 'Site').slice(0, 80), city: city(x), footfall: n('footfall', x.footfall, 0), automats: n('automats', x.automats, 1),
         live: n('live', x.live, 1), rent: n('rent', x.rent, 0), on: flag(x.on, true) }));
+    }
+    if (Array.isArray(s.venues)) {
+      o.venues = s.venues.filter((x) => x && typeof x === 'object').map((x) => ({
+        name: String(x.name ?? 'Venue').slice(0, 80), automats: n('venueAutomats', x.automats, 1), live: n('venueLive', x.live, 12), on: flag(x.on, true) }));
     }
     for (const rk of ['ranges', 'mcRanges']) {
       // Monte Carlo limits start at the data set's own worst/best; missing or invalid ones stay there (BC-59)
@@ -509,7 +523,7 @@
     const out = [];
     for (const k of Object.keys(d)) {
       if (k === 'version' || k === 'ranges' || k === 'mcRanges' || k === 'mcDist') continue;
-      if (k === 'sites') { if (JSON.stringify(p.sites) !== JSON.stringify(d.sites)) out.push('sites'); }
+      if (k === 'sites' || k === 'venues') { if (JSON.stringify(p[k]) !== JSON.stringify(d[k])) out.push(k); }
       else if (Array.isArray(d[k])) { if (d[k].some((v, y) => !eq(p[k][y], v))) out.push(k); }
       else if (typeof d[k] === 'number') { if (!eq(p[k], d[k])) out.push(k); }
       else if (p[k] !== d[k]) out.push(k);
