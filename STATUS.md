@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 07:44 (Systemuhr).
+Stand: 10.12.2026, 08:07 (Systemuhr).
 
 ## Ziel
 
@@ -80,6 +80,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | --- | --- |
 | Entscheidungen | Growth-Plan: Start ab 2028 (nach dem KPI-Gate); neue Station mit 1 Automaten und 60.000 Passanten am Tag; Standorte in den bestehenden Städten; Netzwerkeffekt e = 0 / 0,05 / 0,1 für Worst / Base / Best. Auftrag: „mach bitte alles fertig und merge wieder in Main“. |
 | 07:44 Growth-Plan | BC-66: Netzwerkeffekt als Treiber (Conversion × (1 + e · ln(Automaten der Stadt ÷ Automaten beim Start der Stadt)), n · log n statt Metcalfes n²); Standorte haben eine Stadt. BC-67: Planwahl Steady/Growth auf der Ergebnisseite und in der neuen Karte „Growth plan“ der Settings. BC-68: Tabelle „Steady against growth“. Ohne Rückfrage festgelegt: 400 € Miete und eine neue Station je Quartal, reihum in den Städten, die schon laufen. Der Netzwerkeffekt gilt auch im Steady-Plan; dort wirkt er nur, wenn der Flughafen dazukommt (Frankfurt 5 → 6 Automaten), deshalb steigt der NBW Base von 6,64 auf 6,66 Mio. € und Monte-Carlo P(NBW > 0) von 95 auf 96 % (ein Treiber mehr). Ergebnisse oben neu gerechnet. 49 Node-Tests, 39 Browser-Tests, Sprachprüfung 0 Reste von 2.687 Texten, 0 Layoutprobleme. |
+| 08:07 Review Growth-Plan | Ein Review und drei Nachprüfungen mit Ausführen, alle Befunde in [docs/reviews.md](docs/reviews.md). Wichtigste Korrekturen: `de.js` war mit CRLF eingecheckt (Ursache: einzelnes CR aus einem Skript; neuer Test); Standorte ohne Stadt bilden je ein eigenes Netz und bekommen keine neuen Stationen; neue Stationen kommen reihum in der Reihenfolge, in der die Städte starten (zwei Befunde derselben Art, deshalb Ansatz geändert); neue Stationen frühestens im Monat 12, nach dem KPI-Gate; Tests für beide Spalten der Vergleichstabelle und für Schalter und Häkchen als eine Einstellung. Growth-Zahlen oben danach neu gerechnet. Offen als Kann: BC-67 sagt bei gleichem Startmonat „Reihenfolge der Tabelle“; gemeint ist die Zeile des Standorts, mit dem die Stadt startet. |
 
 ## Entscheidungen zum Modell
 
