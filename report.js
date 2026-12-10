@@ -120,10 +120,11 @@
     table(['Site', 'Served a day', 'Break-even a day', 'Per automat a day', 'Utilisation', 'Payback per automat', 'Unserved a day'],
       be.rows.map((r) => [clean(r.name), num(r.forecast), isFinite(r.breakEven) ? num(r.breakEven) : 'never', num(r.perAutomat), pct(r.utilisation),
         isFinite(r.paybackMonths) ? months(r.paybackMonths) : 'never', num(r.demand - r.forecast)])
-        .concat([['Network incl. founders and overhead', num(be.network.served), isFinite(be.network.breakEven) ? num(be.network.breakEven) : 'never', '', '', '', ''],
-          [`Event automats (${be.events.automats}), event days a year each`, num(be.events.plannedDays),
-            isFinite(be.events.breakEvenDays) ? num(be.events.breakEvenDays) : 'never', '', '',
-            isFinite(be.events.paybackMonths) ? months(be.events.paybackMonths) : 'never', '']]));
+        .concat([['Network incl. founders and overhead', num(be.network.served), isFinite(be.network.breakEven) ? num(be.network.breakEven) : 'never', '', '', '', '']])
+        // Event automats (BC-72), as on the page only when there are any
+        .concat(be.events.automats ? [[`Event automats (${be.events.automats}), event days a year each`, num(be.events.plannedDays),
+          isFinite(be.events.breakEvenDays) ? num(be.events.breakEvenDays) : 'never', '', '',
+          isFinite(be.events.paybackMonths) ? months(be.events.paybackMonths) : 'never', '']] : []));
 
     text('## Steady against growth (base case)', 'The Monte Carlo P90 of each plan comes from its own runs around base.');
     table(['', 'Steady', 'Growth'], PLAN_ROWS.map(([l, v, kind]) => [l, ...plans.map((x) => FMT[kind](v(x.sc.base, x.mc)))]));

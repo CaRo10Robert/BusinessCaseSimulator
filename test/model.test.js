@@ -57,6 +57,7 @@ test('events run on their own automats from month 12: bought in month 11, revenu
   // Events start at the earliest after the KPI gate in month 11
   assert.equal(PL.sanitize({ version: 1, eventsLive: 5 }).eventsLive, 12);
   assert.equal(PL.sanitize({ version: 1, eventAutomats: 2.6 }).eventAutomats, 3);
+  assert.equal(PL.sanitize({ version: 1, eventsLive: 12.4 }).eventsLive, 12);   // a whole month, or the purchase never happens
 });
 
 test('event automat break-even: days a year to cover running cost and depreciation, planned days in year 3, payback (BC-72)', () => {
@@ -69,6 +70,14 @@ test('event automat break-even: days a year to cover running cost and depreciati
   near(e.paybackMonths, p.eventAutomat / ((e.plannedDays * day - runYear) / 12), 1e-9);   // about 12 months
   const q = PL.clone(p); q.eventPricePerDay = q.eventCostPerDay;
   assert.deepEqual([PL.siteBreakEven(q).events.breakEvenDays, PL.siteBreakEven(q).events.paybackMonths], [Infinity, Infinity]);
+  // The B2B factor scales the planned days; the row counts the automats of the data set
+  const half = PL.clone(p); half.b2bFactor = 0.5; half.eventAutomats = 3;
+  assert.deepEqual([PL.siteBreakEven(half).events.plannedDays, PL.siteBreakEven(half).events.automats], [10, 3]);
+  // No event in year 3 without event automats or with a start after month 36
+  const none = PL.clone(p); none.eventAutomats = 0;
+  const late = PL.clone(p); late.eventsLive = 37;
+  assert.deepEqual([PL.siteBreakEven(none).events.plannedDays, PL.siteBreakEven(late).events.plannedDays], [0, 0]);
+  assert.equal(PL.simulate(late).yearly.events[2], 0);
 });
 
 test('lecture slide 13: cash flow -350 … 3000 has max. negative cumulated cash flow -2800', () => {
@@ -163,7 +172,7 @@ test('conversion: 12 months at year-1 rate, then linear, steady from month 24', 
   assert.equal(PL.convAt(p, 23), p.convSteady);
 });
 
-test('IRR above 1,000 % is found, and is missing when the sign changes twice', () => {
+test('a very high IRR is found (9,900 %, the model about 650 %), and it is missing when the sign changes twice', () => {
   near(PL.irr([-1, 100], false), 99, 1e-6);
   // A high IRR of the model itself is found too (since BC-70 about 650 % with laptops only)
   const p = PL.clone(PL.DEFAULTS); p.laptopShare = 1;

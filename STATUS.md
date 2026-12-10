@@ -95,6 +95,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 21
 | 16:25 Merge #11 | Ergebnis-Export (BC-69) in `main`. |
 | Frage Burn Ende 2028 | Ursache des negativen Monats 24: Der Cluster „Next city“ war ein Standort mit 6 Automaten, alle in Monat 24 gekauft (Automaten, Flotte, Startmarketing 47 T€). Das Modell kauft schon je Standort einen Monat vor dessen Start. |
 | 21:35 Rollout umgebaut | BC-70 bis BC-72 nach Roberts Entscheidungen: Start nur Frankfurt (5 Automaten); Flughafen Terminal 1 (34.900) und Terminal 3 (9.500 Passagiere am Tag, Fraport) und 2 Event-Automaten für die Messe Frankfurt ab Monat 12, nach dem KPI-Gate; Mannheim mit 6 Stationen ab Monat 25 (Fahrgäste aus dem Nahverkehrsplan, Quellen in [docs/recherche.md](docs/recherche.md)). Events laufen nur auf eigenen Automaten, jedes Event nutzt beide; laufende Kosten und Break-even je Event-Automat (Zeile unter „Break-even per site“ und im Export). Monat 24 bleibt negativ (−38 T€), weil alle 6 Stationen in Mannheim zusammen in Monat 25 starten, wie entschieden. 61 Node-Tests, Browser 42/42, Sprachprüfung grün. |
+| 21:43 Review Rollout | Kein Muss, 4 Soll, 7 Kann, siehe [docs/reviews.md](docs/reviews.md). Terminal 2 ist noch in Betrieb (Umzug im Frühsommer 2027): 34.900 für Terminal 1 ist eine Obergrenze. Break-even der Event-Automaten ohne Automaten oder bei Start nach Jahr 3 korrigiert, Tests für die überlebenden Mutationen. |
 
 ## Entscheidungen zum Modell
 

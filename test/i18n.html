@@ -132,8 +132,10 @@
   function eventRow(w, where, bad) {
     const PL = w.PL, e = PL.siteBreakEven(PL.scenario(PL.clone(PL.DEFAULTS), 'base')).events;
     const cells = [...[...w.document.querySelectorAll('#be tr')].pop().cells].map((c) => c.textContent);
-    const num = (x) => x.toLocaleString(w.I18N.LOC, { maximumFractionDigits: 0 }), want = [num(e.plannedDays), num(e.breakEvenDays)];
-    if (!cells[0].includes(`(${e.automats})`) || cells[2] !== want[0] || cells[3] !== want[1]) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${want.join('|')}`);
+    const num = (x) => x.toLocaleString(w.I18N.LOC, { maximumFractionDigits: 0 });
+    const want = [num(e.plannedDays), num(e.breakEvenDays), num(Math.round(e.paybackMonths))];
+    const got = [cells[2], cells[3], cells[6].replace(/\D+$/, '')];
+    if (!cells[0].includes(`(${e.automats})`) || got.join('|') !== want.join('|')) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${want.join('|')}`);
   }
 
   async function load(lang, width, height) {

@@ -155,6 +155,22 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Zweite Nachprüfung, Soll: Der Satz ohne Plan (kein Startstandort, Conversion 0) hatte keinen Test. Kann: Basiswert im Tornado nur mit Startwerten geprüft; Satz „met in base, best, missed in worst“ schwer lesbar. | Test mit Conversion 0 und geändertem Treiber; „met in base and best; missed in worst“. |
 | Dritte Nachprüfung: kein Muss, kein Soll. Kann: Satz für drei Szenarien („met in worst, base and best“) und die Grenze `>=` ohne Test. | Belassen: Der Satz ist von Hand für alle Fälle geprüft (alle erreichen, alle verfehlen, ein Szenario, kein Plan), ein Gleichstand mit dem Ziel kommt praktisch nicht vor. |
 
+## Review Rollout BC-70 bis BC-72 (10.12.2026)
+
+Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Browser-Tests, Sprachprüfung, 38 Mutationen (30 rot, 3 nur über die festen Monte-Carlo-Werte rot, 5 grün), Passagierzahlen und Quellen nachgerechnet, alle Ergebnisse in STATUS mit dem Modell verglichen. Kein Muss.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: „Terminal 2 seit Juni 2026 geschlossen“ ist nicht belegt; laut Radio Frankfurt (29.11.2026) ist es in Betrieb, seine Airlines ziehen im Frühsommer 2027 um. | In [recherche.md](recherche.md) als Annahme gekennzeichnet: Terminal 1 hat alles außer Terminal 3, 34.900 ist eine Obergrenze. |
+| Soll: Deutscher Text zu „events“ sprach noch von einem Automaten. | Übersetzt wie der englische Text („die Event-Automaten“). |
+| Soll: Ohne Event-Automaten zeigte der Export die Zeile mit 20 geplanten Tagen; mit Start nach Monat 36 plante der Break-even trotzdem Tage im Jahr 3. | Zeile nur mit Event-Automaten, wie auf der Seite; geplante Tage 0 ohne Automaten oder bei Start nach Monat 36. Tests dafür. |
+| Soll: Überlebende Mutationen: geplante Tage ohne B2B-Faktor, Zahl der Automaten fest 2, Amortisation fehlt auf der Seite, `eventsLive` nicht ganzzahlig, Zeile bei 0 Automaten. | Tests mit B2B-Faktor 0,5 und 3 Automaten, Rundung von `eventsLive`; die Browser-Prüfung vergleicht auch die Amortisation; Export ohne Zeile bei 0 Automaten. |
+| Kann: Laufende Kosten des Event-Automaten an zwei Stellen. | Eine Funktion `eventRunMonth` im Modell. Die Zeile steht weiter auf der Seite (HTML) und im Export (Markdown), wie die Zeilen der Standorte. |
+| Kann: Bedingung `p.eventAutomats > 0` in der Simulation überflüssig. | Entfernt. |
+| Kann: Verzögerung des Go-live verschiebt die Events, ohne dass Anforderung und Hilfe es sagen. | In BC-71 und in der Hilfe ergänzt. |
+| Kann: Testname „IRR above 1,000 %“ passt für das Modell nicht mehr. | Umbenannt. |
+| Kann: Spaltenköpfe „a day“ über den Event-Tagen im Jahr; drei Mutationen nur über die festen Monte-Carlo-Werte rot. | Belassen: Die erste Zelle nennt die Einheit; die festen Werte fangen sie. |
+
 ## Offen aus den Reviews
 
 - Wortlaut von BC-67 bei gleichem Startmonat (Kann aus der dritten Nachprüfung des Growth-Plans): Das Verhalten ist gewollt, der Text sagt nicht, welche Zeile der Tabelle zählt.

@@ -90,7 +90,7 @@
     laterSiteMkt: H('Launch marketing for each automat that goes live after the first wave.', 'About €3,000 per automat.', 'Funding need in the rollout.'),
     eventAutomat: H('Price of one mobile event automat.', 'Automat plus case.', 'Investment a month before events start; maintenance as a share of this price.'),
     eventAutomats: H('Mobile automats for events. Stationary automats never serve events; each event uses all event automats, and price and cost per event day count per automat.', 'Decision of 10 Dec 2026: 2, for Messe Frankfurt.', 'Event revenue, event cost, platform, SIM and maintenance of the event automats, their investment and break-even.'),
-    eventsLive: H('Month the first events run. The event automats are bought a month before.', 'Decision of 10 Dec 2026: month 12, after the KPI gate in month 11. At the earliest 12.', 'Event revenue and cost, investment month of the event automats.'),
+    eventsLive: H('Month the first events run. The event automats are bought a month before; a go-live delay moves both, as it moves the sites.', 'Decision of 10 Dec 2026: month 12, after the KPI gate in month 11. At the earliest 12.', 'Event revenue and cost, investment month of the event automats.'),
     // Running cost
     founders: H('Founders paid from the start.', 'Number of founders drawing a salary.', 'Staff cost and the funding need.'),
     founderCost: H('Cost per founder a month, including social security.', 'Default €3,500.', 'Staff cost.'),

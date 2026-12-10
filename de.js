@@ -709,7 +709,7 @@ window.PL_DE = {
  "Factor on all B2B volumes: events, ad slots, campaigns and contracts.": "Faktor auf alle B2B-Mengen: Events, Werbeplätze, Kampagnen und Verträge.",
  "1 = deck funnel. 0.5 halves every B2B volume.": "1 = Trichter laut Deck. 0,5 halbiert jede B2B-Menge.",
  "All B2B revenue and event cost.": "Gesamter B2B-Umsatz und Event-Kosten.",
- "Event packages sold a year: the event automats at a fair, concert or company event.": "Verkaufte Event-Pakete im Jahr: ein mobiler Automat auf einer Messe, einem Konzert oder einem Firmenevent.",
+ "Event packages sold a year: the event automats at a fair, concert or company event.": "Verkaufte Event-Pakete im Jahr: die Event-Automaten auf einer Messe, einem Konzert oder einem Firmenevent.",
  "Deck funnel: 1, 2, 4, 6, 8 a year.": "Trichter laut Deck: 1, 2, 4, 6, 8 im Jahr.",
  "Event revenue and event cost, from the month events start.": "Event-Umsatz und Event-Kosten, ab dem Monat, in dem Events starten.",
  "Ad slots booked per automat on its screen, on average, out of 12.": "Gebuchte Werbeplätze je Automat auf seinem Bildschirm, im Durchschnitt, von 12.",
@@ -911,7 +911,7 @@ window.PL_DE = {
  "Mobile automats for events. Stationary automats never serve events; each event uses all event automats, and price and cost per event day count per automat.": "Mobile Automaten für Events. Stationäre Automaten bedienen nie Events; jedes Event nutzt alle Event-Automaten, Preis und Kosten je Event-Tag gelten je Automat.",
  "Decision of 10 Dec 2026: 2, for Messe Frankfurt.": "Entscheidung vom 10.12.2026: 2, für die Messe Frankfurt.",
  "Event revenue, event cost, platform, SIM and maintenance of the event automats, their investment and break-even.": "Event-Umsatz, Event-Kosten, Plattform, SIM und Wartung der Event-Automaten, ihre Investition und ihr Break-even.",
- "Month the first events run. The event automats are bought a month before.": "Monat, in dem die ersten Events laufen. Die Event-Automaten werden einen Monat vorher gekauft.",
+ "Month the first events run. The event automats are bought a month before; a go-live delay moves both, as it moves the sites.": "Monat, in dem die ersten Events laufen. Die Event-Automaten werden einen Monat vorher gekauft; eine Verzögerung des Go-live verschiebt beides, wie bei den Standorten.",
  "Decision of 10 Dec 2026: month 12, after the KPI gate in month 11. At the earliest 12.": "Entscheidung vom 10.12.2026: Monat 12, nach dem KPI-Gate in Monat 11. Frühestens 12.",
  "Event revenue and cost, investment month of the event automats.": "Event-Umsatz und -Kosten, Monat der Investition in die Event-Automaten.",
  "Growth plan only: rent of the new stations; the factor on fixed site rents applies too.": "Nur Growth-Plan: Miete der neuen Stationen; der Faktor auf die festen Mieten gilt auch hier."

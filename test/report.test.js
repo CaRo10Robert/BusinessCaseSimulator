@@ -128,6 +128,8 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
   // Event automats (BC-72): planned and break-even event days a year per automat, payback
   assert.deepEqual(row(bet, 'Event automats (2), event days a year each'), [F.num(be.events.plannedDays), F.num(be.events.breakEvenDays), '', '',
     `${Math.round(be.events.paybackMonths)} months`, '']);
+  const noEvents = PL.clone(PL.DEFAULTS); noEvents.eventAutomats = 0;
+  assert.ok(!section(report(noEvents), '## Break-even per site (base case)').includes('| Event automats'), 'no row without event automats, as on the page');
   for (const { p, R } of both) {
     const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');
     const key = section(sec, '### Key figures');

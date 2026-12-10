@@ -177,7 +177,7 @@
     const activeMonths = (y, from) => { let n = 0; for (let m = 12 * y - 11; m <= 12 * y; m++) if (m >= from) n++; return n; };
     // Events run only on their own automats, from eventsLive on; each event uses all of them (BC-71)
     const eventStart = p.eventsLive + delay;
-    const eventRun = p.eventAutomats * (p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12);
+    const eventRun = p.eventAutomats * eventRunMonth(p);
     const spread = (key, from, n, total) => { for (let j = 0; j < n; j++) { const m = Math.max(1, from + j); if (m <= MONTHS) L[key][m - 1] += total / n; } };
 
     spread('setup', 1, 3, p.legal);
@@ -212,7 +212,7 @@
       L.staff[i] += p.founders * p.founderCost + Math.floor(aut / p.automatsPerFTE) * p.fteCost;
       L.overhead[i] += p.adminPerMonth + p.insurancePerYear / 12 + (m >= goLive ? p.mktPerMonth : 0);
       if (m === eventStart - 1) L.automats[i] += p.eventAutomats * p.eventAutomat;
-      if (m >= eventStart && p.eventAutomats > 0) {
+      if (m >= eventStart) {
         const ev = (p.events[y - 1] || 0) * f / activeMonths(y, eventStart);
         L.events[i] += ev * p.eventDays * p.eventPricePerDay * p.eventAutomats;
         L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay * p.eventAutomats + eventRun;
@@ -376,6 +376,9 @@
       q: Object.fromEntries(Object.entries(vals).map(([k, a]) => [k, [pct(a, 0.1), pct(a, 0.5), pct(a, 0.9)]])) };
   }
 
+  // Running cost of one event automat a month: platform, SIM and maintenance, no rent and no field service (BC-71)
+  const eventRunMonth = (p) => p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12;
+
   function siteBreakEven(p) {                          // steady state, year 3 footfall
     const u = unitEconomics(p);
     const g = (1 + p.footfallGrowth) ** 2;
@@ -399,8 +402,9 @@
     const served = rows.reduce((a, r) => a + r.forecast, 0);
     // Event automat (BC-72): event days a year to cover its running cost and depreciation; payback at the event days of year 3
     const day = p.eventPricePerDay - p.eventCostPerDay;
-    const runYear = 12 * (p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12);
-    const plannedDays = (p.events[2] || 0) * p.eventDays * p.b2bFactor;
+    const runYear = 12 * eventRunMonth(p);
+    // Year 3 has events only with event automats and a start before its end (month 36)
+    const plannedDays = p.eventAutomats > 0 && p.eventsLive <= 36 ? (p.events[2] || 0) * p.eventDays * p.b2bFactor : 0;
     const eventMargin = (plannedDays * day - runYear) / 12;
     return { rows, contribution: u.contribution, overheadDay,
       network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity },
