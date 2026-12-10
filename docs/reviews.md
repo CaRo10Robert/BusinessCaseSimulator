@@ -121,7 +121,12 @@ Unabhängiger Agent, nur Diff und Anforderungen, mit Ausführen: Node-Tests, Bro
 | Kann: „about 3.5 % conversion“ ließ sich als Prozentpunkte lesen. | „by about 3.5 % of itself, from 10 % to 10.35 %“. |
 | Kann: Der Test prüfte weder den Startbezug noch die Verzögerung. | Fälle mit 2 Automaten am ersten Standort und mit Verzögerung (gegen den alten Stand rot). |
 | Kann: Der zweite Monte Carlo wird bei jedem Zeichnen gerechnet. | Belassen: Die Seite rechnet ihren eigenen Monte Carlo bei jedem Szenario-Klick ebenfalls neu; ein Zwischenspeicher wäre zusätzliche Logik für etwa 0,2 s. |
-| Kann: `on: true` an neuen Stationen, Kopie der Liste, `PL.burn` doppelt. | Entfernt. |
+| Kann: `on: true` an neuen Stationen, Kopie der Liste, `PL.burn` doppelt. | `on: true` und die doppelte Rechnung entfernt. |
+| Nachprüfung, Soll: Reihum hing von der Reihenfolge der Tabelle ab (eine neue Stadt vor einer laufenden: Mannheim wieder zweimal). Zweiter Befund derselben Art, deshalb Ansatz geändert. | Die Städte kommen in der Reihenfolge ihres Starts dran; eine neue steht damit immer hinter den laufenden, der Zeiger auf die Stadt nach der zuletzt bedienten bleibt. Test mit umgekehrter Tabelle. |
+| Nachprüfung, Kann: Stationen vor dem ersten Start einer Stadt fallen weiter weg. | So gewollt und jetzt in BC-67 genannt: Ohne laufende Stadt gibt es keinen Ort für die Station. Die Zeile „durch den frühesten Start 12 erledigt“ galt nur, solange ein Standort spätestens im Monat 12 startet. |
+| Nachprüfung, Kann: Das Ziel des KPI-Gates konnte neue Stationen enthalten, wenn alle Standorte erst im Monat 13 starten. | Neue Stationen zählen nie zum Ziel (Test). |
+| Nachprüfung, Kann: Ein Standort ohne Stadt bekam im Growth-Plan neue Stationen in sein Netz. | Neue Stationen gehen nur in Städte; BC-67 nennt das (Test). |
+| Nachprüfung, Kann: Kommentar „per city“ an `networkFactors`. | „per network (city)“. |
 
 ## Offen aus den Reviews
 

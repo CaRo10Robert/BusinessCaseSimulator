@@ -122,18 +122,20 @@
   const funnel = (p) => p.pass * p.smart * p.noPB * p.need;
   const capacity = (p, s) => s.automats * p.banksPerAutomat * p.maxTurns;
   /* Sites of the plan: those switched on and, in the growth plan, growthPerYear new stations a year from month
-     growthStart, spread evenly over the year and in turn in the cities where a site is already live (BC-67).
-     net is the network a site belongs to: its city, or the site alone if it has none (BC-66). */
+     growthStart, spread evenly over the year and in turn in the cities where a site is already live (BC-67);
+     a station due before any city is live is left out. net is the network a site belongs to: its city, or the
+     site alone if it has none (BC-66); a site without a city gets no new stations. */
   function planSites(p) {
     const sites = p.sites.filter((s) => s.on).map((s, i) => ({ ...s, net: (s.city || '').trim() || '\u0000site ' + i }));
     if (!p.growth || p.growthPerYear < 1) return sites;
-    const own = sites.slice();
+    // Cities in the order they go live: one that joins comes after all running ones, so "in turn" holds
+    const cities = sites.filter((s) => (s.city || '').trim()).sort((a, b) => a.live - b.live);
     for (let k = 0, next = 0; ; k++) {
       const live = Math.round(p.growthStart + k * 12 / p.growthPerYear);
       if (live > MONTHS) return sites;
-      const nets = [...new Set(own.filter((s) => s.live <= live).map((s) => s.net))];
+      const nets = [...new Set(cities.filter((s) => s.live <= live).map((s) => s.net))];
       if (!nets.length) continue;
-      const net = nets[next % nets.length];   // the city after the last one served, also when a new city has joined
+      const net = nets[next % nets.length];   // the city after the last one served
       next = nets.indexOf(net) + 1;
       sites.push({ name: `Growth station ${k + 1}`, net, footfall: p.growthFootfall, automats: p.growthAutomats, live, rent: p.growthRent, growth: true });
     }
@@ -141,7 +143,7 @@
 
   /* Network effect (BC-66): conversion × (1 + e · ln(automats live in the city ÷ automats at the city's first go-live)).
      Value grows with n · log n, not with Metcalfe's n², which overstates large networks (Odlyzko, Tilly 2005).
-     Returns per city the factor for each month. */
+     Returns per network (city) the factor for each month. */
   function networkFactors(p, sites, delay) {
     const aut = {};
     for (const s of sites) {
@@ -234,7 +236,7 @@
       p, u, lines: L, yearly, cashIn, invest, cost, cf: ycf, cumY: cumulate(ycf), monthlyCf: cf, cum,
       perDay, demand, live, goLive, ...kpi,
       fundingNeed: -trough, troughMonth, breakEvenMonth: be < 0 ? null : be + 1,
-      gate: { perDay: perDay[10] || 0, plan: plannedPerDay(p, sites.filter((s) => s.live <= plannedStart)) },
+      gate: { perDay: perDay[10] || 0, plan: plannedPerDay(p, sites.filter((s) => !s.growth && s.live <= plannedStart)) },
       topDown: topDown(p, sites, perDay.slice(24, 36).reduce((a, b) => a + b, 0) * DPM)
     };
   }

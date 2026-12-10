@@ -398,8 +398,16 @@ test('growth plan: four stations a year from January 2028 in the cities already 
     const live = p.sites.filter((x) => x.on && x.live <= s.live).map((x) => x.city);
     assert.ok(live.includes(s.net), `${s.name} in ${s.net}, month ${s.live}`);
   }
-  // In turn: the city after the last one served, also once the next city has joined in month 25
-  assert.deepEqual(g.map((s) => s.net).slice(0, 8), ['Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim', 'Next city', 'Frankfurt', 'Mannheim', 'Next city']);
+  // In turn: the city after the last one served, also once the next city has joined in month 25,
+  // whatever the order of the rows in the sites table
+  const turn = ['Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim', 'Next city', 'Frankfurt', 'Mannheim', 'Next city'];
+  assert.deepEqual(g.map((s) => s.net).slice(0, 8), turn);
+  const back = PL.clone(p); back.sites.reverse();
+  assert.deepEqual(PL.planSites(back).filter((s) => s.growth).map((s) => s.net).slice(0, 8),
+    ['Mannheim', 'Frankfurt', 'Mannheim', 'Frankfurt', 'Next city', 'Mannheim', 'Frankfurt', 'Next city']);
+  // A site without a city stays a network of its own: no new station joins it
+  const lone = PL.clone(p); lone.sites[5].city = '';
+  assert.ok(PL.planSites(lone).filter((s) => s.growth).every((s) => !s.net.startsWith('\u0000')));
   const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
   assert.equal(growth.live[59], steady.live[59] + 16);
   assert.ok(growth.cashIn[4] > steady.cashIn[4]);
@@ -412,6 +420,10 @@ test('growth plan follows the go-live delay and its settings are bounded (BC-67)
   assert.equal(b.findIndex((x, i) => x !== a[i]) + 1, 15);   // January 2028 plus 2 months
   assert.ok(Number.isNaN(PL.bound('growthPerYear', 13)) && PL.bound('growthPerYear', 12) === 12);
   assert.ok(Number.isNaN(PL.bound('growthStart', 11)) && PL.bound('growthStart', 12) === 12, 'new stations only after the KPI gate');
+  // The gate target counts the planned sites only, also when they start with the first new station
+  const all13 = PL.clone(PL.DEFAULTS); all13.sites.forEach((x) => { x.live = 13; });
+  const g13 = PL.clone(all13); g13.growth = true;
+  assert.equal(PL.simulate(g13).gate.plan, PL.simulate(all13).gate.plan);
   const s = PL.sanitize({ version: 1, growth: 'yes', growthPerYear: 100, growthStart: 25 });
   assert.deepEqual([s.growth, s.growthPerYear, s.growthStart], [false, 4, 25]);
   assert.equal(PL.sanitize({ version: 1, growth: true }).growth, true);
