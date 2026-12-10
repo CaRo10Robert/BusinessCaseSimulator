@@ -16,14 +16,18 @@
     maxTurns: 2,                 // capacity: rentals per power bank per day an automat can serve
     netEffect: 0.05,             // network effect on conversion (BC-66)
     sites: [
+      // Rollout of 10 Dec 2026 (BC-70): Frankfurt at go-live, the airport terminals after the KPI gate, Mannheim in month 25.
+      // Passengers of the airport and the new Mannheim stations: sources in docs/recherche.md.
       { name: 'Frankfurt Hbf', city: 'Frankfurt', footfall: 493000, automats: 2, live: 8, rent: 800, on: true },
       { name: 'Frankfurt Hauptwache', city: 'Frankfurt', footfall: 93000, automats: 1, live: 8, rent: 400, on: true },
       { name: 'Frankfurt Konstablerwache', city: 'Frankfurt', footfall: 98000, automats: 1, live: 8, rent: 400, on: true },
-      { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 100000, automats: 1, live: 8, rent: 500, on: true },
       { name: 'MyZeil mall', city: 'Frankfurt', footfall: 35890, automats: 1, live: 8, rent: 300, on: true },
-      { name: 'Q 6 Q 7 mall', city: 'Mannheim', footfall: 19726, automats: 1, live: 8, rent: 300, on: true },
-      { name: 'Frankfurt Airport arrivals', city: 'Frankfurt', footfall: 45000, automats: 1, live: 13, rent: 1000, on: true },
-      { name: 'Next city cluster (6 automats)', city: 'Next city', footfall: 420000, automats: 6, live: 25, rent: 400, on: true }
+      { name: 'Frankfurt Airport Terminal 1', city: 'Frankfurt', footfall: 87300, automats: 1, live: 12, rent: 1000, on: true },
+      { name: 'Frankfurt Airport Terminal 3', city: 'Frankfurt', footfall: 23700, automats: 1, live: 12, rent: 1000, on: true },
+      { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 101100, automats: 1, live: 25, rent: 500, on: true },
+      { name: 'Mannheim Wasserturm', city: 'Mannheim', footfall: 15890, automats: 1, live: 25, rent: 400, on: true },
+      { name: 'Mannheim Paradeplatz', city: 'Mannheim', footfall: 44910, automats: 1, live: 25, rent: 400, on: true },
+      { name: 'Mannheim Neckartor (stop Abendakademie)', city: 'Mannheim', footfall: 24450, automats: 1, live: 25, rent: 400, on: true }
     ],
     // Growth plan (BC-67, decisions of 10 Dec 2026): from January 2028, 4 stations a year in the cities already live
     growth: false, growthStart: 13, growthPerYear: 4, growthFootfall: 60000, growthAutomats: 1, growthRent: 400,
@@ -38,12 +42,13 @@
     rentFactor: 1, platformPerAutomat: 25, simPerAutomat: 10, fieldPerAutomat: 300,
     // One-off set-up (lecture slide 7, "invest")
     legal: 8000, platformSetup: 5000, prototype: 10000, launchMkt: 31000, laterSiteMkt: 3000,
-    eventAutomat: 6000,
+    eventAutomat: 6000, eventAutomats: 2, eventsLive: 12,   // two event automats for Messe Frankfurt and SAP Arena, after the KPI gate (BC-71)
     // Company running cost
     founders: 3, founderCost: 3500, automatsPerFTE: 12, fteCost: 5000,
     adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
     // B2B revenue lines by year 1..5 (slide 5 funnels)
-    events: [1, 2, 4, 6, 8], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
+    // Event packages a year: Messe Frankfurt 1, 2, 4, 6, 8 (deck funnel) plus SAP Arena the same, both from month 12 (BC-71)
+    events: [2, 4, 8, 12, 16], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
     adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 10, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
@@ -168,14 +173,16 @@
     const L = {};
     for (const g of Object.values(LINES)) for (const [k] of g) L[k] = zeros(MONTHS);
     const perDay = zeros(MONTHS), demand = zeros(MONTHS), live = zeros(MONTHS);
-    const activeMonths = (y) => { let n = 0; for (let m = 12 * y - 11; m <= 12 * y; m++) if (m >= goLive) n++; return n; };
+    const activeMonths = (y, from) => { let n = 0; for (let m = 12 * y - 11; m <= 12 * y; m++) if (m >= from) n++; return n; };
+    // Events run only on their own automats, from eventsLive on; each event uses all of them (BC-71)
+    const eventStart = p.eventsLive + delay;
+    const eventRun = p.eventAutomats * eventRunMonth(p);
     const spread = (key, from, n, total) => { for (let j = 0; j < n; j++) { const m = Math.max(1, from + j); if (m <= MONTHS) L[key][m - 1] += total / n; } };
 
     spread('setup', 1, 3, p.legal);
     spread('setup', plannedStart - 3, 1, p.platformSetup);
     spread('setup', plannedStart - 3, 3, p.prototype);
     spread('launch', goLive - 1, 4, p.launchMkt);
-    let eventAutomatBought = false;
 
     for (let m = 1; m <= MONTHS; m++) {
       const i = m - 1, y = Math.ceil(m / 12);
@@ -203,12 +210,14 @@
       L.field[i] += aut * p.fieldPerAutomat;
       L.staff[i] += p.founders * p.founderCost + Math.floor(aut / p.automatsPerFTE) * p.fteCost;
       L.overhead[i] += p.adminPerMonth + p.insurancePerYear / 12 + (m >= goLive ? p.mktPerMonth : 0);
+      if (m === eventStart - 1) L.automats[i] += p.eventAutomats * p.eventAutomat;
+      if (m >= eventStart) {
+        const ev = (p.events[y - 1] || 0) * f / activeMonths(y, eventStart);
+        L.events[i] += ev * p.eventDays * p.eventPricePerDay * p.eventAutomats;
+        L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay * p.eventAutomats + eventRun;
+      }
       if (m >= goLive) {
-        const act = activeMonths(y);
-        const ev = (p.events[y - 1] || 0) * f / act;
-        if (ev > 0 && !eventAutomatBought) { L.automats[i] += p.eventAutomat; eventAutomatBought = true; }
-        L.events[i] += ev * p.eventDays * p.eventPricePerDay;
-        L.eventOps[i] += ev * p.eventDays * p.eventCostPerDay;
+        const act = activeMonths(y, goLive);
         L.ads[i] += Math.min(12, (p.adSlots[y - 1] || 0) * f) * aut * p.adPricePerDay * DPM
           + (p.adCampaigns[y - 1] || 0) * f / act * p.adSetup;
         const n = (p.corp[y - 1] || 0) * f * p.corpEmployees * p.corpRentals;
@@ -366,6 +375,9 @@
       q: Object.fromEntries(Object.entries(vals).map(([k, a]) => [k, [pct(a, 0.1), pct(a, 0.5), pct(a, 0.9)]])) };
   }
 
+  // Running cost of one event automat a month: platform, SIM and maintenance, no rent and no field service (BC-71)
+  const eventRunMonth = (p) => p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12;
+
   function siteBreakEven(p) {                          // steady state, year 3 footfall
     const u = unitEconomics(p);
     const g = (1 + p.footfallGrowth) ** 2;
@@ -387,16 +399,24 @@
     const overheadDay = (p.founders * p.founderCost + p.adminPerMonth + p.insurancePerYear / 12 + p.mktPerMonth) / DPM;
     const fixedDay = rows.reduce((a, r) => a + r.fixedDay, 0);
     const served = rows.reduce((a, r) => a + r.forecast, 0);
+    // Event automat (BC-72): event days a year to cover its running cost and depreciation; payback at the event days of year 3
+    const day = p.eventPricePerDay - p.eventCostPerDay;
+    const runYear = 12 * eventRunMonth(p);
+    // Year 3 has events only with event automats and a start no later than month 36, go-live delay included
+    const plannedDays = p.eventAutomats > 0 && p.eventsLive + Math.round(p.delay) <= 36 ? (p.events[2] || 0) * p.eventDays * p.b2bFactor : 0;
+    const eventMargin = (plannedDays * day - runYear) / 12;
     return { rows, contribution: u.contribution, overheadDay,
-      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity } };
+      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity },
+      events: { automats: p.eventAutomats, plannedDays, breakEvenDays: day > 0 ? (runYear + p.eventAutomat / p.automatLife) / day : Infinity,
+        paybackMonths: eventMargin > 0 ? p.eventAutomat / eventMargin : Infinity } };
   }
 
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where
      counted, a floor where 0 would divide, and a cap so no sum overflows. NaN = rejected. */
   const SHARE = new Set(['pass', 'smart', 'noPB', 'need', 'convY1', 'convSteady', 'laptopShare', 'lateShare', 'fundBuffer', 'mcCorr',
     'lossRate', 'hostShare', 'corpDiscount', 'maintPct', 'payPct', 'netEffect']);
-  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats']);
-  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 12 };   // growth after the KPI gate
+  const INT = new Set(['delay', 'rampEnd', 'founders', 'banksPerAutomat', 'automats', 'live', 'growthStart', 'growthPerYear', 'growthAutomats', 'eventAutomats', 'eventsLive']);
+  const MIN = { rate: 0.001, bankCycles: 1, automatsPerFTE: 1, automatLife: 1, rampEnd: 12, live: 1, growthStart: 12, eventsLive: 12 };   // growth and events after the KPI gate
   const MAX = { rate: 2, adSlots: 12, growthPerYear: 12 };   // growthPerYear: at most one new station a month
   function bound(k, x) {
     if (typeof x !== 'number' && !(typeof x === 'string' && x.trim() !== '')) return NaN;   // not null, '', true, [5]

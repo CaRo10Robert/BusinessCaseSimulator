@@ -128,6 +128,16 @@
     if (!ok) bad.push(`${where} export: file ${name || 'none'}, ${text.length} characters, NPV ${npv} ${text.includes(npv) ? 'found' : 'missing'}`);
   }
 
+  // Break-even of the event automats (BC-72): last row of the table, with the planned and the break-even event days of the model
+  function eventRow(w, where, bad) {
+    const PL = w.PL, e = PL.siteBreakEven(PL.scenario(PL.clone(PL.DEFAULTS), 'base')).events;
+    const cells = [...[...w.document.querySelectorAll('#be tr')].pop().cells].map((c) => c.textContent);
+    const num = (x) => x.toLocaleString(w.I18N.LOC, { maximumFractionDigits: 0 });
+    const want = [num(e.plannedDays), num(e.breakEvenDays), num(Math.round(e.paybackMonths))];
+    const got = [cells[2], cells[3], cells[6].replace(/\D+$/, '')];
+    if (!cells[0].includes(`(${e.automats})`) || got.join('|') !== want.join('|')) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${want.join('|')}`);
+  }
+
   async function load(lang, width, height) {
     const f = document.createElement('iframe');
     if (width) f.style.width = width + 'px';
@@ -177,6 +187,7 @@
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     await plans(w, click, lang, bad, out);
     await exported(w, lang, bad);
+    eventRow(w, lang, bad);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
@@ -202,7 +213,7 @@
       const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
       const layout = [...new Set(E.bad.concat(bad))];
       document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
-      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans, export)`;
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans, export, event automats)`;
       document.getElementById('sum').textContent = s; document.title = s;
     } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
   });

@@ -20,25 +20,28 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07:44, nach dem Netzwerkeffekt (e = 0,05, BC-66); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
+Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22:19, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und 2 Event-Automaten für Messe Frankfurt und SAP Arena ab Monat 12; Mannheim mit 4 zentralen Knotenpunkten ab Monat 25). Erzeugt mit `node tools/status-results.js --write`; `test/status.test.js` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −3,33 Mio. € | 6,66 Mio. € | 22,68 Mio. € |
-| davon 5 Jahre | −1,11 Mio. € | 1,10 Mio. € | 4,83 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 153 % | – (Jahres-CF nie negativ) |
-| Abgezinste Amortisation | nicht in 5 Jahren | 2,2 Jahre | sofort |
-| Finanzierungsbedarf (max. negativer kum. CF) | 1,40 Mio. € (Monat 60, fällt weiter) | 162 T€ (Monat 10) | 140 T€ (Monat 7) |
-| Cash-Break-even | nicht in 5 Jahren | Monat 27 | Monat 11 |
-| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 258 (Ziel ≈ 192) | 545 |
+| NBW gesamt | −2,54 Mio. € | 5,25 Mio. € | 16,69 Mio. € |
+| davon 5 Jahre | −0,94 Mio. € | 0,87 Mio. € | 3,69 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 131 % | 26.122 % (Jahr 1 nur −3 T€, nicht aussagekräftig) |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,3 Jahre | 1 Jahr |
+| Finanzierungsbedarf (max. negativer kum. CF) | 1,17 Mio. € (Monat 60, fällt weiter) | 179 T€ (Monat 11) | 134 T€ (Monat 7) |
+| Cash-Break-even | nicht in 5 Jahren | Monat 28 | Monat 13 |
+| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
 
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 96 %. NBW P10 1,36 / P50 6,15 / P90 11,63 Mio. €. Finanzierungsbedarf P50 184 T€, P90 351 T€, mit 20 % Sicherheitszuschlag zu beschaffen 421 T€.
-- NBW Base bei 15 %: 3,00 Mio. €; bei 25 %: 1,43 Mio. €; bei 50 %: 0,42 Mio. € (Monte-Carlo dort 83 %). Bei 8 % stammen 83 % des NBW aus dem Endwert.
-- Werbung 2031: 159 T€, 12 % des Cash-in.
-- Größte Hebel im Tornado (Worst / Best gegen Base): Anteil mit kritischem Akku (−3,51 / +2,42 Mio. €), Werbepreis (−1,47 / +3,33 Mio. €), Umläufe je Tag (−2,89 / +0,94 Mio. €), Conversion Dauerzustand (−2,59 / +1,01 Mio. €), Anteil Passanten (−2,09 / +1,09 Mio. €).
-- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 280 Ausleihen/Tag, bedient im Base-Fall 685/Tag.
-- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,71 Mio. € NBW, Bedarf 300 T€, Break-even Monat 45, Monte-Carlo 81 %; D −1,27 Mio. €, 755 T€, kein Break-even, 34 %; E −1,68 Mio. €, 912 T€, kein Break-even, 25 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
-- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 30 statt 14 Automaten Ende 2031): NBW Worst −5,38 / Base 11,93 / Best 43,74 Mio. €; IKV Base 186 %; Finanzierungsbedarf Base 165 T€ (Monat 12), Worst 1,88 Mio. €; Cash-Break-even Monat 26. Monte-Carlo: P(NBW > 0) 96 %, NBW P10 2,63 / P50 11,13 / P90 21,77 Mio. €, Finanzierungsbedarf P90 398 T€. B2C-Ausleihen im Monat 60: 1.290 statt 703 am Tag. Growth verdoppelt etwa den Wert, braucht im Base-Fall kaum mehr Kapital, verliert im Worst-Fall aber 2 Mio. € mehr.
+- Vorher (Stand 10.12.2026, 07:44; ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte, Events nur Messe ab Monat 8): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und weniger Personen hat; mehr bringen Flughafen und SAP Arena. Gegenproben Base: Mannheimer Knotenpunkte proportional auf 420.000 Personen skaliert 6,19 Mio. €; Flughafen nur Ankünfte (34.900 und 9.500) 4,66 Mio. €; Events nur Messe (1, 2, 4, 6, 8) 4,96 Mio. €.
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 98 %. NBW P10 1,25 / P50 4,91 / P90 8,97 Mio. €. Finanzierungsbedarf P50 200 T€, P90 345 T€, mit 20 % Sicherheitszuschlag zu beschaffen 415 T€.
+- NBW Base bei 15 %: 2,36 Mio. €; bei 25 %: 1,12 Mio. €; bei 50 %: 0,32 Mio. € (Monte-Carlo dort 81 %). Bei 8 % stammen 83 % des NBW aus dem Endwert.
+- Werbung 2031: 126 T€, 12 % des Cash-in. Event-Pakete 2031: 80 T€.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Werbepreis je Platz-Tag (−1,16 / +2,62 Mio. €), Akku kritisch leer (−2,35 / +1,03 Mio. €), Max. Ausleihen je Powerbank am Tag (−2,40 / +0,94 Mio. €), B2B-Mengen, Faktor (−1,20 / +1,20 Mio. €), Konversion, Dauerbetrieb (−1,71 / +0,55 Mio. €).
+- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 262 Ausleihen/Tag, bedient im Base-Fall 494/Tag. Unter dem Break-even: keiner. Knapp darüber (weniger als 30 %): Frankfurt Airport Terminal 3 (16 zu 15, Amortisation 29 Monate), Mannheim Wasserturm (11 zu 9, Amortisation 18 Monate).
+- Event-Automaten (BC-72): je Automat 40 Event-Tage im Jahr 3, Break-even bei 5,8 Tagen im Jahr, Amortisation in 5,5 Monaten.
+- Monat 24 (Kauf der Mannheimer Stationen): −19 T€.
+- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,62 Mio. € NBW, Bedarf 291 T€, Break-even Monat 44, Monte-Carlo 85 %; D −0,54 Mio. € NBW, Bedarf 558 T€, kein Break-even, Monte-Carlo 45 %; E −0,86 Mio. € NBW, Bedarf 679 T€, kein Break-even, Monte-Carlo 37 %. Liegt die Auslastung auf Benchmark-Niveau (D, E), trägt sich das Geschäft mit 10 € Werbepreis nicht.
+- Growth-Plan (BC-67; 4 Stationen im Jahr ab Monat 13, 27 statt 11 Automaten Ende 2031): NBW Worst −5,01 / Base 9,94 / Best 37,10 Mio. €; IKV Base 165 %; Finanzierungsbedarf Base 179 T€ (Monat 11), Worst 1,75 Mio. €; Cash-Break-even Monat 27. Monte-Carlo: P(NBW > 0) 96 %, NBW P10 1,99 / P50 9,40 / P90 18,36 Mio. €, Finanzierungsbedarf P90 385 T€. B2C-Ausleihen im Monat 60: 1.096 statt 508 am Tag.
 
 ## Erledigt am 08.12.2026
 
@@ -90,6 +93,16 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | 16:09 Nachprüfung Ergebnis-Export | 1 Muss: Das Ziel des KPI-Gates stand je Szenario in der Datei; die Seite und das Deck haben ein Ziel aus dem Plan des Base-Falls (192 am Tag). Jetzt ein Satz unter den Kennzahlen mit diesem Ziel und den Szenarien, die es erreichen. Dazu alle 60 Monate von Cash-in und Mieterlösen und die Werte des Tornados im Test. 57 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:14 Zweite Nachprüfung | Kein Muss. Test für das KPI-Gate ohne Plan und für den Basiswert im Tornado mit geändertem Treiber; Satz „met in base and best; missed in worst“. 58 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 | 16:16 Dritte Nachprüfung | Kein Muss, kein Soll; zwei Kann belassen, siehe [docs/reviews.md](docs/reviews.md). PR geöffnet. |
+| 16:25 Merge #11 | Ergebnis-Export (BC-69) in `main`. |
+| Frage Burn Ende 2028 | Ursache des negativen Monats 24: Der Cluster „Next city“ war ein Standort mit 6 Automaten, alle in Monat 24 gekauft (Automaten, Flotte, Startmarketing 47 T€). Das Modell kauft schon je Standort einen Monat vor dessen Start. |
+| 21:35 Rollout umgebaut | BC-70 bis BC-72 nach Roberts Entscheidungen: Start nur Frankfurt (5 Automaten); Flughafen Terminal 1 (34.900) und Terminal 3 (9.500 Passagiere am Tag, Fraport) und 2 Event-Automaten für die Messe Frankfurt ab Monat 12, nach dem KPI-Gate; Mannheim mit 6 Stationen ab Monat 25 (Fahrgäste aus dem Nahverkehrsplan, Quellen in [docs/recherche.md](docs/recherche.md)). Events laufen nur auf eigenen Automaten, jedes Event nutzt beide; laufende Kosten und Break-even je Event-Automat (Zeile unter „Break-even per site“ und im Export). Monat 24 bleibt negativ (−38 T€), weil alle 6 Stationen in Mannheim zusammen in Monat 25 starten, wie entschieden. 61 Node-Tests, Browser 42/42, Sprachprüfung grün. |
+| 21:43 Review Rollout | Kein Muss, 4 Soll, 7 Kann, siehe [docs/reviews.md](docs/reviews.md). Terminal 2 ist noch in Betrieb (Umzug im Frühsommer 2027): 34.900 für Terminal 1 ist eine Obergrenze. Break-even der Event-Automaten ohne Automaten oder bei Start nach Jahr 3 korrigiert, Tests für die überlebenden Mutationen. |
+| Nachprüfung | Kein Muss, 1 Soll: Der Break-even der Event-Automaten übersah die Verzögerung des Go-live; korrigiert mit Test. |
+| 21:57 Standorte korrigiert | Roberts Einwand „Terminal 3 sollte im Schnitt 52.000 Passagiere am Tag abfertigen“: Ursache war eine andere Zählweise als bei den Bahnhöfen (nur Ankünfte ohne Umsteiger); 52.000 ist die Auslegung, erwartet sind 2027 37.000. Neu nach Roberts Wahl: An- und Abflug ohne Umsteiger plus Bringer und Abholer (+25 %, ACRP), Terminal 1 87.300, Terminal 3 23.700. Mannheim: Hbf 101.100 (DB, Bundestag), Wasserturm 15.890, Paradeplatz 44.910, Neckartor (Haltestelle Abendakademie) 24.450; die SAP Arena bedienen die Event-Automaten. Terminal 3 bleibt unter Mannheim Hbf, das ist belegt. NBW Base 4,96 Mio. €. |
+| Nachprüfung | Kein Muss, kein Soll; Kann übernommen (Quellen, Texte; der Deck-Test prüft die Passagiere des Decks). |
+| 22:08 SAP Arena | Robert: „Die SAP Arena addiert sich zur Messe in Frankfurt“, gewählt „wie die Messe ab Monat 12“: Event-Pakete im Jahr 2, 4, 8, 12, 16 statt 1, 2, 4, 6, 8. Event-Automaten amortisieren sich in 5,5 Monaten. NBW Base 5,25 Mio. €. Der Ergebnisabschnitt oben kommt aus `tools/status-results.js`; `test/status.test.js` meldet, wenn er nicht mehr zum Modell passt. |
+| 22:19 Nachprüfung Skript | Kein Muss. README nennt jetzt Skript, Tests und `report.js`. `node tools/status-results.js --write` ersetzt den Ergebnisabschnitt selbst, mit der Uhrzeit der Systemuhr; fehlt ein erwarteter Standort, bricht das Skript mit klarer Meldung ab. 63 Tests grün. |
+| 22:23 Nachprüfung dazu | Kein Muss, kein Soll. Drei Kann-Punkte und eine Vereinfachung übernommen: Das Skript findet den Abschnitt nur an seiner Überschrift am Zeilenanfang und hört vor der nächsten Überschrift der Ebene 1 oder 2 auf; ein Zeitstempel in falschem Format (etwa ein Tippfehler wie `--wrte`) bricht ab und macht den Test rot. |
 
 ## Entscheidungen zum Modell
 
@@ -104,15 +117,16 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
-2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69), denn seit dem Netzwerkeffekt (BC-66) weichen sie leicht ab (zum Beispiel NBW Base 6,64 → 6,66 Mio. €, Monte-Carlo 95 → 96 % positiv).
-4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
-5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+1. Entscheidung: Startwert der Passanten je Wachstumsstation (60.000) lag etwas unter dem Median der geplanten Standorte ohne Frankfurt Hbf (69.000); seit BC-70 ist dieser Median 44.910.
+2. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
+3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
+4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit dem Rollout BC-70 bis BC-72 weichen sie deutlich ab (NBW Base 6,6 → 5,25 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 415 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten; der Event-Trichter des Decks (1, 2, 4, 6, 8) gilt jetzt nur für die Messe, die SAP Arena kommt ebenso dazu. Der Name des Start-Datensatzes „Base case (deck defaults)“ passt dann wieder.
+5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
+6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (49 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (63 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
