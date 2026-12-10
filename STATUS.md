@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 23:25 (Systemuhr).
+Stand: 10.12.2026, 23:34 (Systemuhr).
 
 ## Ziel
 
@@ -125,6 +125,7 @@ Growth-Plan:
 | 23:16 Tagesende | Auf Roberts Bitte („Bitte alles dokumentieren, wir sind fertig für heute.“) dokumentiert. Commits 9102ea2 und a4c4c2b lagen nur lokal, nicht gepusht: Das unabhängige Review von a4c4c2b lief noch. |
 | Korrektur | Robert: „Kannst du dann Mergen und alles fertig machen?“ Dabei fiel auf: [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) war schon um 22:28 mit dem Stand 7dc30af gemergt, vor den Event-Orten. Der Eintrag oben („PR #12 … nicht bereit“) war falsch. Ursache: Vor weiteren Commits habe ich den Zustand des PR nicht geprüft. Die Commits 9102ea2, a4c4c2b und dieser Nachtrag kommen deshalb in einen neuen PR vom Branch `feat/expansionscluster`; #12 war ein Merge-Commit, sie setzen ohne Konflikt auf `main` auf. |
 | 23:25 Review Expansionscluster | 1 Muss, 4 Soll, 9 Kann, siehe [docs/reviews.md](docs/reviews.md). Muss: „Rentals per automat“ in den Hinweisen zur Plausibilität teilte durch alle Standorte der Tabelle statt durch die Automaten des Plans (Steady 27 statt 59, Growth 81 statt 39 am Tag). Behoben mit Tests im Modell und im Browser; dazu Tests für die Tabellen der Settings, Export-Text, Netz eines Clusters unabhängig vom Namen, Go-live unabhängig von Growth-Standorten. Ergebnisse unverändert. 65 Node-Tests, Browser 43/43, Sprachprüfung grün. |
+| 23:34 Nachprüfungen | Zwei Nachprüfungen der Korrekturen mit Ausführen (6a0e0aa, 7e51766), kein Muss; Wortlaut der Entscheidung und von BC-67 geschärft, Test für den Go-live ohne Standort beider Pläne, Lesart der Antwort zu Frankfurt 2 als offen gekennzeichnet (Nächste Schritte, 5a). |
 
 ## Entscheidungen zum Modell
 
@@ -139,7 +140,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-0. Für Claude zuerst (offen seit 10.12.2026, 23:16): ~~Befunde des Reviews von a4c4c2b eintragen und beheben~~ (23:25); Korrekturen nachprüfen lassen; dann `feat/expansionscluster` pushen, neuen PR öffnen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten und auf Roberts Auftrag („Kannst du dann Mergen und alles fertig machen?“) mergen.
+0. Für Claude zuerst (offen seit 10.12.2026, 23:16): ~~Befunde des Reviews von a4c4c2b eintragen und beheben, Korrekturen nachprüfen lassen~~ (23:34); dann `feat/expansionscluster` pushen, neuen PR öffnen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten und auf Roberts Auftrag („Kannst du dann Mergen und alles fertig machen?“) mergen.
 1. ~~Entscheidung: Startwert der Passanten je Wachstumsstation.~~ Entschieden am 10.12.2026: 50.000 je Station der Cluster 3 und 4 (vorher 60.000; Median der geplanten Standorte ohne Frankfurt Hbf 44.910).
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (1 Automat und 400 € Miete je Cluster-Station, jeder Cluster eine eigene Stadt) bei Bedarf in den Settings ändern. Die SAP Arena liegt in ihrem ersten Jahr mit 5 Event-Tagen je Automat unter dem Break-even von 5,8 Tagen (Amortisation 79 Monate).
 3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?

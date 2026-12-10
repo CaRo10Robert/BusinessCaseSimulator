@@ -531,6 +531,11 @@ test('growth clusters: each station has the set automats and rent, each cluster 
   early.sites[4].live = 5;
   const r = PL.simulate(early), base = PL.simulate(s);
   assert.deepEqual([r.goLive, r.gate.plan], [base.goLive, base.gate.plan]);
+  // Without a site of both plans the other starts of the plan set the go-live, and the KPI gate has no target
+  const none = PL.clone(d);
+  for (const x of none.sites) x.growth = true;
+  const n = PL.simulate(none);
+  assert.deepEqual([n.goLive, n.gate.plan], [8, 0]);
   assert.ok(base.gate.plan > 0);
 });
 
