@@ -22,14 +22,12 @@
       { name: 'Frankfurt Hauptwache', city: 'Frankfurt', footfall: 93000, automats: 1, live: 8, rent: 400, on: true },
       { name: 'Frankfurt Konstablerwache', city: 'Frankfurt', footfall: 98000, automats: 1, live: 8, rent: 400, on: true },
       { name: 'MyZeil mall', city: 'Frankfurt', footfall: 35890, automats: 1, live: 8, rent: 300, on: true },
-      { name: 'Frankfurt Airport Terminal 1', city: 'Frankfurt', footfall: 34900, automats: 1, live: 12, rent: 1000, on: true },
-      { name: 'Frankfurt Airport Terminal 3', city: 'Frankfurt', footfall: 9500, automats: 1, live: 12, rent: 1000, on: true },
-      { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 100000, automats: 1, live: 25, rent: 500, on: true },
-      { name: 'Q 6 Q 7 mall', city: 'Mannheim', footfall: 19726, automats: 1, live: 25, rent: 300, on: true },
+      { name: 'Frankfurt Airport Terminal 1', city: 'Frankfurt', footfall: 87300, automats: 1, live: 12, rent: 1000, on: true },
+      { name: 'Frankfurt Airport Terminal 3', city: 'Frankfurt', footfall: 23700, automats: 1, live: 12, rent: 1000, on: true },
+      { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 101100, automats: 1, live: 25, rent: 500, on: true },
+      { name: 'Mannheim Wasserturm', city: 'Mannheim', footfall: 15890, automats: 1, live: 25, rent: 400, on: true },
       { name: 'Mannheim Paradeplatz', city: 'Mannheim', footfall: 44910, automats: 1, live: 25, rent: 400, on: true },
-      { name: 'Mannheim Abendakademie', city: 'Mannheim', footfall: 24450, automats: 1, live: 25, rent: 400, on: true },
-      { name: 'Mannheim Marktplatz', city: 'Mannheim', footfall: 21930, automats: 1, live: 25, rent: 400, on: true },
-      { name: 'Mannheim Alte Feuerwache', city: 'Mannheim', footfall: 21420, automats: 1, live: 25, rent: 400, on: true }
+      { name: 'Mannheim Neckartor (stop Abendakademie)', city: 'Mannheim', footfall: 24450, automats: 1, live: 25, rent: 400, on: true }
     ],
     // Growth plan (BC-67, decisions of 10 Dec 2026): from January 2028, 4 stations a year in the cities already live
     growth: false, growthStart: 13, growthPerYear: 4, growthFootfall: 60000, growthAutomats: 1, growthRent: 400,
@@ -44,7 +42,7 @@
     rentFactor: 1, platformPerAutomat: 25, simPerAutomat: 10, fieldPerAutomat: 300,
     // One-off set-up (lecture slide 7, "invest")
     legal: 8000, platformSetup: 5000, prototype: 10000, launchMkt: 31000, laterSiteMkt: 3000,
-    eventAutomat: 6000, eventAutomats: 2, eventsLive: 12,   // two event automats for Messe Frankfurt after the KPI gate (BC-71)
+    eventAutomat: 6000, eventAutomats: 2, eventsLive: 12,   // two event automats for Messe Frankfurt and SAP Arena, after the KPI gate (BC-71)
     // Company running cost
     founders: 3, founderCost: 3500, automatsPerFTE: 12, fteCost: 5000,
     adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
@@ -403,8 +401,8 @@
     // Event automat (BC-72): event days a year to cover its running cost and depreciation; payback at the event days of year 3
     const day = p.eventPricePerDay - p.eventCostPerDay;
     const runYear = 12 * eventRunMonth(p);
-    // Year 3 has events only with event automats and a start before its end (month 36)
-    const plannedDays = p.eventAutomats > 0 && p.eventsLive <= 36 ? (p.events[2] || 0) * p.eventDays * p.b2bFactor : 0;
+    // Year 3 has events only with event automats and a start no later than month 36, go-live delay included
+    const plannedDays = p.eventAutomats > 0 && p.eventsLive + Math.round(p.delay) <= 36 ? (p.events[2] || 0) * p.eventDays * p.b2bFactor : 0;
     const eventMargin = (plannedDays * day - runYear) / 12;
     return { rows, contribution: u.contribution, overheadDay,
       network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity },

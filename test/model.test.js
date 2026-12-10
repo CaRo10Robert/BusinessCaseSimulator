@@ -6,8 +6,10 @@ const PL = require('../model.js');
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
 const launchOnly = () => {
   const p = PL.clone(PL.DEFAULTS);
-  const deck = ['Frankfurt Hbf', 'Frankfurt Hauptwache', 'Frankfurt Konstablerwache', 'Mannheim Hbf', 'MyZeil mall', 'Q 6 Q 7 mall'];
-  p.sites = deck.map((n) => ({ ...p.sites.find((s) => s.name === n), live: 1 }));
+  // The six launch sites of the deck's market model with the deck's values (the defaults changed with BC-70)
+  p.sites = [['Frankfurt Hbf', 493000, 2, 800], ['Frankfurt Hauptwache', 93000, 1, 400], ['Frankfurt Konstablerwache', 98000, 1, 400],
+    ['Mannheim Hbf', 100000, 1, 500], ['MyZeil mall', 35890, 1, 300], ['Q 6 Q 7 mall', 19726, 1, 300]]
+    .map(([name, footfall, automats, rent]) => ({ name, city: '', footfall, automats, live: 1, rent, on: true }));
   return p;
 };
 
@@ -21,18 +23,18 @@ test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a
   near(r.topDown.sam, 10.0e6, 0.05e6);              // deck: SAM about €10.0m
 });
 
-test('default sites: Frankfurt at go-live, airport terminals 1 and 3 after the gate, six Mannheim stations in month 25 (BC-70)', () => {
+test('default sites: Frankfurt at go-live, airport terminals 1 and 3 after the gate, four Mannheim nodes in month 25 (BC-70)', () => {
   const at = (m) => PL.DEFAULTS.sites.filter((s) => s.on && s.live === m);
   assert.deepEqual(at(8).map((s) => [s.name, s.city, s.automats]), [['Frankfurt Hbf', 'Frankfurt', 2], ['Frankfurt Hauptwache', 'Frankfurt', 1],
     ['Frankfurt Konstablerwache', 'Frankfurt', 1], ['MyZeil mall', 'Frankfurt', 1]]);
   assert.deepEqual(at(12).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent]),
-    [['Frankfurt Airport Terminal 1', 'Frankfurt', 34900, 1, 1000], ['Frankfurt Airport Terminal 3', 'Frankfurt', 9500, 1, 1000]]);
-  assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats]), [['Mannheim Hbf', 'Mannheim', 100000, 1], ['Q 6 Q 7 mall', 'Mannheim', 19726, 1],
-    ['Mannheim Paradeplatz', 'Mannheim', 44910, 1], ['Mannheim Abendakademie', 'Mannheim', 24450, 1], ['Mannheim Marktplatz', 'Mannheim', 21930, 1],
-    ['Mannheim Alte Feuerwache', 'Mannheim', 21420, 1]]);
-  assert.equal(PL.DEFAULTS.sites.length, 12);
+    [['Frankfurt Airport Terminal 1', 'Frankfurt', 87300, 1, 1000], ['Frankfurt Airport Terminal 3', 'Frankfurt', 23700, 1, 1000]]);
+  assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent]), [['Mannheim Hbf', 'Mannheim', 101100, 1, 500],
+    ['Mannheim Wasserturm', 'Mannheim', 15890, 1, 400], ['Mannheim Paradeplatz', 'Mannheim', 44910, 1, 400],
+    ['Mannheim Neckartor (stop Abendakademie)', 'Mannheim', 24450, 1, 400]]);
+  assert.equal(PL.DEFAULTS.sites.length, 10);
   const R = PL.simulate(PL.clone(PL.DEFAULTS));
-  assert.deepEqual([R.goLive, R.live[10], R.live[11], R.live[23], R.live[24]], [8, 5, 7, 7, 13]);
+  assert.deepEqual([R.goLive, R.live[10], R.live[11], R.live[23], R.live[24]], [8, 5, 7, 7, 11]);
   // The KPI gate plans only the Frankfurt launch sites
   near(R.gate.plan, at(8).reduce((a, s) => a + s.footfall * PL.funnel(PL.DEFAULTS) * PL.DEFAULTS.convY1, 0), 1e-9);
 });
@@ -76,8 +78,9 @@ test('event automat break-even: days a year to cover running cost and depreciati
   // No event in year 3 without event automats or with a start after month 36
   const none = PL.clone(p); none.eventAutomats = 0;
   const late = PL.clone(p); late.eventsLive = 37;
-  assert.deepEqual([PL.siteBreakEven(none).events.plannedDays, PL.siteBreakEven(late).events.plannedDays], [0, 0]);
-  assert.equal(PL.simulate(late).yearly.events[2], 0);
+  const delayed = PL.clone(p); delayed.eventsLive = 34; delayed.delay = 4;                 // starts in month 38
+  assert.deepEqual([none, late, delayed].map((x) => PL.siteBreakEven(x).events.plannedDays), [0, 0, 0]);
+  assert.deepEqual([late, delayed].map((x) => PL.simulate(x).yearly.events[2]), [0, 0]);
 });
 
 test('lecture slide 13: cash flow -350 … 3000 has max. negative cumulated cash flow -2800', () => {
@@ -336,8 +339,8 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   const m = PL.monteCarlo(p, 1000, 42);
   // Values since BC-70/71 (new rollout, events after the KPI gate; before: 0.964, 1355701, 6147437, 11632014;
   // before BC-66: 0.954, 1097252, 6015800, 12050750)
-  assert.equal(m.pPositive, 0.912);
-  assert.deepEqual(m.npvP.map(Math.round), [228993, 3910536, 8059732]);
+  assert.equal(m.pPositive, 0.964);
+  assert.deepEqual(m.npvP.map(Math.round), [1029163, 4612554, 8637702]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
   const q = PL.clone(p);
   q.mcRanges.need = [0.019, 0.021];

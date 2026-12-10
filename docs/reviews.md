@@ -170,6 +170,8 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Kann: Verzögerung des Go-live verschiebt die Events, ohne dass Anforderung und Hilfe es sagen. | In BC-71 und in der Hilfe ergänzt. |
 | Kann: Testname „IRR above 1,000 %“ passt für das Modell nicht mehr. | Umbenannt. |
 | Kann: Spaltenköpfe „a day“ über den Event-Tagen im Jahr; drei Mutationen nur über die festen Monte-Carlo-Werte rot. | Belassen: Die erste Zelle nennt die Einheit; die festen Werte fangen sie. |
+| Nachprüfung (7 Mutationen, alle rot), Soll: Die geplanten Event-Tage im Jahr 3 übersahen die Verzögerung des Go-live. | Bedingung mit Verzögerung wie bei der Top-down-Prüfung; Test mit Start in Monat 34 und 4 Monaten Verzögerung. |
+| Nachprüfung, Kann: Kommentar „before its end“ ungenau; Quelle zu Terminal 2 ohne Link; Zeile der Seite bei 0 Automaten ohne Test; Bedingung „Event-Automaten > 0“ in den geplanten Tagen doppelt. | Kommentar und Quelle korrigiert (mit der Korrektur der Standorte am selben Abend). Belassen: Die Seite blendet die Zeile mit derselben Bedingung aus wie der Export, der getestet ist; die Bedingung hält die geplanten Tage ohne Automaten bei 0. |
 
 ## Offen aus den Reviews
 
