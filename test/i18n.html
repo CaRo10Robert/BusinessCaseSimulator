@@ -103,7 +103,7 @@
     if (pressed() !== 'growth' || after[0][1] !== npv() || before[0][1] !== npv() || npv() === steady || after[0][0] !== steady) {
       bad.push(`${where} #plans: growth NPV ${before[0][1]} before and ${after[0][1]} after the switch, key figure ${npv()}; steady ${after[0][0]}, was ${steady}; plan ${pressed()}`);
     }
-    collect(doc, 'results growth', out); fit(doc, where + ' growth', bad);
+    collect(doc, 'results growth', out); fit(doc, where + ' growth', bad); eventRow(w, where + ' growth', bad);
     await go('#settings');
     const tick = doc.querySelector('#f-growth');
     if (!tick.checked) bad.push(`${where} settings: growth tick off after the switch on the results page`);
@@ -128,9 +128,13 @@
     if (!ok) bad.push(`${where} export: file ${name || 'none'}, ${text.length} characters, NPV ${npv} ${text.includes(npv) ? 'found' : 'missing'}`);
   }
 
-  // Break-even of the event automats (BC-72): one row per venue at the end of the table, with the planned and the break-even event days of the model
+  // Break-even of the event automats (BC-72): in the growth plan one row per venue at the end of the table, with the
+  // planned and the break-even event days of the model; the steady plan has none
   function eventRow(w, where, bad) {
-    const PL = w.PL, ev = PL.siteBreakEven(PL.scenario(PL.clone(PL.DEFAULTS), 'base')).events;
+    const PL = w.PL, p = PL.clone(PL.DEFAULTS);
+    p.growth = w.document.querySelector('[data-plan][aria-pressed="true"]').dataset.plan === 'growth';
+    const ev = PL.siteBreakEven(PL.scenario(p, 'base')).events, all = [...w.document.querySelectorAll('#be tr.t')].slice(1);   // after the network row
+    if (all.length !== ev.length || (p.growth && !ev.length)) bad.push(`${where} #be: ${all.length} event rows, model ${ev.length}`);
     const rows = [...w.document.querySelectorAll('#be tr')].slice(-ev.length);
     const num = (x) => x.toLocaleString(w.I18N.LOC, { maximumFractionDigits: 0 });
     ev.forEach((e, i) => {
@@ -139,6 +143,38 @@
       const got = [cells[2], cells[3], cells[6].replace(/\D+$/, '')];
       if (!cells[0].includes(`${e.name} (${e.automats})`) || got.join('|') !== want.join('|')) bad.push(`${where} #be: event row ${cells.join('|')}; expected ${e.name} ${want.join('|')}`);
     });
+  }
+
+  // Tables of the settings (BC-74): change, refuse, tick, add, remove and reset act on the stored data set and on
+  // the mark of the changed card; the data set is back at its defaults afterwards
+  async function tables(w, click, where, bad) {
+    const doc = w.document, fail = (m) => bad.push(`${where} tables: ${m}`);
+    const stored = (k) => { const S = JSON.parse(w.localStorage.getItem('bcs-powerloop-v2')); return S.sets.find((x) => x.id === S.active).p[k]; };
+    const set = async (id, v) => {
+      const el = doc.getElementById(id);
+      if (el.type === 'checkbox') el.checked = v; else el.value = v;
+      el.dispatchEvent(new w.Event('change', { bubbles: true }));
+      await wait(200);
+      return el;
+    };
+    const changed = (k) => doc.querySelector(`.card[data-ck="${k}"]`).classList.contains('chg');
+    for (const [k, col] of [['sites', 'automats'], ['venues', 'automats'], ['growthClusters', 'stations']]) {
+      const n = stored(k).length;
+      await set(`${k}-0-${col}`, 3);
+      if (stored(k)[0][col] !== 3 || !changed(k)) fail(`${k}: ${col} 3 stored ${stored(k)[0][col]}, card marked ${changed(k)}`);
+      const no = await set(`${k}-0-${col}`, -1);
+      if (no.getAttribute('aria-invalid') !== 'true' || stored(k)[0][col] !== 3) fail(`${k}: ${col} −1 not refused`);
+      if (k !== 'growthClusters') {
+        await set(`${k}-1-growth`, false);
+        if (stored(k)[1].growth !== false) fail(`${k}: growth only not stored`);
+      }
+      await click(doc.querySelector(`[data-ladd="${k}"]`)); await wait(150);
+      if (stored(k).length !== n + 1 || doc.querySelectorAll(`.card[data-ck="${k}"] tbody tr`).length !== n + 1) fail(`${k}: add gives ${stored(k).length} rows`);
+      await click(doc.querySelector(`[data-ldel="${k}:${n}"]`)); await wait(150);
+      if (stored(k).length !== n) fail(`${k}: remove gives ${stored(k).length} rows`);
+      await click(doc.querySelector(`[data-reset="${k}"]`)); await wait(200);
+      if (JSON.stringify(stored(k)) !== JSON.stringify(w.PL.DEFAULTS[k]) || changed(k)) fail(`${k}: reset leaves ${JSON.stringify(stored(k)).slice(0, 80)}, card marked ${changed(k)}`);
+    }
   }
 
   async function load(lang, width, height) {
@@ -190,7 +226,7 @@
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     await plans(w, click, lang, bad, out);
     await exported(w, lang, bad);
-    eventRow(w, lang, bad);
+    eventRow(w, lang + ' steady', bad);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
@@ -201,6 +237,7 @@
     w.location.hash = '#settings';
     await wait(400);
     collect(doc, 'settings', out);
+    await tables(w, click, lang, bad);
     for (const b of doc.querySelectorAll('[data-pinfo]')) { await click(b); collect(doc, 'pop ' + b.dataset.pinfo, out); await click(b); }
     await click(doc.querySelector('#resetAll')); collect(doc, 'armed button', out);   // first click only arms it
     await wait(3200);
@@ -216,7 +253,7 @@
       const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
       const layout = [...new Set(E.bad.concat(bad))];
       document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
-      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans, export, event automats)`;
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans, export, event automats, tables of the settings)`;
       document.getElementById('sum').textContent = s; document.title = s;
     } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
   });

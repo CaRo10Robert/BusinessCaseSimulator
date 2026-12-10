@@ -125,15 +125,20 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
   const be = PL.siteBreakEven(PL.DEFAULTS), bet = section(md, '## Break-even per site (base case)');
   assert.deepEqual(row(bet, 'Frankfurt Hbf').slice(0, 2), [be.rows[0].forecast, be.rows[0].breakEven].map(F.num));
   assert.deepEqual(row(bet, 'Network incl. founders and overhead').slice(0, 2), [be.network.served, be.network.breakEven].map(F.num));
-  // Event automats per venue (BC-72): planned and break-even event days a year per automat, payback
-  assert.equal(be.events.length, 2);
-  for (const e of be.events) {
-    assert.deepEqual(row(bet, `Event automats, ${e.name} (${e.automats}), event days a year each`), [F.num(e.plannedDays), F.num(e.breakEvenDays), '', '',
+  // Event automats per venue (BC-72), in the plan of the data set: none in steady, one row per venue in growth
+  assert.ok(!bet.includes('| Event automats'), 'steady has no event venue');
+  const gp = PL.clone(PL.DEFAULTS); gp.growth = true;
+  const gbe = PL.siteBreakEven(gp), gbet = section(report(gp), '## Break-even per site (base case)');
+  assert.equal(gbe.events.length, 2);
+  for (const e of gbe.events) {
+    assert.deepEqual(row(gbet, `Event automats, ${e.name} (${e.automats}), event days a year each`), [F.num(e.plannedDays), F.num(e.breakEvenDays), '', '',
       `${Math.round(e.paybackMonths)} months`, ''], e.name);
   }
-  assert.deepEqual(PL.DEFAULTS.venues.map((v) => row(section(md, '### Event venues'), v.name)), PL.DEFAULTS.venues.map((v) => [String(v.automats), String(v.live), 'yes']));
-  const noEvents = PL.clone(PL.DEFAULTS); noEvents.venues = [];
-  assert.ok(!section(report(noEvents), '## Break-even per site (base case)').includes('| Event automats'), 'no row without event automats, as on the page');
+  assert.deepEqual(row(gbet, 'Cluster 3').slice(0, 2), [gbe.rows.find((r) => r.name === 'Cluster 3').forecast, gbe.rows.find((r) => r.name === 'Cluster 3').breakEven].map(F.num));
+  // Settings: the lists with their growth flags
+  assert.deepEqual(PL.DEFAULTS.venues.map((v) => row(section(md, '### Event venues'), v.name)), PL.DEFAULTS.venues.map((v) => [String(v.automats), String(v.live), 'yes', 'yes']));
+  assert.deepEqual(row(section(md, '### Sites'), 'Mannheim Hbf').slice(-2), ['yes', 'yes']);
+  assert.deepEqual(PL.DEFAULTS.growthClusters.map((c) => row(section(md, '### Growth clusters'), c.name)), PL.DEFAULTS.growthClusters.map((c) => [String(c.live), F.num(c.stations), F.num(c.footfall)]));
   for (const { p, R } of both) {
     const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');
     const key = section(sec, '### Key figures');

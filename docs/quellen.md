@@ -41,31 +41,36 @@ Stand 10.12.2026 (BC-73). Jede Quelle steht hier einmal mit Nummer, Link und Abr
 
 Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md).
 
-| Standort | Personen am Tag | Startmonat | Quelle |
-| --- | --- | --- | --- |
-| Frankfurt Hbf | 493.000 | 8 | Q30; Wert aus dem Deck, gegen eine öffentliche Quelle nicht geprüft |
-| Frankfurt Hauptwache | 93.000 | 8 | Q30; wie oben |
-| Frankfurt Konstablerwache | 98.000 | 8 | Q30; wie oben |
-| MyZeil mall | 35.890 | 8 | Q30; Besucher im Jahr ÷ 365, wie oben |
-| Frankfurt Airport Terminal 1 | 87.300 | 12 | Q1, Q2, Q3, Q4; Obergrenze, solange Terminal 2 in Betrieb ist |
-| Frankfurt Airport Terminal 3 | 23.700 | 12 | Q3, Q1 (Umsteigeranteil), Q4 |
-| Mannheim Hbf | 101.100 | 25 | Q5 |
-| Mannheim Wasserturm | 15.890 | 25 | Q6, Abb. 16 |
-| Mannheim Paradeplatz | 44.910 | 25 | Q6, Abb. 15 |
-| Mannheim Neckartor (stop Abendakademie) | 24.450 | 25 | Q6, Abb. 15; Q7 (Umbenennung) |
+| Standort | Personen am Tag | Startmonat | Plan | Quelle |
+| --- | --- | --- | --- | --- |
+| Frankfurt Hbf | 493.000 | 8 | Steady und Growth | Q30; Wert aus dem Deck, gegen eine öffentliche Quelle nicht geprüft |
+| Frankfurt Hauptwache | 93.000 | 8 | Steady und Growth | Q30; wie oben |
+| Frankfurt Konstablerwache | 98.000 | 8 | Steady und Growth | Q30; wie oben |
+| MyZeil mall | 35.890 | 8 | Steady und Growth | Q30; Besucher im Jahr ÷ 365, wie oben |
+| Frankfurt Airport Terminal 1 | 87.300 | 13 | Growth | Q1, Q2, Q3, Q4; Obergrenze, solange Terminal 2 in Betrieb ist |
+| Frankfurt Airport Terminal 3 | 23.700 | 13 | Growth | Q3, Q1 (Umsteigeranteil), Q4 |
+| Mannheim Hbf | 101.100 | 25 | Growth | Q5 |
+| Mannheim Wasserturm | 15.890 | 25 | Growth | Q6, Abb. 16 |
+| Mannheim Paradeplatz | 44.910 | 25 | Growth | Q6, Abb. 15 |
+| Mannheim Neckartor (stop Abendakademie) | 24.450 | 25 | Growth | Q6, Abb. 15; Q7 (Umbenennung) |
 
 ## Event-Orte
 
-| Event-Ort | Event-Automaten | Startmonat | Quelle |
-| --- | --- | --- | --- |
-| Messe Frankfurt | 2 | 12 | Event-Pakete 1, 2, 4, 6, 8 im Jahr: Trichter aus Q30; Preis je Event-Tag 500 € aus Q30, eingeordnet mit Q23, Q24 |
-| SAP Arena Mannheim | 2 | 25 | Event-Pakete wie die Messe ab ihrem Startjahr (Entscheidung vom 10.12.2026); zur Einordnung 982.389 Besucher 2025 und etwa 100–125 Veranstaltungen im Jahr: Q8, Q9, Q10 |
+| Event-Ort | Event-Automaten | Startmonat | Plan | Quelle |
+| --- | --- | --- | --- | --- |
+| Messe Frankfurt | 2 | 13 | Growth | Event-Pakete 1, 2, 4, 6, 8 in den ersten fünf Jahren ab dem Start (12-Monats-Abschnitte): Trichter aus Q30; Preis je Event-Tag 500 € aus Q30, eingeordnet mit Q23, Q24 |
+| SAP Arena Mannheim | 2 | 25 | Growth | Event-Pakete wie die Messe, in 12-Monats-Abschnitten ab ihrem Start (Entscheidung vom 10.12.2026); zur Einordnung 982.389 Besucher 2025 und etwa 100–125 Veranstaltungen im Jahr: Q8, Q9, Q10 |
 
 ## Growth-Plan
 
+Der Growth-Plan nimmt Frankfurt 2 (Monat 13), Mannheim mit SAP Arena (Monat 25) und zwei Expansionscluster dazu (Entscheidungen vom 10.12.2026). Die Cluster haben noch keine Orte; ihre Werte sind Annahmen, keine Messungen.
+
 | Wert | Startwert | Quelle |
 | --- | --- | --- |
-| Personen am Tag je neuer Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der belegten Standorte ohne Frankfurt Hbf: 44.910 (Q1, Q5, Q6) |
+| Cluster 3 | Monat 37, 6 Stationen | Entscheidung vom 10.12.2026 |
+| Cluster 4 | Monat 49, 6 Stationen | Entscheidung vom 10.12.2026 |
+| Personen am Tag je Cluster-Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der geplanten Standorte ohne Frankfurt Hbf: 44.910 (Q1, Q5, Q6, Q30) |
+| Automaten und Miete je Cluster-Station | 1 Automat, 400 € im Monat | ohne Rückfrage festgelegt, wie die kleinen Standorte in Frankfurt und Mannheim (Q30) |
 
 ## Kosten, Preise, Bewertung
 
@@ -82,3 +87,4 @@ Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](rec
 | Kapitalkosten, Zielrendite | Q26, Q27 |
 | Vorbilder für Monte-Carlo, Tornado und Stationsrechner | Q28, Q29, Q18 |
 | Trichter, Preise, Roadmap, Folien der Vorlesung | Q30 |
+| Smartphone-Nutzer 86 %, ohne eigene Powerbank 76 % | Bitkom, über Q30; die Bitkom-Veröffentlichung selbst ist nicht geprüft |

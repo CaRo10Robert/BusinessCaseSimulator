@@ -34,7 +34,7 @@ Zusätzlich gibt es:
 - Umsatzmix je Jahr (B2C, Events, Werbung, Firmenkunden) mit operativer Marge.
 - Finanzierungsbedarf als Verteilung aus der Monte-Carlo-Simulation: P50, P90, zu beschaffender Betrag mit Sicherheitszuschlag, Burn-Rate, Reichweite.
 - Burn-Rate je Monat: Cashflow jedes Monats als Balken (Burn rot, Überschuss blau) unter dem kumulierten Cashflow; in der Business-Case-Tabelle die Netto-Burn-Rate je Jahr (negativer Cashflow des Jahres ÷ 12).
-- Plan Steady oder Growth: Growth fügt ab 2028 jedes Jahr neue Stationen in den Städten hinzu, die schon laufen; die Tabelle „Steady against growth“ stellt beide Pläne nebeneinander. Ein Netzwerkeffekt hebt die Conversion mit der Zahl der Automaten in einer Stadt (n · log n statt Metcalfes n²).
+- Plan Steady oder Growth: Steady ist der Go-live in Frankfurt (Monat 8). Growth nimmt dazu Frankfurt 2 mit Flughafen und Messe (Monat 13), Mannheim mit SAP Arena (Monat 25) und die Expansionscluster 3 und 4 mit je 6 Stationen (Monate 37 und 49); Standorte und Event-Orte mit „Nur Growth“ und die Cluster stehen als Tabellen in den Settings. Die Tabelle „Steady against growth“ stellt beide Pläne nebeneinander. Ein Netzwerkeffekt hebt die Conversion mit der Zahl der Automaten in einer Stadt (n · log n statt Metcalfes n²).
 - NBW über dem Diskontsatz (NBW-Profil) mit Markierung von Zinssatz und IKV.
 - Heatmap: NBW für zwei frei wählbare Treiber zugleich.
 - Plausibilitätsprüfungen gegen veröffentlichte Werte von Betreibern.

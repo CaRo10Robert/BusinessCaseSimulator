@@ -179,8 +179,26 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Nachprüfung dazu (kein Muss, kein Soll), Kann: Abschnitt endete nur vor `## `, eine folgende `# `-Überschrift wäre überschrieben worden; ein Tippfehler wie `--wrte` wurde zum Zeitstempel, der Test prüfte dessen Format nicht; die Überschrift wurde auch als `### …` oder mitten in einer Zeile gefunden. Geht es einfacher: Der Ausdruck für den Rest nach dem Abschnitt in `write()` war überflüssig. | Alles übernommen: Überschrift nur am Zeilenanfang, Ende vor der nächsten Überschrift der Ebene 1 oder 2, Format des Zeitstempels im Skript und im Test geprüft, `write()` setzt den Rest unverändert an. Test für `locate` um diese Fälle erweitert. |
 | Nachprüfung dazu (kein Muss, kein Soll; neue Tests mit dem alten Skript rot), Kann: ein falscher Zeitstempel bricht mit Stacktrace statt einer Zeile ab; `+ 1` in `locate` ohne Wirkung. | Belassen: Exit-Code und Schutz der Datei stimmen, die Meldung steht in der ersten Zeile; das `+ 1` ändert kein Ergebnis. Beides ist keine weitere Nachprüfungsrunde wert. |
 
+## Review Event-Orte und Quellenverzeichnis (10.12.2026, Commit 9102ea2)
+
+Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node- und Browser-Tests, Mutationen an Modell, Seite und Skript, Zahlen in STATUS und Quellenverzeichnis nachgerechnet. Kein Muss. Die Korrekturen kamen mit dem Umbau auf die Expansionscluster am selben Abend.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: Die Bedienung der Event-Orte war ungetestet; ohne Speichern einer Eingabe oder ohne Entfernen blieben alle Tests grün. | BC-74: Die Tabellen „Sites“, „Event venues“ und „Growth clusters“ baut eine Funktion; `test/i18n.html` ändert, lehnt ungültige Werte ab, setzt „Nur Growth“, fügt hinzu, entfernt und setzt zurück, in beiden Sprachen. Mit kaputtem Entfernen rot (6 Befunde). |
+| Soll: Die Jahresspalten 2027–2031 der Event-Pakete passten nicht mehr, weil die Pakete ab dem Start des Orts zählen. | Zeile „Event packages per venue, its years 1–5“; die Beschriftung für Screenreader nennt „its year 1“ bis „5“ statt der Kalenderjahre. |
+| Soll: Kalenderjahre ab dem Startjahr ließen schon einen Monat Verzögerung des Go-live den Trichter der Messe um ein Jahr springen (Event-Anteil am NBW 371 → 290 T€). | Robert entschied „12 Monate ab Start“: Jahre des Orts sind 12-Monats-Abschnitte ab seinem Start. |
+| Kann: Bedingung `v.start <= 36` im Break-even überflüssig. | Mit den 12-Monats-Abschnitten entfallen; die geplanten Tage sind die Summe der Monate 25 bis 36. |
+| Kann: `must(be.events, …)` prüfe ein leeres Array nicht. | Trifft nicht zu: `must` lehnt leere Arrays ab (`tools/status-results.js`, Zeile 25). |
+| Kann: Monte-Carlo-Wert und „60.000“ fest im Text des Skripts. | Der Abschnitt ist für beide Pläne neu; feste Werte stehen nur noch in der Zeile „Vor den Expansionsclustern“, die Gegenprobe daneben rechnet das Skript. |
+| Kann: „belegten“ Standorte im Median 44.910 falsch, darin sind drei Werte aus dem Deck. | „geplanten“ in [quellen.md](quellen.md) und STATUS, Q30 als Quelle ergänzt. |
+| Kann: Bitkom fehlte im Quellenverzeichnis. | Zeile „Smartphone-Nutzer 86 %, ohne eigene Powerbank 76 %: Bitkom, über Q30“. |
+| Kann: Der Test zu BC-73 prüfte Nummer und Abrufdatum nicht. | Erweitert: jede Quelle mit fortlaufender Nummer und Datum (nur Q30 ohne); mit einer Quelle ohne Datum rot; prüft auch mit CRLF. |
+| Kann: Ältere Datensätze im Browser behalten `events` mit der alten Bedeutung (Pakete insgesamt). | Belassen, siehe unten. |
+
 ## Offen aus den Reviews
 
-- Wortlaut von BC-67 bei gleichem Startmonat (Kann aus der dritten Nachprüfung des Growth-Plans): Das Verhalten ist gewollt, der Text sagt nicht, welche Zeile der Tabelle zählt.
+- ~~Wortlaut von BC-67 bei gleichem Startmonat.~~ Entfallen am 10.12.2026: Der Growth-Plan verteilt keine Stationen mehr reihum auf die Städte, er hat feste Expansionscluster.
+- Ältere Datensätze im Browser (Kann aus dem Review der Event-Orte): Ein Datensatz von diesem Branch vor 22:46 hat Event-Pakete 2, 4, 8, 12, 16, die jetzt je Ort gelten. Betrifft nur Datensätze, die zwischen 22:08 und 22:46 gespeichert wurden; „Neu aus Startwerten“ behebt es.
 
 Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.

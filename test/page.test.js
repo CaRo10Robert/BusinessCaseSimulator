@@ -16,6 +16,10 @@ test('source directory: every default site and event venue and every source link
   assert.ok(links.length > 25, `found ${links.length} links`);
   const places = [...PL.DEFAULTS.sites, ...PL.DEFAULTS.venues].map((s) => s.name);
   assert.deepEqual([places.filter((n) => !dir.includes(`| ${n} |`)), [...new Set(links)].filter((u) => !dir.includes(`(${u})`))], [[], []]);
+  // Every source has its number in order and a retrieval date; only the unpublished deck has none
+  const head = dir.indexOf('## Quellen'), rows = dir.slice(head, dir.indexOf('\n## ', head + 1)).split(/\r?\n/).filter((l) => l.startsWith('| Q'));
+  assert.deepEqual(rows.filter((l, i) => !l.startsWith(`| Q${i + 1} | `) || !/ \| (\d\d\.\d\d\.\d{4}|–) \|$/.test(l)), []);
+  assert.ok(rows.length >= 30, `found ${rows.length} sources`);
 });
 
 test('the page joins numbers and units only through its helpers (no line break before %, singular for 1)', () => {
