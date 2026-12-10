@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 08:07 (Systemuhr).
+Stand: 10.12.2026, 09:51 (Systemuhr).
 
 ## Ziel
 
@@ -73,6 +73,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | Frage | „Haben wir Skalierung über Metcalfe's Law bezüglich Network Economy in der Simulation berücksichtigt?“ Nein. Vorschlag: ein Netzwerk-Treiber nach n·log n. Nicht gebaut. |
 | Frage | „Macht es Sinn, zu Worst, Base, Best noch die Optionen Steady und Growth hinzuzufügen …?“ Empfehlung: Steady/Growth nicht als weitere Optionen neben Worst/Base/Best, sondern als eigene Planwahl; Worst/Base/Best gibt es dann je Plan. Nicht gebaut; siehe Nächste Schritte. |
 | 23:17 Merge | PR #7 Burn-Rate (BC-63 bis BC-65) auf Bitte des Auftraggebers („Kannst du alles auf Main mergen wenn du fertig bist“) von Claude mit dem Konto des Auftraggebers gemergt, nach drei Nachprüfungen (die letzte ohne Muss und Soll) und grüner CI. |
+| 23:22 Merge | PR #8 (STATUS-Nachtrag zu diesem Tag) ebenso gemergt, nach grüner CI. |
 
 ## Erledigt am 10.12.2026
 
@@ -81,6 +82,8 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | Entscheidungen | Growth-Plan: Start ab 2028 (nach dem KPI-Gate); neue Station mit 1 Automaten und 60.000 Passanten am Tag; Standorte in den bestehenden Städten; Netzwerkeffekt e = 0 / 0,05 / 0,1 für Worst / Base / Best. Auftrag: „mach bitte alles fertig und merge wieder in Main“. |
 | 07:44 Growth-Plan | BC-66: Netzwerkeffekt als Treiber (Conversion × (1 + e · ln(Automaten der Stadt ÷ Automaten beim Start der Stadt)), n · log n statt Metcalfes n²); Standorte haben eine Stadt. BC-67: Planwahl Steady/Growth auf der Ergebnisseite und in der neuen Karte „Growth plan“ der Settings. BC-68: Tabelle „Steady against growth“. Ohne Rückfrage festgelegt: 400 € Miete und eine neue Station je Quartal, reihum in den Städten, die schon laufen. Der Netzwerkeffekt gilt auch im Steady-Plan; dort wirkt er nur, wenn der Flughafen dazukommt (Frankfurt 5 → 6 Automaten), deshalb steigt der NBW Base von 6,64 auf 6,66 Mio. € und Monte-Carlo P(NBW > 0) von 95 auf 96 % (ein Treiber mehr). Ergebnisse oben neu gerechnet. 49 Node-Tests, 39 Browser-Tests, Sprachprüfung 0 Reste von 2.687 Texten, 0 Layoutprobleme. |
 | 08:07 Review Growth-Plan | Ein Review und drei Nachprüfungen mit Ausführen, alle Befunde in [docs/reviews.md](docs/reviews.md). Wichtigste Korrekturen: `de.js` war mit CRLF eingecheckt (Ursache: einzelnes CR aus einem Skript; neuer Test); Standorte ohne Stadt bilden je ein eigenes Netz und bekommen keine neuen Stationen; neue Stationen kommen reihum in der Reihenfolge, in der die Städte starten (zwei Befunde derselben Art, deshalb Ansatz geändert); neue Stationen frühestens im Monat 12, nach dem KPI-Gate; Tests für beide Spalten der Vergleichstabelle und für Schalter und Häkchen als eine Einstellung. Growth-Zahlen oben danach neu gerechnet. Offen als Kann: BC-67 sagt bei gleichem Startmonat „Reihenfolge der Tabelle“; gemeint ist die Zeile des Standorts, mit dem die Stadt startet. |
+| 08:10 Merge | PR #9 Growth-Plan (BC-66 bis BC-68) auf Bitte des Auftraggebers („mach bitte alles fertig und merge wieder in Main“) von Claude mit dem Konto des Auftraggebers gemergt, nach grüner CI. |
+| 09:51 Nachtrag | Auf die Frage „Hast du alle Entscheidungen und Änderungen im Repo dokumentiert?“ geprüft: Es fehlten die Merges von #8 und #9 und der Hinweis, dass das Deck noch die Zahlen vor BC-66 nennt. Nachgetragen (Nächste Schritte, Punkt 3). |
 
 ## Entscheidungen zum Modell
 
@@ -97,7 +100,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 1. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
 2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen.
+3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen, denn seit dem Netzwerkeffekt (BC-66) weichen sie leicht ab (zum Beispiel NBW Base 6,64 → 6,66 Mio. €, Monte-Carlo 95 → 96 % positiv).
 4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 
