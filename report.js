@@ -26,8 +26,7 @@
     rentals36: ['B2C rentals a day, month 36', (r) => r.perDay[35], 'num'],
     rentals60: ['B2C rentals a day, month 60', (r) => r.perDay[59], 'num'],
     automats: ['Automats at the end of 2031', (r) => r.live[59], 'num'],
-    gate: ['KPI gate: B2C rentals a day in month 11', (r) => r.gate.perDay, 'num'],
-    gateTarget: ['KPI gate target (70 % of plan)', (r) => 0.7 * r.gate.plan, 'num']
+    gate: ['KPI gate: B2C rentals a day in month 11', (r) => r.gate.perDay, 'num']
   };
   const pick = (keys) => keys.map((k) => ROW[k]);
   // Table "Scenarios side by side" of the page
@@ -37,7 +36,7 @@
     ROW.burnPeak, ROW.breakEven, ROW.automats, ROW.rentals60];
   // Key figures of the export: the scenario table and what else the slides quote
   const KEY_ROWS = pick(['npv', 'npv5', 'tv', 'irr', 'irr5', 'payback', 'need', 'trough', 'breakEven', 'burnAvg', 'burnPeak',
-    'cashIn', 'cf', 'margin', 'cover', 'contribution', 'rentals36', 'rentals60', 'automats', 'gate', 'gateTarget']);
+    'cashIn', 'cf', 'margin', 'cover', 'contribution', 'rentals36', 'rentals60', 'automats', 'gate']);
 
   /* Rows of the business case table. Group header rows (cls 'h') fold their item rows on the page; sum is the group's
      total by year. cls: i item, t total, k cash flow, c cumulated, b burn, m memo (not in € thousand). */
@@ -138,6 +137,11 @@
       const [lo, med, hi] = mc.q[l], f = FMT[kind];
       return [l, ...SCENARIOS.map((s) => f(v(sc[s]))), `${f(med)} (${f(lo)} to ${f(hi)})`];
     }));
+    // One target for every scenario: 70 % of the base case's plan, as on the page
+    const target = 0.7 * R.gate.plan, met = SCENARIOS.filter((s) => sc[s].gate.perDay >= target), missed = SCENARIOS.filter((s) => !met.includes(s));
+    text(R.gate.plan > 0
+      ? `KPI gate in month 11: target ≥ ${num(target)} B2C rentals a day (70 % of the base plan); ${[met.length ? 'met in ' + met.join(', ') : '', missed.length ? 'missed in ' + missed.join(', ') : ''].filter(Boolean).join(', ')}.`
+      : 'KPI gate in month 11: no plan (no launch site on, or zero conversion).');
 
     text('### Monte Carlo',
       `- NPV > 0 in ${pct(mc.pPositive)} of ${num(MC_RUNS)} runs. NPV P10 ${eur(mc.npvP[0])}, P50 ${eur(mc.npvP[1])}, P90 ${eur(mc.npvP[2])}.`,

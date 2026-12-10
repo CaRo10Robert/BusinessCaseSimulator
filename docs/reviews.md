@@ -140,7 +140,7 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Befund | Korrektur |
 | --- | --- |
 | Soll: Acht Mutationen blieben grün (Spalten Steady/Growth vertauscht, P90 als P50, Tornado-Spalten vertauscht, NBW je Satz ohne Endwert, Break-even aus der Nachfrage, Wasserfall ohne erste Zeile, Best-Tabelle mit Base-Werten, IKV ohne Endwert fehlt); die Testspalte von BC-69 versprach mehr, als geprüft wurde. | Test „every section of the export follows the model, in both plans“: je Abschnitt eine Stichprobe gegen das Modell (gegen den alten Stand rot). Alle 17 Mutationen jetzt rot; P90 erst nach einem Vergleich direkt mit dem Monte Carlo statt über die gemeinsame Zeile. Testspalte nennt, was geprüft wird. |
-| Soll: Das Ziel des KPI-Gates (70 % des Plans), das das Deck zitiert, fehlte. | Zeile „KPI gate target (70 % of plan)“ in den Kennzahlen. |
+| Soll: Das Ziel des KPI-Gates (70 % des Plans), das das Deck zitiert, fehlte. | Zeile „KPI gate target (70 % of plan)“ in den Kennzahlen; in der Nachprüfung ersetzt, siehe unten. |
 | Kann: Cash-in je Monat fehlte für die Brücke zum Marktmodell (Monate 8–19). | Spalten „Cash-in“ und „Rental revenue“ in der Monatstabelle. |
 | Kann: Tornado ohne Basiswert (Backup-Folie). | Spalte „Base value“. |
 | Kann: Stadt aus Leerzeichen ergab eine leere Zelle. | „–“. |
@@ -149,6 +149,9 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Kann: Kein Test merkt, wenn die Seite wieder eigene Tabellenzeilen definiert. | `test/page.test.js` prüft es. |
 | Kann: Geänderte Einstellungen mit internen Schlüsseln, IKV „n/a“ ohne Begründung, Namen nicht gegen Markdown-Formatierung geschützt, Sprachprüfung erkennt nicht, welcher Datensatz exportiert wird. | Belassen: Die Datei ist Quelle für Claude und das Deck; die Node-Tests decken `markdown(p)` mit geänderten Einstellungen ab. |
 | Geht es einfacher? Worst- und Best-Tabellen beider Pläne nutzt das Deck heute nicht. | Belassen: Entscheidung „alles für die Folien“. |
+| Nachprüfung, Muss: Die Zeile zum Ziel des KPI-Gates rechnete 70 % des Plans je Szenario und je Monte-Carlo-Lauf; die Seite und das Deck haben ein Ziel aus dem Plan des Base-Falls. Best verfehlte in der Datei das Gate, auf der Seite nicht. | Zeile entfernt; ein Satz unter den Kennzahlen nennt das eine Ziel und die Szenarien, die es erreichen oder verfehlen (Test für alle drei Szenarien). |
+| Nachprüfung, Soll: Cash-in je Monat nur in Monat 8 geprüft; „ohne Corporate“ und „um einen Monat verschoben“ blieben grün. | Alle 60 Monate, Cash-in und Mieterlöse, in beiden Plänen. |
+| Nachprüfung, Kann: Kopf und Worst-/Best-Wert des Tornados ungeprüft; „–“ für eine Stadt aus Leerzeichen ohne Test; Prüfung „keine eigenen Zeilen“ im Test zu BC-63. | Geprüft; eigener Test zu BC-69. Liste unter „Monte Carlo“ und Zeichensatz ohne Test belassen (nur Darstellung). |
 
 ## Offen aus den Reviews
 

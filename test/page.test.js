@@ -99,11 +99,15 @@ test('no text file contains control characters (a backspace written by a script 
   assert.deepEqual(files.filter((n) => /\r(?!\n)/.test(fs.readFileSync(path.join(root, n), 'utf8'))), []);
 });
 
+test('the page takes its table rows from report.js and defines none of its own (BC-69)', () => {
+  assert.ok(html.includes('<script src="report.js"></script>'));
+  assert.ok(!/\bhead\('|const (CMP|PLAN)_ROWS = \[/.test(html));
+});
+
 test('the business case table has no minus sign before its group rows (BC-63)', () => {
   // The rows of the table are defined in report.js, which the page and the export share (BC-69)
   const src = fs.readFileSync(path.join(__dirname, '..', 'report.js'), 'utf8');
   const heads = [...src.matchAll(/\bhead\('([^']+)'/g)].map((m) => m[1]);
-  assert.ok(!/\bhead\('|const (CMP|PLAN)_ROWS = \[/.test(html), 'the page defines no table rows of its own');
   assert.ok(heads.length >= 4, `found ${heads.length} group rows`);
   const de = loadDE();
   assert.deepEqual(heads.concat(heads.map((h) => de[h] || '')).filter((h) => /^[−-]/.test(h)), []);

@@ -59,8 +59,9 @@ test('the head names the data set, the date, the plan shown and what differs fro
   assert.ok(md.startsWith('# PowerLoop business case: results\n'));
   assert.ok(md.includes('Base case (deck defaults)') && md.includes(DATE));
   assert.match(section(md, '## Settings'), /Changed from the defaults: none\./);
-  const p = PL.clone(PL.DEFAULTS); p.rate = 0.12; p.growth = true;
+  const p = PL.clone(PL.DEFAULTS); p.rate = 0.12; p.growth = true; p.sites[0].city = '  ';
   const other = report(p, 'Team | variant');
+  assert.ok(other.includes('| Frankfurt Hbf | – | 493,000 |'), 'a city of blanks shows as –');
   assert.match(other, /Plan shown on the page: growth/);
   assert.match(section(other, '## Settings'), /Changed from the defaults: .*rate.*growth|growth.*rate/);
   assert.ok(other.includes('Team / variant'), 'a | in the name would break a table');
@@ -128,19 +129,22 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
     const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');
     const key = section(sec, '### Key figures');
     assert.equal(row(key, 'IRR without terminal value')[1], F.irr(PL.irr(R.cf, false) ?? -Infinity));
-    assert.equal(row(key, 'KPI gate target (70 % of plan)')[1], F.num(0.7 * R.gate.plan));
+    // One gate target for all scenarios, from the plan of the base case, as on the page
+    const target = 0.7 * R.gate.plan, met = ['worst', 'base', 'best'].filter((s) => PL.simulate(PL.scenario(p, s)).gate.perDay >= target);
+    assert.deepEqual(met, ['base', 'best']);
+    assert.ok(key.includes(`KPI gate in month 11: target ≥ ${F.num(target)} B2C rentals a day (70 % of the base plan); met in base, best, missed in worst.`), key.split('\n').pop());
     for (const s of ['worst', 'base', 'best']) {
       const t = section(sec, `### Business case table, ${s} case (€ thousand)`);
       assert.deepEqual(row(t, 'Cash flow').slice(0, 5), PL.simulate(PL.scenario(p, s)).cf.map(k), `${s}, growth ${p.growth}`);
     }
     // Cash-in and rental revenue by month, for the bridge to the market model (months 8 to 19)
-    const m8 = cells(section(sec, '### Months (€ thousand)').split('\n').find((l) => l.startsWith('| 8 |')));
-    assert.deepEqual(m8.slice(10), [k(PL.LINES.in.reduce((a, [key]) => a + R.lines[key][7], 0)), k(R.lines.rentals[7])]);
+    const months = section(sec, '### Months (€ thousand)').split('\n').filter((l) => /^\| \d+ \|/.test(l)).map(cells);
+    assert.deepEqual(months.map((c) => c.slice(10)), R.cum.map((_, i) => [k(PL.LINES.in.reduce((a, [key]) => a + R.lines[key][i], 0)), k(R.lines.rentals[i])]));
     const rates = section(sec, '### NPV by discount rate (base case)');
     assert.deepEqual(row(rates, '50 %'), [PL.npvAt(R.cf, 0.5, p.tv), PL.npvAt(R.cf, 0.5, false)].map(RP.eur));
-    const t0 = PL.tornado(p)[0], tor = row(section(sec, '### Tornado (base case)'), t0.label);
-    assert.deepEqual(tor.slice(3, 5), [RP.eur(t0.worst), RP.eur(t0.best)]);
-    assert.equal(tor[1], RP.driverValue(t0, p[t0.key]));
+    const t0 = PL.tornado(p)[0], torSec = section(sec, '### Tornado (base case)'), tor = row(torSec, t0.label);
+    assert.ok(torSec.includes('| Driver | Worst value | Base value | Best value | NPV at worst | NPV at best |'));
+    assert.deepEqual(tor.slice(0, 5), [...[p.ranges[t0.key][0], p[t0.key], p.ranges[t0.key][1]].map((x) => RP.driverValue(t0, x)), RP.eur(t0.worst), RP.eur(t0.best)]);
   }
 });
 
