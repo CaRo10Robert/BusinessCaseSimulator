@@ -26,7 +26,8 @@
     rentals36: ['B2C rentals a day, month 36', (r) => r.perDay[35], 'num'],
     rentals60: ['B2C rentals a day, month 60', (r) => r.perDay[59], 'num'],
     automats: ['Automats at the end of 2031', (r) => r.live[59], 'num'],
-    gate: ['KPI gate: B2C rentals a day in month 11', (r) => r.gate.perDay, 'num']
+    gate: ['KPI gate: B2C rentals a day in month 11', (r) => r.gate.perDay, 'num'],
+    gateTarget: ['KPI gate target (70 % of plan)', (r) => 0.7 * r.gate.plan, 'num']
   };
   const pick = (keys) => keys.map((k) => ROW[k]);
   // Table "Scenarios side by side" of the page
@@ -36,7 +37,7 @@
     ROW.burnPeak, ROW.breakEven, ROW.automats, ROW.rentals60];
   // Key figures of the export: the scenario table and what else the slides quote
   const KEY_ROWS = pick(['npv', 'npv5', 'tv', 'irr', 'irr5', 'payback', 'need', 'trough', 'breakEven', 'burnAvg', 'burnPeak',
-    'cashIn', 'cf', 'margin', 'cover', 'contribution', 'rentals36', 'rentals60', 'automats', 'gate']);
+    'cashIn', 'cf', 'margin', 'cover', 'contribution', 'rentals36', 'rentals60', 'automats', 'gate', 'gateTarget']);
 
   /* Rows of the business case table. Group header rows (cls 'h') fold their item rows on the page; sum is the group's
      total by year. cls: i item, t total, k cash flow, c cumulated, b burn, m memo (not in € thousand). */
@@ -111,7 +112,7 @@
       `- Changed from the defaults: ${changed.length ? changed.join(', ') : 'none'}.`);
     text('### Sites');
     table(['Site', 'City', 'Passengers a day', 'Automats', 'Go-live month', 'Rent per automat a month', 'On'],
-      p.sites.map((s) => [clean(s.name), clean(s.city || '–'), num(s.footfall), num(s.automats), s.live, '€' + num(s.rent), s.on ? 'yes' : 'no']));
+      p.sites.map((s) => [clean(s.name), clean(s.city || '') || '–', num(s.footfall), num(s.automats), s.live, '€' + num(s.rent), s.on ? 'yes' : 'no']));
 
     text('## Unit economics per rental (base case)');
     table(['Step', '€ per rental'], PL.waterfall(p).map((s) => [s.label, FMT.cent(s.v)]));
@@ -139,8 +140,8 @@
     }));
 
     text('### Monte Carlo',
-      `NPV > 0 in ${pct(mc.pPositive)} of ${num(MC_RUNS)} runs. NPV P10 ${eur(mc.npvP[0])}, P50 ${eur(mc.npvP[1])}, P90 ${eur(mc.npvP[2])}.`,
-      `Funding need P10 ${eur(mc.needP[0])}, P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}; with the buffer of ${pct(q.fundBuffer)} on the P90: ${eur(mc.needP[2] * (1 + q.fundBuffer))}.`);
+      `- NPV > 0 in ${pct(mc.pPositive)} of ${num(MC_RUNS)} runs. NPV P10 ${eur(mc.npvP[0])}, P50 ${eur(mc.npvP[1])}, P90 ${eur(mc.npvP[2])}.`,
+      `- Funding need P10 ${eur(mc.needP[0])}, P50 ${eur(mc.needP[1])}, P90 ${eur(mc.needP[2])}; with the buffer of ${pct(q.fundBuffer)} on the P90: ${eur(mc.needP[2] * (1 + q.fundBuffer))}.`);
     text('### NPV distribution of the Monte Carlo');
     const bin = (v) => Math.floor(v / 1e6), lo = bin(Math.min(...mc.npv)), hi = bin(Math.max(...mc.npv));
     const m = (b) => sign(b, `€${Math.abs(b)}m`);
@@ -157,10 +158,11 @@
       table(['€ thousand', '2027', '2028', '2029', '2030', '2031', '5 years'], rows);
     }
 
-    text('### Months (€ thousand)', `Month 1 is January 2027. Cumulated cash flow by scenario and the ${num(MC_RUNS)} Monte Carlo runs around base by percentile; automats and B2C rentals of the base case.`);
-    table(['Month', 'Cash flow, base', 'Cumulated, worst', 'Cumulated, base', 'Cumulated, best', 'Monte Carlo P10', 'Monte Carlo P50', 'Monte Carlo P90', 'Automats live', 'B2C rentals a day'],
+    text('### Months (€ thousand)', `Month 1 is January 2027. Cumulated cash flow by scenario and the ${num(MC_RUNS)} Monte Carlo runs around base by percentile; automats, B2C rentals, cash-in and rental revenue (smartphone and laptop rentals, net) of the base case.`);
+    const cashIn = (i) => PL.LINES.in.reduce((a, [k]) => a + R.lines[k][i], 0);
+    table(['Month', 'Cash flow, base', 'Cumulated, worst', 'Cumulated, base', 'Cumulated, best', 'Monte Carlo P10', 'Monte Carlo P50', 'Monte Carlo P90', 'Automats live', 'B2C rentals a day', 'Cash-in', 'Rental revenue'],
       R.cum.map((_, i) => [i + 1, thousands(R.monthlyCf[i]), ...SCENARIOS.map((s) => thousands(sc[s].cum[i])),
-        ...['p10', 'p50', 'p90'].map((k) => thousands(mc.fan[k][i])), num(R.live[i]), num(R.perDay[i])]));
+        ...['p10', 'p50', 'p90'].map((k) => thousands(mc.fan[k][i])), num(R.live[i]), num(R.perDay[i]), thousands(cashIn(i)), thousands(R.lines.rentals[i])]));
 
     text('### NPV by discount rate (base case)');
     const rates = [...new Set(RATES.concat(q.rate))].sort((a, b) => a - b);
@@ -168,11 +170,11 @@
       rates.map((i) => [pct(i, 1) + (i === q.rate ? ' (set)' : ''), eur(PL.npvAt(R.cf, i, q.tv)), eur(PL.npvAt(R.cf, i, false))]));
 
     text('### Tornado (base case)', `Each driver alone at its worst or best value, all others at base (NPV ${eur(R.npv)}); largest swing first.`);
-    table(['Driver', 'Worst value', 'Best value', 'NPV at worst', 'NPV at best', 'Change at worst', 'Change at best'],
-      tornado.map((t) => [t.label, driverValue(t, t.worstVal), driverValue(t, t.bestVal), eur(t.worst), eur(t.best),
+    table(['Driver', 'Worst value', 'Base value', 'Best value', 'NPV at worst', 'NPV at best', 'Change at worst', 'Change at best'],
+      tornado.map((t) => [t.label, driverValue(t, t.worstVal), driverValue(t, q[t.key]), driverValue(t, t.bestVal), eur(t.worst), eur(t.best),
         (t.worst >= t.base ? '+' : '') + eur(t.worst - t.base), (t.best >= t.base ? '+' : '') + eur(t.best - t.base)]));
   }
 
-  root.PL_REPORT = { SCENARIO_ROWS, PLAN_ROWS, KEY_ROWS, yearRows, markdown, eur, thousands };
+  root.PL_REPORT = { SCENARIO_ROWS, PLAN_ROWS, KEY_ROWS, FMT, yearRows, markdown, eur, thousands, driverValue };
   if (typeof module !== 'undefined') module.exports = root.PL_REPORT;
 })(typeof window !== 'undefined' ? window : globalThis);

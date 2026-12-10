@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 15:53 (Systemuhr).
+Stand: 10.12.2026, 16:03 (Systemuhr).
 
 ## Ziel
 
@@ -86,6 +86,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | 09:51 Nachtrag | Auf die Frage „Hast du alle Entscheidungen und Änderungen im Repo dokumentiert?“ geprüft: Es fehlten die Merges von #8 und #9 und der Hinweis, dass das Deck noch die Zahlen vor BC-66 nennt. Nachgetragen (Nächste Schritte, Punkt 3). |
 | Auftrag | „Kannst du in den Business Case Simulator noch eine Exportfunktion einbauen, damit ich die Ergebnisse von dir in Powerpoint in die Folien einarbeiten lassen kann?“ Auf Rückfrage gewählt: Markdown, alles für die Folien, Englisch wie das Deck. |
 | 15:53 Ergebnis-Export | BC-69: Knopf „Export results“ auf der Ergebnisseite; lädt eine Markdown-Datei mit allen Ergebnissen beider Pläne herunter, immer englisch. Neues Modul `report.js`: die Zeilen der Tabellen „Scenarios side by side“, „Steady against growth“ und der Business-Case-Tabelle sind jetzt nur dort definiert; Seite und Export nehmen sie von dort. Tests: `test/report.test.js` (vorher rot), `test/i18n.html` lädt die Datei im englischen und deutschen Modus herunter (gegen einen Export der Einstellungen statt der Ergebnisse rot). 55 Node-Tests, 39 Browser-Tests, Sprachprüfung 0 Reste von 2.690 Texten, 0 Layoutprobleme. |
+| 16:03 Review Ergebnis-Export | Kein Muss, 2 Soll, 10 Kann, siehe [docs/reviews.md](docs/reviews.md). Ein Test prüft jetzt jeden Abschnitt der Datei in beiden Plänen gegen das Modell (alle 17 Mutationen des Reviews rot); neu in der Datei: Ziel des KPI-Gates, Cash-in und Mieterlöse je Monat, Basiswert im Tornado. 56 Node-Tests, 39 Browser-Tests, Sprachprüfung grün. |
 
 ## Entscheidungen zum Modell
 

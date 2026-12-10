@@ -106,6 +106,44 @@ test('business case tables and months equal the model (BC-69)', () => {
   assert.equal(cells(last)[8], String(PL.simulate(gp).live[59]));
 });
 
+test('every section of the export follows the model, in both plans (BC-69)', () => {
+  const F = RP.FMT;
+  const both = [false, true].map((growth) => {
+    const p = PL.clone(PL.DEFAULTS); p.growth = growth;
+    return { p, R: PL.simulate(p), mc: PL.monteCarlo(p, 1000, 42) };
+  });
+  // Steady against growth: every row, steady first
+  const sg = section(md, '## Steady against growth (base case)');
+  RP.PLAN_ROWS.forEach(([l, v, kind]) => assert.deepEqual(row(sg, l), both.map((x) => F[kind](v(x.R, x.mc))), l));
+  // and against the model itself, not only through the shared rows
+  assert.deepEqual(row(sg, 'Funding need P90 (Monte Carlo)'), both.map((x) => RP.eur(x.mc.needP[2])));
+  assert.deepEqual(row(sg, 'NPV'), both.map((x) => RP.eur(x.R.npv)));
+  // Unit economics and break-even per site, base case
+  const ue = section(md, '## Unit economics per rental (base case)');
+  PL.waterfall(PL.DEFAULTS).forEach((s) => assert.deepEqual(row(ue, s.label), [F.cent(s.v)], s.label));
+  const be = PL.siteBreakEven(PL.DEFAULTS), bet = section(md, '## Break-even per site (base case)');
+  assert.deepEqual(row(bet, 'Frankfurt Hbf').slice(0, 2), [be.rows[0].forecast, be.rows[0].breakEven].map(F.num));
+  assert.deepEqual(row(bet, 'Network incl. founders and overhead').slice(0, 2), [be.network.served, be.network.breakEven].map(F.num));
+  for (const { p, R } of both) {
+    const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');
+    const key = section(sec, '### Key figures');
+    assert.equal(row(key, 'IRR without terminal value')[1], F.irr(PL.irr(R.cf, false) ?? -Infinity));
+    assert.equal(row(key, 'KPI gate target (70 % of plan)')[1], F.num(0.7 * R.gate.plan));
+    for (const s of ['worst', 'base', 'best']) {
+      const t = section(sec, `### Business case table, ${s} case (€ thousand)`);
+      assert.deepEqual(row(t, 'Cash flow').slice(0, 5), PL.simulate(PL.scenario(p, s)).cf.map(k), `${s}, growth ${p.growth}`);
+    }
+    // Cash-in and rental revenue by month, for the bridge to the market model (months 8 to 19)
+    const m8 = cells(section(sec, '### Months (€ thousand)').split('\n').find((l) => l.startsWith('| 8 |')));
+    assert.deepEqual(m8.slice(10), [k(PL.LINES.in.reduce((a, [key]) => a + R.lines[key][7], 0)), k(R.lines.rentals[7])]);
+    const rates = section(sec, '### NPV by discount rate (base case)');
+    assert.deepEqual(row(rates, '50 %'), [PL.npvAt(R.cf, 0.5, p.tv), PL.npvAt(R.cf, 0.5, false)].map(RP.eur));
+    const t0 = PL.tornado(p)[0], tor = row(section(sec, '### Tornado (base case)'), t0.label);
+    assert.deepEqual(tor.slice(3, 5), [RP.eur(t0.worst), RP.eur(t0.best)]);
+    assert.equal(tor[1], RP.driverValue(t0, p[t0.key]));
+  }
+});
+
 test('the tables of the page come from the same rows as the export (BC-69)', () => {
   const R = PL.simulate(PL.clone(PL.DEFAULTS));
   assert.deepEqual(RP.SCENARIO_ROWS.map((r) => r[0]).slice(0, 3), ['NPV', 'NPV, five years only', 'IRR']);

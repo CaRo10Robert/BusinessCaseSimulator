@@ -935,7 +935,7 @@ function table(R) {
 // Export of all results for the slides (BC-69): always English, whatever the language of the page
 $('#expRes').addEventListener('click', () => {
  const date = new Date().toLocaleDateString('en-CA');   // local date, YYYY-MM-DD
- download(`powerloop-results-${slug(cur().name)}-${date}.md`, PL_REPORT.markdown(P, { name: cur().name, date }), 'text/markdown');
+ download(`powerloop-results-${slug(cur().name)}-${date}.md`, PL_REPORT.markdown(P, { name: cur().name, date }), 'text/markdown;charset=utf-8');
 });
 $('#copyTable').addEventListener('click', () => {
  if (!LAST) return;

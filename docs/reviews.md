@@ -133,6 +133,23 @@ Unabhängiger Agent, nur Diff und Anforderungen, mit Ausführen: Node-Tests, Bro
 | Zweite Nachprüfung, Kann: `indexOf` als Umweg. | Zeiger direkt über den Index. |
 | Dritte Nachprüfung (50.000 Zufallstabellen gegen die vorige Fassung, 0 Abweichungen), Kann: „bei gleichem Startmonat in der Reihenfolge der Tabelle“ lässt offen, welche Zeile zählt; es ist die Zeile des Standorts, mit dem die Stadt startet, nicht die erste Zeile der Stadt. | Offen, siehe unten. |
 
+## Review Ergebnis-Export BC-69 (10.12.2026)
+
+Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Browser-Tests, Sprachprüfung, DOM der Seite gegen `main` (Tabellen in beiden Sprachen und zwei Zuständen Byte für Byte gleich), Datei mit Startwerten, einer Variante und sieben Randfällen erzeugt und mit markdown-it gerendert, Abgleich mit dem Text des Decks, 17 Mutationen in einer Kopie. Kein Muss.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: Acht Mutationen blieben grün (Spalten Steady/Growth vertauscht, P90 als P50, Tornado-Spalten vertauscht, NBW je Satz ohne Endwert, Break-even aus der Nachfrage, Wasserfall ohne erste Zeile, Best-Tabelle mit Base-Werten, IKV ohne Endwert fehlt); die Testspalte von BC-69 versprach mehr, als geprüft wurde. | Test „every section of the export follows the model, in both plans“: je Abschnitt eine Stichprobe gegen das Modell (gegen den alten Stand rot). Alle 17 Mutationen jetzt rot; P90 erst nach einem Vergleich direkt mit dem Monte Carlo statt über die gemeinsame Zeile. Testspalte nennt, was geprüft wird. |
+| Soll: Das Ziel des KPI-Gates (70 % des Plans), das das Deck zitiert, fehlte. | Zeile „KPI gate target (70 % of plan)“ in den Kennzahlen. |
+| Kann: Cash-in je Monat fehlte für die Brücke zum Marktmodell (Monate 8–19). | Spalten „Cash-in“ und „Rental revenue“ in der Monatstabelle. |
+| Kann: Tornado ohne Basiswert (Backup-Folie). | Spalte „Base value“. |
+| Kann: Stadt aus Leerzeichen ergab eine leere Zelle. | „–“. |
+| Kann: Dateityp ohne Zeichensatz. | `text/markdown;charset=utf-8`. |
+| Kann: Die zwei Zeilen unter „Monte Carlo“ renderten als ein Absatz. | Als Liste. |
+| Kann: Kein Test merkt, wenn die Seite wieder eigene Tabellenzeilen definiert. | `test/page.test.js` prüft es. |
+| Kann: Geänderte Einstellungen mit internen Schlüsseln, IKV „n/a“ ohne Begründung, Namen nicht gegen Markdown-Formatierung geschützt, Sprachprüfung erkennt nicht, welcher Datensatz exportiert wird. | Belassen: Die Datei ist Quelle für Claude und das Deck; die Node-Tests decken `markdown(p)` mit geänderten Einstellungen ab. |
+| Geht es einfacher? Worst- und Best-Tabellen beider Pläne nutzt das Deck heute nicht. | Belassen: Entscheidung „alles für die Folien“. |
+
 ## Offen aus den Reviews
 
 - Wortlaut von BC-67 bei gleichem Startmonat (Kann aus der dritten Nachprüfung des Growth-Plans): Das Verhalten ist gewollt, der Text sagt nicht, welche Zeile der Tabelle zählt.
