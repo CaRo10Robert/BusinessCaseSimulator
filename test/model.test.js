@@ -500,7 +500,7 @@ test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and
   assert.deepEqual([p.growthAutomats, p.growthRent], [1, 400]);
   // A cluster counts as one site with the sum of its stations and is a city of its own
   const c3 = PL.planSites(p).find((s) => s.name === 'Cluster 3');
-  assert.deepEqual([c3.footfall, c3.automats, c3.rent, c3.net, c3.growth], [300000, 6, 400, 'Cluster 3', true]);
+  assert.deepEqual([c3.footfall, c3.automats, c3.rent, c3.net, c3.growth], [300000, 6, 400, '\u0000cluster 0', true]);
   // Six stations of 50,000 give the same result as the cluster: demand and capacity add up
   const six = PL.clone(p); six.growthClusters = [p.growthClusters[1]];
   for (let k = 0; k < 6; k++) six.sites.push({ name: 'S' + k, city: 'Cluster 3', footfall: 50000, automats: 1, live: 37, rent: 400, on: true, growth: true });
@@ -511,6 +511,27 @@ test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and
   const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
   assert.deepEqual([steady.live[59], growth.live[59]], [5, 5 + 2 + 4 + 6 + 6]);
   assert.ok(growth.cashIn[4] > steady.cashIn[4]);
+});
+
+test('growth clusters: each station has the set automats and rent, each cluster is a network of its own, and growth-only sites never move the go-live (BC-67)', () => {
+  const g = PL.clone(PL.DEFAULTS);
+  g.growth = true; g.growthAutomats = 2; g.growthRent = 600;
+  const c3 = PL.planSites(g).find((s) => s.name === 'Cluster 3');
+  assert.deepEqual([c3.automats, c3.rent, c3.footfall], [12, 600, 300000]);
+  // Rentals per automat: the network of the plan counts its own automats (5 steady, 23 growth)
+  const s = PL.clone(PL.DEFAULTS), d = PL.clone(PL.DEFAULTS);
+  d.growth = true;
+  assert.deepEqual([PL.siteBreakEven(s).network.automats, PL.siteBreakEven(d).network.automats], [5, 23]);
+  // A cluster named like a city stays a city of its own; two clusters of one name are two networks
+  const named = PL.clone(d);
+  named.growthClusters[0].name = 'Frankfurt'; named.growthClusters[1].name = 'Frankfurt';
+  near(PL.simulate(named).npv, PL.simulate(d).npv, 1e-6);
+  // A growth-only site before the go-live neither moves the go-live nor empties the target of the KPI gate
+  const early = PL.clone(d);
+  early.sites[4].live = 5;
+  const r = PL.simulate(early), base = PL.simulate(s);
+  assert.deepEqual([r.goLive, r.gate.plan], [base.goLive, base.gate.plan]);
+  assert.ok(base.gate.plan > 0);
 });
 
 test('growth clusters follow the go-live delay and their settings are bounded (BC-67)', () => {

@@ -137,7 +137,7 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
   assert.deepEqual(row(gbet, 'Cluster 3').slice(0, 2), [gbe.rows.find((r) => r.name === 'Cluster 3').forecast, gbe.rows.find((r) => r.name === 'Cluster 3').breakEven].map(F.num));
   // Settings: the lists with their growth flags
   assert.deepEqual(PL.DEFAULTS.venues.map((v) => row(section(md, '### Event venues'), v.name)), PL.DEFAULTS.venues.map((v) => [String(v.automats), String(v.live), 'yes', 'yes']));
-  assert.deepEqual(row(section(md, '### Sites'), 'Mannheim Hbf').slice(-2), ['yes', 'yes']);
+  assert.deepEqual(['Mannheim Hbf', 'Frankfurt Hbf'].map((n) => row(section(md, '### Sites'), n).slice(-2)), [['yes', 'yes'], ['yes', 'no']]);   // On, Growth only
   assert.deepEqual(PL.DEFAULTS.growthClusters.map((c) => row(section(md, '### Growth clusters'), c.name)), PL.DEFAULTS.growthClusters.map((c) => [String(c.live), F.num(c.stations), F.num(c.footfall)]));
   for (const { p, R } of both) {
     const sec = section(md, p.growth ? '## Growth plan' : '## Steady plan');

@@ -103,7 +103,7 @@
     if (pressed() !== 'growth' || after[0][1] !== npv() || before[0][1] !== npv() || npv() === steady || after[0][0] !== steady) {
       bad.push(`${where} #plans: growth NPV ${before[0][1]} before and ${after[0][1]} after the switch, key figure ${npv()}; steady ${after[0][0]}, was ${steady}; plan ${pressed()}`);
     }
-    collect(doc, 'results growth', out); fit(doc, where + ' growth', bad); eventRow(w, where + ' growth', bad);
+    collect(doc, 'results growth', out); fit(doc, where + ' growth', bad); eventRow(w, where + ' growth', bad); plausRow(w, where + ' growth', bad);
     await go('#settings');
     const tick = doc.querySelector('#f-growth');
     if (!tick.checked) bad.push(`${where} settings: growth tick off after the switch on the results page`);
@@ -145,6 +145,16 @@
     });
   }
 
+  // Rentals per automat (BC-67): the plausibility check divides the served rentals by the automats of the plan shown
+  function plausRow(w, where, bad) {
+    const PL = w.PL, p = PL.clone(PL.DEFAULTS);
+    p.growth = w.document.querySelector('[data-plan][aria-pressed="true"]').dataset.plan === 'growth';
+    const n = PL.siteBreakEven(PL.scenario(p, 'base')).network;
+    const want = Math.round(n.served / n.automats).toLocaleString(w.I18N.LOC);
+    const div = w.document.querySelectorAll('#plaus > div')[1], got = div ? div.textContent.slice(div.querySelector('b').textContent.length).match(/[\d.,]+/) : null;
+    if (!got || got[0] !== want) bad.push(`${where} #plaus: rentals per automat ${got && got[0]}, model ${want}`);
+  }
+
   // Tables of the settings (BC-74): change, refuse, tick, add, remove and reset act on the stored data set and on
   // the mark of the changed card; the data set is back at its defaults afterwards
   async function tables(w, click, where, bad) {
@@ -162,11 +172,21 @@
       const n = stored(k).length;
       await set(`${k}-0-${col}`, 3);
       if (stored(k)[0][col] !== 3 || !changed(k)) fail(`${k}: ${col} 3 stored ${stored(k)[0][col]}, card marked ${changed(k)}`);
+      if (!/class="cg"/.test(w.usesHTML('plans'))) fail(`${k}: change not marked in the summary of the settings`);
+      await set(`${k}-0-name`, 'X');
+      if (stored(k)[0].name !== 'X') fail(`${k}: name not stored`);
+      if (k === 'sites') { await set('sites-0-city', 'Y'); if (stored(k)[0].city !== 'Y') fail('sites: city not stored'); }
+      // The bounds of each column: go-live of venues and clusters after the KPI gate, at most 50 stations a cluster
+      for (const [c, v] of { sites: [['live', 0]], venues: [['live', 11]], growthClusters: [['live', 11], ['stations', 51]] }[k]) {
+        const was = stored(k)[0][c], el = await set(`${k}-0-${c}`, v);
+        if (el.getAttribute('aria-invalid') !== 'true' || stored(k)[0][c] !== was) fail(`${k}: ${c} ${v} not refused`);
+      }
       const no = await set(`${k}-0-${col}`, -1);
       if (no.getAttribute('aria-invalid') !== 'true' || stored(k)[0][col] !== 3) fail(`${k}: ${col} −1 not refused`);
       if (k !== 'growthClusters') {
-        await set(`${k}-1-growth`, false);
-        if (stored(k)[1].growth !== false) fail(`${k}: growth only not stored`);
+        const g = !stored(k)[1].growth;
+        await set(`${k}-1-growth`, g);
+        if (stored(k)[1].growth !== g) fail(`${k}: growth only ${g} not stored`);
       }
       await click(doc.querySelector(`[data-ladd="${k}"]`)); await wait(150);
       if (stored(k).length !== n + 1 || doc.querySelectorAll(`.card[data-ck="${k}"] tbody tr`).length !== n + 1) fail(`${k}: add gives ${stored(k).length} rows`);
@@ -174,6 +194,7 @@
       if (stored(k).length !== n) fail(`${k}: remove gives ${stored(k).length} rows`);
       await click(doc.querySelector(`[data-reset="${k}"]`)); await wait(200);
       if (JSON.stringify(stored(k)) !== JSON.stringify(w.PL.DEFAULTS[k]) || changed(k)) fail(`${k}: reset leaves ${JSON.stringify(stored(k)).slice(0, 80)}, card marked ${changed(k)}`);
+      if (/class="cg"/.test(w.usesHTML('plans'))) fail(`${k}: summary of the settings still marked after reset`);
     }
   }
 
@@ -226,7 +247,7 @@
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     await plans(w, click, lang, bad, out);
     await exported(w, lang, bad);
-    eventRow(w, lang + ' steady', bad);
+    eventRow(w, lang + ' steady', bad); plausRow(w, lang + ' steady', bad);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();

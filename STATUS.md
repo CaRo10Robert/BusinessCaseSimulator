@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 23:16 (Systemuhr).
+Stand: 10.12.2026, 23:25 (Systemuhr).
 
 ## Ziel
 
@@ -122,7 +122,9 @@ Growth-Plan:
 | 22:52 Review Event-Orte | Kein Muss, 3 Soll, 7 Kann, siehe [docs/reviews.md](docs/reviews.md). Soll 3 war eine Frage an Robert: Kalenderjahre ab dem Startjahr ließen schon einen Monat Verzögerung des Go-live den Trichter der Messe um ein Jahr springen (−81 T€). Entschieden: „12 Monate ab Start“. |
 | Auftrag | Robert: „Wir haben die Folgenden Expansions Cluster für die Growth Variante / Monat 8 - Go-Live: Frankfurt / Monat 13 - Cluster Frankfurt 2: Flughafen und Mess / Monat 25 - Cluster Mannheim: Mannheim und SAP Arena / Monat 37 - Cluster 3: 6 Stationen mit jeweils 50.000 / Monat 49 - Cluster 4: 6 Stationen mit jeweils 50.000“. Auf Rückfrage gewählt: Frankfurt 2 in Monat 13, Steady nur Go-live Frankfurt, je Cluster eine Einstellung, Jahre der Event-Orte 12 Monate ab Start. |
 | 23:11 Expansionscluster | BC-67, BC-70 bis BC-72 neu, BC-74 neu: Steady ist der Go-live in Frankfurt (4 Standorte, 5 Automaten). Growth nimmt dazu Flughafen Terminal 1 und 3 und 2 Event-Automaten der Messe in Monat 13, Mannheim (4) und 2 Event-Automaten der SAP Arena in Monat 25, Cluster 3 und 4 mit je 6 Stationen à 50.000 in Monat 37 und 49 (23 Automaten Ende 2031). Standorte und Event-Orte haben ein Häkchen „Nur Growth“; die Cluster stehen in einer eigenen Tabelle; alle drei Tabellen baut eine Funktion. Ohne Rückfrage: Cluster-Stationen mit 1 Automat und 400 € Miete, jeder Cluster eine eigene Stadt. Ergebnisse Base: Steady NBW 2,31 Mio. €, Bedarf 155 T€, Break-even Monat 30, Monte-Carlo 91 %; Growth 7,38 Mio. €, 176 T€, Monat 29, 93 %. Der Ergebnisabschnitt oben zeigt jetzt beide Pläne. Korrekturen aus dem Review: Tests für die Bedienung der Tabellen (mit kaputtem Entfernen rot), Zeile „Event-Pakete je Ort, seine Jahre 1–5“, Quellenverzeichnis mit „geplanten“ Standorten, Bitkom und einem Test für Nummer und Abrufdatum jeder Quelle. 64 Node-Tests, Browser 42/42, Sprachprüfung 0 Reste von 2.737 Texten, 0 Layoutprobleme. |
-| 23:16 Tagesende | Auf Roberts Bitte („Bitte alles dokumentieren, wir sind fertig für heute.“) dokumentiert. Commits 9102ea2 und a4c4c2b liegen nur lokal auf dem Branch `feat/szenario-events-gate`, nicht gepusht: Das unabhängige Review von a4c4c2b lief noch; gepusht wird erst danach. [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) hat noch Titel und Text vom Stand vor den Event-Orten und ist nicht bereit zur Freigabe. |
+| 23:16 Tagesende | Auf Roberts Bitte („Bitte alles dokumentieren, wir sind fertig für heute.“) dokumentiert. Commits 9102ea2 und a4c4c2b lagen nur lokal, nicht gepusht: Das unabhängige Review von a4c4c2b lief noch. |
+| Korrektur | Robert: „Kannst du dann Mergen und alles fertig machen?“ Dabei fiel auf: [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) war schon um 22:28 mit dem Stand 7dc30af gemergt, vor den Event-Orten. Der Eintrag oben („PR #12 … nicht bereit“) war falsch. Ursache: Vor weiteren Commits habe ich den Zustand des PR nicht geprüft. Die Commits 9102ea2, a4c4c2b und dieser Nachtrag kommen deshalb in einen neuen PR vom Branch `feat/expansionscluster`; #12 war ein Merge-Commit, sie setzen ohne Konflikt auf `main` auf. |
+| 23:25 Review Expansionscluster | 1 Muss, 4 Soll, 9 Kann, siehe [docs/reviews.md](docs/reviews.md). Muss: „Rentals per automat“ in den Hinweisen zur Plausibilität teilte durch alle Standorte der Tabelle statt durch die Automaten des Plans (Steady 27 statt 59, Growth 81 statt 39 am Tag). Behoben mit Tests im Modell und im Browser; dazu Tests für die Tabellen der Settings, Export-Text, Netz eines Clusters unabhängig vom Namen, Go-live unabhängig von Growth-Standorten. Ergebnisse unverändert. 65 Node-Tests, Browser 43/43, Sprachprüfung grün. |
 
 ## Entscheidungen zum Modell
 
@@ -137,7 +139,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-0. Für Claude zuerst (offen seit 10.12.2026, 23:16): Befunde des Reviews von a4c4c2b in [docs/reviews.md](docs/reviews.md) eintragen und beheben, jede Korrektur nachprüfen lassen; dann pushen, Titel und Text von [PR #12](https://github.com/CaRo10Robert/BusinessCaseSimulator/pull/12) auf die Expansionscluster bringen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten, Freigabe erbitten mit Merge-Reihenfolge (nur #12).
+0. Für Claude zuerst (offen seit 10.12.2026, 23:16): ~~Befunde des Reviews von a4c4c2b eintragen und beheben~~ (23:25); Korrekturen nachprüfen lassen; dann `feat/expansionscluster` pushen, neuen PR öffnen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten und auf Roberts Auftrag („Kannst du dann Mergen und alles fertig machen?“) mergen.
 1. ~~Entscheidung: Startwert der Passanten je Wachstumsstation.~~ Entschieden am 10.12.2026: 50.000 je Station der Cluster 3 und 4 (vorher 60.000; Median der geplanten Standorte ohne Frankfurt Hbf 44.910).
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (1 Automat und 400 € Miete je Cluster-Station, jeder Cluster eine eigene Stadt) bei Bedarf in den Settings ändern. Die SAP Arena liegt in ihrem ersten Jahr mit 5 Event-Tagen je Automat unter dem Break-even von 5,8 Tagen (Amortisation 79 Monate).
 3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
@@ -149,7 +151,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (64 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (65 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.

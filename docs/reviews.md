@@ -196,6 +196,24 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node- und Browser
 | Kann: Der Test zu BC-73 prüfte Nummer und Abrufdatum nicht. | Erweitert: jede Quelle mit fortlaufender Nummer und Datum (nur Q30 ohne); mit einer Quelle ohne Datum rot; prüft auch mit CRLF. |
 | Kann: Ältere Datensätze im Browser behalten `events` mit der alten Bedeutung (Pakete insgesamt). | Belassen, siehe unten. |
 
+## Review Expansionscluster (10.12.2026, Commit a4c4c2b)
+
+Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node- und Browser-Tests, 33 Mutationen in einer Kopie (22 rot, 11 überlebt), alle Zahlen des Ergebnisabschnitts mit dem Modell nachgerechnet, die Zeile „Vor den Expansionsclustern“ mit der Fassung davor bestätigt. 1 Muss, 4 Soll, 9 Kann.
+
+| Befund | Korrektur |
+| --- | --- |
+| Muss: Die Plausibilitätsprüfung „Rentals per automat“ teilte die bedienten Ausleihen des Plans durch alle eingeschalteten Standorte der Tabelle, ohne Plan und ohne Cluster: Steady zeigte 27 statt 59, Growth 81 statt 39 am Tag. Kein Test sah es. | Das Modell gibt die Automaten des Netzes mit (`network.automats`), die Seite teilt dadurch. Modelltest (5 und 23 Automaten) und Browser-Prüfung in beiden Plänen und Sprachen; mit dem alten Nenner rot mit genau 27/59 und 81/39. |
+| Soll: Export schrieb „Sites of the table only“ und „new stations of the growth plan“. | Steady: die Standorte und Event-Orte ohne „Growth only“, der Go-live in Frankfurt; Growth: alle, dazu die Growth-Cluster. |
+| Soll: Testlücken der Tabellen: Name und Stadt nicht gespeichert, Startmonat der Cluster gegen die falsche Grenze, Stationen gegen die falsche Grenze, Markierung in der Zusammenfassung der Settings — alles blieb grün. | `test/i18n.html` speichert Name und Stadt, prüft je Liste die Grenzen (Standort-Monat 0, Event-Ort- und Cluster-Monat 11, 51 Stationen) und die Markierung in der Zusammenfassung vor und nach dem Zurücksetzen. Mit drei eingebauten Fehlern rot. |
+| Soll: Automaten und Miete der Cluster-Stationen ungetestet. | Modelltest mit 2 Automaten und 600 € Miete je Station. |
+| Soll: Wortlaut in BC-67 widersprüchlich („Monat 13 in beiden Plänen“ und „Steady nur Go-live Frankfurt“). | Satz ergänzt: Die erste Frage betraf den Startmonat (12 oder 13), die zweite die Pläne; Frankfurt 2 startet in Monat 13 und gehört nur zum Growth-Plan. |
+| Kann: Absatz „Ohne Rückfrage festgelegt“ und Hilfe zum Netzwerkeffekt nannten noch Terminals im Steady-Plan und neue Stationen. | Absatz als überholt markiert, Hilfe (englisch und deutsch) neu: mit den Startwerten nur im Growth-Plan in Frankfurt ab Monat 13. |
+| Kann: Ein Cluster mit dem Namen einer Stadt kam in deren Netz; zwei Cluster gleichen Namens teilten eines. | Netz eines Clusters ist seine Position, nicht sein Name; `city` und `on` im Cluster-Objekt entfallen (nirgends gelesen). Test mit zwei Clustern „Frankfurt“; alter Code 7,702 statt 7,384 Mio. €. |
+| Kann: Ein Growth-Standort vor dem Go-live verschob den Go-live; mit Monat 5 hatte das KPI-Gate kein Ziel („no plan“). | Den Go-live bestimmen die Standorte beider Pläne; BC-67 sagt, dass Growth-Standorte nach dem KPI-Gate starten sollen und sonst in der Messung, nicht im Ziel zählen. Test; alter Code Go-live 5 und Ziel 0. |
+| Kann: Häkchen „Growth only“ der Standorte im Test auf den Startwert gesetzt, also ohne Wirkung; Export-Spalte „Growth only“ mit dem Wert von „On“ blieb grün. | Der Test kehrt das Häkchen um; der Export-Test prüft auch Frankfurt Hbf (On ja, Growth only nein). |
+| Kann: Kommentar im Quellen-Test, Kopfkommentar und Cluster ohne Stationen im Skript, Cluster ohne Stationen im Hinweis der Tabelle „Steady against growth“. | Korrigiert. |
+| Kann: Plan-Filter im Skript doppelt zu `planSites`; Hilfe zu Standorten nennt den Pfad `docs/quellen.md`; ein neuer Cluster ohne Personenzahl fällt keinem Test auf; Stationen mindestens 0 statt 1. | Belassen: Das Skript beschreibt die Startwerte nach Art (Standort, Event-Ort, Cluster mit Stationen), `planSites` fasst sie zusammen und verliert die Angaben je Station; der Pfad ist für Leser des Repos richtig; `sanitize` setzt fehlende Werte auf 0; 0 Stationen schaltet einen Cluster ab. |
+
 ## Offen aus den Reviews
 
 - ~~Wortlaut von BC-67 bei gleichem Startmonat.~~ Entfallen am 10.12.2026: Der Growth-Plan verteilt keine Stationen mehr reihum auf die Städte, er hat feste Expansionscluster.

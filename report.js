@@ -140,7 +140,7 @@
 
   function planSection({ q, growth, sc, mc, tornado }, text, table) {
     const R = sc.base;
-    text(growth ? '## Growth plan' : '## Steady plan', growth ? 'Sites of the table plus the new stations of the growth plan.' : 'Sites of the table only.');
+    text(growth ? '## Growth plan' : '## Steady plan', growth ? 'All sites and event venues switched on, the growth-only ones included, plus the growth clusters.' : 'The sites and event venues switched on without the growth-only ones: the go-live in Frankfurt.');
     text('### Key figures');
     table(['', 'Worst', 'Base', 'Best', 'Monte Carlo median (P10 to P90)'], KEY_ROWS.map(([l, v, kind]) => {
       const [lo, med, hi] = mc.q[l], f = FMT[kind];

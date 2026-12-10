@@ -114,7 +114,7 @@
     // Network effect and growth plan (BC-66, BC-67)
     netEffect: H('How much the conversion of a site rises as more automats run in its city: × (1 + e · ln(automats live in the city ÷ automats at its start)). Doubling the automats in a city raises conversion by e · 0.69.',
       'Default 0.05: doubling a city’s automats raises its conversion by about 3.5 % of itself, from 10 % to 10.35 %; worst 0, best 0.1 (decision of 10 Dec 2026). PowerLoop users do not connect to each other, so the effect comes from density only: more places to rent and return.',
-      'Demand at every site in a city that grows: in the steady plan only when a later site opens there, in the growth plan with every new station.'),
+      'Demand at every site of a city when a later site opens there. With the defaults only in the growth plan, in Frankfurt from month 13 (5 → 7 automats); the Mannheim sites start together, and each growth cluster is a city of its own.'),
     growth: H('The plan: steady runs the go-live sites; growth adds the sites and event venues marked “Growth only” and the growth clusters.',
       'Off for the plan in the deck. On to see what expansion is worth and how much more capital it needs. The results page has the same switch beside the scenario buttons.',
       'Every result. The table “Steady against growth” shows both plans side by side.'),

@@ -137,12 +137,13 @@
   const capacity = (p, s) => s.automats * p.banksPerAutomat * p.maxTurns;
   /* Sites of the plan (BC-67): those switched on, the growth-only ones in the growth plan only, which also adds each
      growth cluster as one site with the sum of its stations (demand and capacity add up for stations of one size).
-     net is the network a site belongs to: its city, or the site alone if it has none (BC-66); a cluster is a city of its own. */
+     net is the network a site belongs to: its city, or the site alone if it has none (BC-66); a cluster is a city of its own,
+     whatever its name. */
   function planSites(p) {
     const sites = p.sites.filter((s) => s.on && (p.growth || !s.growth)).map((s, i) => ({ ...s, net: (s.city || '').trim() || '\u0000site ' + i }));
     if (!p.growth) return sites;
-    return sites.concat(p.growthClusters.filter((c) => c.stations > 0).map((c, i) => ({ name: c.name, city: c.name, net: c.name.trim() || '\u0000cluster ' + i,
-      footfall: c.stations * c.footfall, automats: c.stations * p.growthAutomats, live: c.live, rent: p.growthRent, on: true, growth: true })));
+    return sites.concat(p.growthClusters.filter((c) => c.stations > 0).map((c, i) => ({ name: c.name, net: '\u0000cluster ' + i,
+      footfall: c.stations * c.footfall, automats: c.stations * p.growthAutomats, live: c.live, rent: p.growthRent, growth: true })));
   }
 
   /* Network effect (BC-66): conversion × (1 + e · ln(automats live in the city ÷ automats at the city's first go-live)).
@@ -165,7 +166,9 @@
     const u = unitEconomics(p);
     const delay = Math.round(p.delay);
     const sites = planSites(p), net = networkFactors(p, sites, delay);
-    const plannedStart = sites.length ? Math.min(...sites.map((s) => s.live)) : 1;
+    // The go-live is the first start of the sites of both plans; growth-only sites never move it (BC-67)
+    const first = (xs) => (xs.length ? Math.min(...xs.map((s) => s.live)) : null);
+    const plannedStart = first(sites.filter((s) => !s.growth)) ?? first(sites) ?? 1;
     const goLive = plannedStart + delay;
     const f = p.b2bFactor;
     const L = {};
@@ -393,7 +396,7 @@
       const invest = p.automatPrice + p.install + p.banksPerAutomat * u.bankCost;
       const cashCost = s.rent * p.rentFactor + p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.automatPrice / 12 + p.fieldPerAutomat;
       const margin = s.automats ? forecast * u.contribution * DPM / s.automats - cashCost : 0;
-      return { name: s.name, forecast, breakEven: u.contribution > 0 ? fixedDay / u.contribution : Infinity,
+      return { name: s.name, automats: s.automats, forecast, breakEven: u.contribution > 0 ? fixedDay / u.contribution : Infinity,
         demand, fixedDay, perAutomat: s.automats ? forecast / s.automats : 0,
         utilisation: capacity(p, s) > 0 ? forecast / capacity(p, s) : 0, margin, paybackMonths: margin > 0 ? invest / margin : Infinity };
     });
@@ -413,7 +416,7 @@
         paybackMonths: margin > 0 ? p.eventAutomat / margin : Infinity };
     });
     return { rows, contribution: u.contribution, overheadDay, events,
-      network: { fixedDay, served, breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity } };
+      network: { fixedDay, served, automats: rows.reduce((a, r) => a + r.automats, 0), breakEven: u.contribution > 0 ? (fixedDay + overheadDay) / u.contribution : Infinity } };
   }
 
   /* One rule for every number a user enters, typed or pasted: shares 0–1, whole numbers where

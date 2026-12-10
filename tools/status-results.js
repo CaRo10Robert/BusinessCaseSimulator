@@ -2,7 +2,7 @@
 // test/status.test.js fails when STATUS.md no longer matches: after a change of a default, run
 //   node tools/status-results.js --write
 // which replaces the section in STATUS.md, stamped with the system clock. Without --write it prints the section.
-// The fixed texts (the earlier state, the rollout summary) are not checked against anything: change them here by hand.
+// The fixed text (the line on the state before the expansion clusters) is not checked against anything: change it here by hand.
 const fs = require('node:fs');
 const path = require('node:path');
 const PL = require('../model.js');
@@ -77,10 +77,10 @@ function section(stamp) {
   const ev = must(be.events, 'an event venue of the growth plan');
   const months = (x) => (isFinite(x) ? de(x) + ' Monate' : 'nie');
   // Growth starts in the order of the table: one line per go-live month after the launch, with what starts then
-  const starts = [...new Set([...p.sites.filter((x) => x.on && x.growth), ...p.venues.filter((x) => x.on && x.growth), ...p.growthClusters].map((x) => x.live))].sort((x, y) => x - y);
+  const starts = [...new Set([...p.sites.filter((x) => x.on && x.growth), ...p.venues.filter((x) => x.on && x.growth), ...p.growthClusters.filter((x) => x.stations > 0)].map((x) => x.live))].sort((x, y) => x - y);
   const what = (m) => [...p.sites.filter((x) => x.on && x.growth && x.live === m).map((x) => x.name),
     ...p.venues.filter((x) => x.on && x.growth && x.live === m).map((x) => `${x.automats} Event-Automaten ${x.name}`),
-    ...p.growthClusters.filter((x) => x.live === m).map((x) => `${x.name} mit ${x.stations} Stationen à ${de(x.footfall)}`)].join(', ');
+    ...p.growthClusters.filter((x) => x.stations > 0 && x.live === m).map((x) => `${x.name} mit ${x.stations} Stationen à ${de(x.footfall)}`)].join(', ');
   const sets = PL.sanitizeStore(JSON.parse(fs.readFileSync(path.join(ROOT, 'datasets', 'kapazitaet-varianten.json'), 'utf8'))).sets;
   const variants = sets.map((x) => ({ name: x.name[0], r: PL.simulate(x.p), m: PL.monteCarlo(x.p, 1000, 42) }));
   // Before the clusters (22:46): airport, Messe, Mannheim and SAP Arena in the steady plan; here the growth plan without clusters 3 and 4
