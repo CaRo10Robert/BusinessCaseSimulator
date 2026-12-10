@@ -1,7 +1,8 @@
 // The section "Ergebnisse mit den Startwerten" of STATUS.md, computed from the model so no number is typed by hand.
 // test/status.test.js fails when STATUS.md no longer matches: after a change of a default, run
-//   node tools/status-results.js "10.12.2026, 22:08"   (date and time from the clock)
-// and replace the section with the output.
+//   node tools/status-results.js --write
+// which replaces the section in STATUS.md, stamped with the system clock. Without --write it prints the section.
+// The fixed texts (the earlier state, the rollout summary) are not checked against anything: change them here by hand.
 const fs = require('node:fs');
 const path = require('node:path');
 const PL = require('../model.js');
@@ -19,6 +20,19 @@ const german = (t) => {
   if (!DE[t]) throw new Error(`no German text for "${t}" in de.js`);
   return DE[t];
 };
+// The section names sites of the defaults; stop with a clear message instead of a TypeError when one is renamed
+const must = (x, what) => {
+  if (!x || (Array.isArray(x) && !x.length)) throw new Error(`STATUS section: ${what} not in the defaults (adapt tools/status-results.js)`);
+  return x;
+};
+const HEADING = '## Ergebnisse mit den Startwerten\n';
+// Start and end of the section in STATUS.md (text with \n line ends); the end is the next heading or the end of the file
+function locate(status) {
+  const start = status.indexOf(HEADING);
+  if (start < 0) return null;
+  const end = status.indexOf('\n## ', start + 1);
+  return [start, end < 0 ? status.length : end];
+}
 
 const irr = (r) => {
   if (r.irr == null) return '– (kein Vorzeichenwechsel)';
@@ -37,7 +51,7 @@ function section(stamp) {
   const at = (rate) => PL.npvAt(B.cf, rate, p.tv);
   const mc50 = PL.monteCarlo(Object.assign(PL.clone(p), { rate: 0.5 }), 1000, 42);
   const tornado = PL.tornado(p).slice(0, 5).map((t) => `${german(t.label)} (${sign(t.worst - B.npv)} / ${sign(t.best - B.npv)} Mio. €)`).join(', ');
-  const be = PL.siteBreakEven(p), hbf = be.rows.find((r) => r.name === 'Frankfurt Hbf');
+  const be = PL.siteBreakEven(p), hbf = must(be.rows.find((r) => r.name === 'Frankfurt Hbf'), 'Frankfurt Hbf');
   const thin = be.rows.filter((r) => r.forecast >= r.breakEven && r.forecast < 1.3 * r.breakEven)
     .map((r) => `${r.name} (${de(r.forecast)} zu ${de(r.breakEven)}, Amortisation ${de(r.paybackMonths)} Monate)`).join(', ');
   const below = be.rows.filter((r) => r.forecast < r.breakEven).map((r) => r.name).join(', ');
@@ -47,17 +61,16 @@ function section(stamp) {
   const g = PL.clone(p); g.growth = true;
   const gs = three(g), gm = PL.monteCarlo(g, 1000, 42);
   // Cross-checks against the assumptions before BC-70 (10 Dec 2026)
-  const scaled = PL.clone(p), ma = scaled.sites.filter((s) => s.city === 'Mannheim'), people = ma.reduce((a, s) => a + s.footfall, 0);
+  const scaled = PL.clone(p), ma = must(scaled.sites.filter((s) => s.city === 'Mannheim'), 'a site in Mannheim'), people = ma.reduce((a, s) => a + s.footfall, 0);
   ma.forEach((s) => { s.footfall *= 420000 / people; });
   const arrivals = PL.clone(p);
-  arrivals.sites.find((s) => /Terminal 1/.test(s.name)).footfall = 34900;
-  arrivals.sites.find((s) => /Terminal 3/.test(s.name)).footfall = 9500;
+  must(arrivals.sites.find((s) => /Terminal 1/.test(s.name)), 'Airport Terminal 1').footfall = 34900;
+  must(arrivals.sites.find((s) => /Terminal 3/.test(s.name)), 'Airport Terminal 3').footfall = 9500;
   const messeOnly = PL.clone(p); messeOnly.events = [1, 2, 4, 6, 8];
   const npv = (q) => mio(PL.simulate(q).npv);
 
-  return `## Ergebnisse mit den Startwerten
-
-Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), Steady-Plan. Stand ${stamp}, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und ${p.eventAutomats} Event-Automaten für Messe Frankfurt und SAP Arena ab Monat ${p.eventsLive}; Mannheim mit ${ma.length} zentralen Knotenpunkten ab Monat ${ma[0].live}). Erzeugt mit \`node tools/status-results.js\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+  return `${HEADING}
+Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), Steady-Plan. Stand ${stamp}, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und ${p.eventAutomats} Event-Automaten für Messe Frankfurt und SAP Arena ab Monat ${p.eventsLive}; Mannheim mit ${ma.length} zentralen Knotenpunkten ab Monat ${ma[0].live}). Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
@@ -82,5 +95,26 @@ Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), S
 `;
 }
 
-module.exports = { section };
-if (require.main === module) process.stdout.write(section(process.argv[2] || '(Datum, Uhrzeit)'));
+// "10.12.2026, 22:13" from the system clock
+function now() {
+  const d = new Date(), two = (n) => String(n).padStart(2, '0');
+  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+// Replaces the section in STATUS.md, keeping the file's line ends
+function write(stamp) {
+  const file = path.join(ROOT, 'STATUS.md');
+  const raw = fs.readFileSync(file, 'utf8'), nl = raw.includes('\r\n') ? '\r\n' : '\n';
+  const status = raw.replace(/\r\n/g, '\n'), at = locate(status);
+  if (!at) throw new Error('STATUS.md has no section ' + HEADING.trim());
+  const tail = status.slice(at[1]);
+  const text = status.slice(0, at[0]) + section(stamp) + (tail ? '\n' + tail.replace(/^\n+/, '') : '');
+  fs.writeFileSync(file, text.replace(/\n/g, nl));
+}
+
+module.exports = { section, locate };
+if (require.main === module) {
+  const args = process.argv.slice(2), stamp = args.find((a) => a !== '--write') || now();
+  if (args.includes('--write')) write(stamp);
+  else process.stdout.write(section(stamp));
+}

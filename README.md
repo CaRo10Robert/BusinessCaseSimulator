@@ -51,10 +51,14 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 
 - `index.html`: Oberfläche mit den Seiten Results und Settings, Diagramme und Tabellen
 - `model.js`: Rechenmodell, Prüfung von Eingaben und Datensätzen; läuft im Browser und in Node
+- `report.js`: Export der Ergebnisse als Markdown (BC-69); dieselben Tabellenzeilen wie auf der Seite
 - `help.js`: Erklärungen zu jedem Einstellwert
 - `i18n.js`: Sprachwahl; tauscht jeden angezeigten englischen Text gegen seine deutsche Fassung (die Zahlenformate stehen in `index.html`)
 - `de.js`: alle deutschen Texte an einer Stelle (Schlüssel = englischer Text, wie die Seite ihn zeigt)
 - `test/model.test.js`: Tests gegen das Rechenbeispiel der Vorlesung und die Zahlen des Decks
+- `test/report.test.js`: prüft den Export gegen das Modell
+- `test/status.test.js`: prüft, dass der Abschnitt „Ergebnisse mit den Startwerten“ in STATUS.md zum Modell passt
+- `tools/status-results.js`: erzeugt diesen Abschnitt aus dem Modell; `node tools/status-results.js --write` ersetzt ihn in STATUS.md mit Datum und Uhrzeit der Systemuhr
 - `test/page.test.js`: prüft den Quelltext der Seite, die mitgelieferten Datensätze, die deutschen Texte und dass keine Textdatei Steuerzeichen enthält (nur in Node)
 - `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
 - `test/i18n.html`: Sprachprüfung; öffnet die Seite auf Englisch und Deutsch, liest jeden Text beider Seiten, aller Info-Fenster und Tooltips und listet, was im deutschen Modus noch englisch ist; prüft außerdem in beiden Sprachen, ob jede Diagrammbeschriftung in ihr Diagramm passt und jedes Info-Fenster im Fenster bleibt und seinen Knopf nicht verdeckt

@@ -20,7 +20,7 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22:13, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und 2 Event-Automaten für Messe Frankfurt und SAP Arena ab Monat 12; Mannheim mit 4 zentralen Knotenpunkten ab Monat 25). Erzeugt mit `node tools/status-results.js`; `test/status.test.js` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22:19, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und 2 Event-Automaten für Messe Frankfurt und SAP Arena ab Monat 12; Mannheim mit 4 zentralen Knotenpunkten ab Monat 25). Erzeugt mit `node tools/status-results.js --write`; `test/status.test.js` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
@@ -101,6 +101,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22
 | 21:57 Standorte korrigiert | Roberts Einwand „Terminal 3 sollte im Schnitt 52.000 Passagiere am Tag abfertigen“: Ursache war eine andere Zählweise als bei den Bahnhöfen (nur Ankünfte ohne Umsteiger); 52.000 ist die Auslegung, erwartet sind 2027 37.000. Neu nach Roberts Wahl: An- und Abflug ohne Umsteiger plus Bringer und Abholer (+25 %, ACRP), Terminal 1 87.300, Terminal 3 23.700. Mannheim: Hbf 101.100 (DB, Bundestag), Wasserturm 15.890, Paradeplatz 44.910, Neckartor (Haltestelle Abendakademie) 24.450; die SAP Arena bedienen die Event-Automaten. Terminal 3 bleibt unter Mannheim Hbf, das ist belegt. NBW Base 4,96 Mio. €. |
 | Nachprüfung | Kein Muss, kein Soll; Kann übernommen (Quellen, Texte; der Deck-Test prüft die Passagiere des Decks). |
 | 22:08 SAP Arena | Robert: „Die SAP Arena addiert sich zur Messe in Frankfurt“, gewählt „wie die Messe ab Monat 12“: Event-Pakete im Jahr 2, 4, 8, 12, 16 statt 1, 2, 4, 6, 8. Event-Automaten amortisieren sich in 5,5 Monaten. NBW Base 5,25 Mio. €. Der Ergebnisabschnitt oben kommt aus `tools/status-results.js`; `test/status.test.js` meldet, wenn er nicht mehr zum Modell passt. |
+| 22:19 Nachprüfung Skript | Kein Muss. README nennt jetzt Skript, Tests und `report.js`. `node tools/status-results.js --write` ersetzt den Ergebnisabschnitt selbst, mit der Uhrzeit der Systemuhr; fehlt ein erwarteter Standort, bricht das Skript mit klarer Meldung ab. 63 Tests grün. |
 
 ## Entscheidungen zum Modell
 
@@ -124,7 +125,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (61 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (63 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
