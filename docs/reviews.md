@@ -131,7 +131,10 @@ Unabhängiger Agent, nur Diff und Anforderungen, mit Ausführen: Node-Tests, Bro
 | Zweite Nachprüfung, Kann: Gleicher Startmonat nicht beschrieben; „kommt nach allen laufenden an die Reihe“ mehrdeutig. | BC-67: bei gleichem Startmonat Reihenfolge der Tabelle; „reiht sich hinter die laufenden ein“. Testkommentar angepasst. |
 | Zweite Nachprüfung, Kann: Kein Test für „ohne laufende Stadt entfällt die Station“. | Fall mit allen Standorten ab Monat 20: Stationen ab Monat 22. |
 | Zweite Nachprüfung, Kann: `indexOf` als Umweg. | Zeiger direkt über den Index. |
+| Dritte Nachprüfung (50.000 Zufallstabellen gegen die vorige Fassung, 0 Abweichungen), Kann: „bei gleichem Startmonat in der Reihenfolge der Tabelle“ lässt offen, welche Zeile zählt; es ist die Zeile des Standorts, mit dem die Stadt startet, nicht die erste Zeile der Stadt. | Offen, siehe unten. |
 
 ## Offen aus den Reviews
 
-Nichts. Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.
+- Wortlaut von BC-67 bei gleichem Startmonat (Kann aus der dritten Nachprüfung des Growth-Plans): Das Verhalten ist gewollt, der Text sagt nicht, welche Zeile der Tabelle zählt.
+
+Die fachlichen Fragen stehen in [STATUS.md](../STATUS.md) unter „Entscheidungen zum Modell“.
