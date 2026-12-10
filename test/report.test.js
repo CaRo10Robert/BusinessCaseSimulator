@@ -132,7 +132,7 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
     // One gate target for all scenarios, from the plan of the base case, as on the page
     const target = 0.7 * R.gate.plan, met = ['worst', 'base', 'best'].filter((s) => PL.simulate(PL.scenario(p, s)).gate.perDay >= target);
     assert.deepEqual(met, ['base', 'best']);
-    assert.ok(key.includes(`KPI gate in month 11: target ≥ ${F.num(target)} B2C rentals a day (70 % of the base plan); met in base, best, missed in worst.`), key.split('\n').pop());
+    assert.ok(key.includes(`KPI gate in month 11: target ≥ ${F.num(target)} B2C rentals a day (70 % of the base plan); met in base and best; missed in worst.`), key.split('\n').pop());
     for (const s of ['worst', 'base', 'best']) {
       const t = section(sec, `### Business case table, ${s} case (€ thousand)`);
       assert.deepEqual(row(t, 'Cash flow').slice(0, 5), PL.simulate(PL.scenario(p, s)).cf.map(k), `${s}, growth ${p.growth}`);
@@ -146,6 +146,14 @@ test('every section of the export follows the model, in both plans (BC-69)', () 
     assert.ok(torSec.includes('| Driver | Worst value | Base value | Best value | NPV at worst | NPV at best |'));
     assert.deepEqual(tor.slice(0, 5), [...[p.ranges[t0.key][0], p[t0.key], p.ranges[t0.key][1]].map((x) => RP.driverValue(t0, x)), RP.eur(t0.worst), RP.eur(t0.best)]);
   }
+});
+
+test('without a plan the KPI gate says so; the tornado shows the base value of the data set (BC-69)', () => {
+  const p = PL.clone(PL.DEFAULTS); p.convY1 = 0; p.need = 0.025;
+  const sec = section(report(p), '## Steady plan');
+  assert.ok(section(sec, '### Key figures').endsWith('KPI gate in month 11: no plan (no launch site on, or zero conversion).\n'));
+  const t = PL.tornado(p).find((x) => x.key === 'need');
+  assert.equal(row(section(sec, '### Tornado (base case)'), t.label)[1], '2.5 %');
 });
 
 test('the tables of the page come from the same rows as the export (BC-69)', () => {

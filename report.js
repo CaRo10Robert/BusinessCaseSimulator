@@ -138,9 +138,12 @@
       return [l, ...SCENARIOS.map((s) => f(v(sc[s]))), `${f(med)} (${f(lo)} to ${f(hi)})`];
     }));
     // One target for every scenario: 70 % of the base case's plan, as on the page
-    const target = 0.7 * R.gate.plan, met = SCENARIOS.filter((s) => sc[s].gate.perDay >= target), missed = SCENARIOS.filter((s) => !met.includes(s));
+    const target = 0.7 * R.gate.plan;
+    const and = (a) => (a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and '));
+    const met = SCENARIOS.filter((s) => sc[s].gate.perDay >= target), missed = SCENARIOS.filter((s) => !met.includes(s));
+    const outcome = [met.length ? 'met in ' + and(met) : '', missed.length ? 'missed in ' + and(missed) : ''].filter(Boolean).join('; ');
     text(R.gate.plan > 0
-      ? `KPI gate in month 11: target ≥ ${num(target)} B2C rentals a day (70 % of the base plan); ${[met.length ? 'met in ' + met.join(', ') : '', missed.length ? 'missed in ' + missed.join(', ') : ''].filter(Boolean).join(', ')}.`
+      ? `KPI gate in month 11: target ≥ ${num(target)} B2C rentals a day (70 % of the base plan); ${outcome}.`
       : 'KPI gate in month 11: no plan (no launch site on, or zero conversion).');
 
     text('### Monte Carlo',

@@ -152,6 +152,7 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node-Tests, Brows
 | Nachprüfung, Muss: Die Zeile zum Ziel des KPI-Gates rechnete 70 % des Plans je Szenario und je Monte-Carlo-Lauf; die Seite und das Deck haben ein Ziel aus dem Plan des Base-Falls. Best verfehlte in der Datei das Gate, auf der Seite nicht. | Zeile entfernt; ein Satz unter den Kennzahlen nennt das eine Ziel und die Szenarien, die es erreichen oder verfehlen (Test für alle drei Szenarien). |
 | Nachprüfung, Soll: Cash-in je Monat nur in Monat 8 geprüft; „ohne Corporate“ und „um einen Monat verschoben“ blieben grün. | Alle 60 Monate, Cash-in und Mieterlöse, in beiden Plänen. |
 | Nachprüfung, Kann: Kopf und Worst-/Best-Wert des Tornados ungeprüft; „–“ für eine Stadt aus Leerzeichen ohne Test; Prüfung „keine eigenen Zeilen“ im Test zu BC-63. | Geprüft; eigener Test zu BC-69. Liste unter „Monte Carlo“ und Zeichensatz ohne Test belassen (nur Darstellung). |
+| Zweite Nachprüfung, Soll: Der Satz ohne Plan (kein Startstandort, Conversion 0) hatte keinen Test. Kann: Basiswert im Tornado nur mit Startwerten geprüft; Satz „met in base, best, missed in worst“ schwer lesbar. | Test mit Conversion 0 und geändertem Treiber; „met in base and best; missed in worst“. |
 
 ## Offen aus den Reviews
 
