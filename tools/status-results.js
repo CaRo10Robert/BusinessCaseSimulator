@@ -26,12 +26,14 @@ const must = (x, what) => {
   return x;
 };
 const HEADING = '## Ergebnisse mit den Startwerten\n';
-// Start and end of the section in STATUS.md (text with \n line ends); the end is the next heading or the end of the file
+const STAMP = /^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/;
+// Start and end of the section in STATUS.md (text with \n line ends): the heading at the start of a line,
+// up to the line break before the next heading of level 1 or 2 (# or ##), or the end of the file
 function locate(status) {
-  const start = status.indexOf(HEADING);
-  if (start < 0) return null;
-  const end = status.indexOf('\n## ', start + 1);
-  return [start, end < 0 ? status.length : end];
+  const head = new RegExp('^' + HEADING, 'm').exec(status);
+  if (!head) return null;
+  const rest = status.slice(head.index + 1).search(/\n##? /);
+  return [head.index, rest < 0 ? status.length : head.index + 1 + rest];
 }
 
 const irr = (r) => {
@@ -107,14 +109,16 @@ function write(stamp) {
   const raw = fs.readFileSync(file, 'utf8'), nl = raw.includes('\r\n') ? '\r\n' : '\n';
   const status = raw.replace(/\r\n/g, '\n'), at = locate(status);
   if (!at) throw new Error('STATUS.md has no section ' + HEADING.trim());
-  const tail = status.slice(at[1]);
-  const text = status.slice(0, at[0]) + section(stamp) + (tail ? '\n' + tail.replace(/^\n+/, '') : '');
+  // section() ends with a line break; the rest starts with the one before the next heading, so a blank line stays
+  const text = status.slice(0, at[0]) + section(stamp) + status.slice(at[1]);
   fs.writeFileSync(file, text.replace(/\n/g, nl));
 }
 
-module.exports = { section, locate };
+module.exports = { section, locate, STAMP };
+// node tools/status-results.js [--write] ["10.12.2026, 22:13"]; without a stamp the system clock
 if (require.main === module) {
   const args = process.argv.slice(2), stamp = args.find((a) => a !== '--write') || now();
+  if (!STAMP.test(stamp)) throw new Error(`"${stamp}" is no stamp like "10.12.2026, 22:13"`);
   if (args.includes('--write')) write(stamp);
   else process.stdout.write(section(stamp));
 }

@@ -102,6 +102,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22
 | Nachprüfung | Kein Muss, kein Soll; Kann übernommen (Quellen, Texte; der Deck-Test prüft die Passagiere des Decks). |
 | 22:08 SAP Arena | Robert: „Die SAP Arena addiert sich zur Messe in Frankfurt“, gewählt „wie die Messe ab Monat 12“: Event-Pakete im Jahr 2, 4, 8, 12, 16 statt 1, 2, 4, 6, 8. Event-Automaten amortisieren sich in 5,5 Monaten. NBW Base 5,25 Mio. €. Der Ergebnisabschnitt oben kommt aus `tools/status-results.js`; `test/status.test.js` meldet, wenn er nicht mehr zum Modell passt. |
 | 22:19 Nachprüfung Skript | Kein Muss. README nennt jetzt Skript, Tests und `report.js`. `node tools/status-results.js --write` ersetzt den Ergebnisabschnitt selbst, mit der Uhrzeit der Systemuhr; fehlt ein erwarteter Standort, bricht das Skript mit klarer Meldung ab. 63 Tests grün. |
+| 22:23 Nachprüfung dazu | Kein Muss, kein Soll. Drei Kann-Punkte und eine Vereinfachung übernommen: Das Skript findet den Abschnitt nur an seiner Überschrift am Zeilenanfang und hört vor der nächsten Überschrift der Ebene 1 oder 2 auf; ein Zeitstempel in falschem Format (etwa ein Tippfehler wie `--wrte`) bricht ab und macht den Test rot. |
 
 ## Entscheidungen zum Modell
 
