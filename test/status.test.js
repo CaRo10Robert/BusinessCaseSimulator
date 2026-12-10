@@ -10,7 +10,8 @@ test('the results in STATUS.md are those of the model with the defaults (run nod
   const at = locate(status);
   assert.ok(at, 'section in STATUS.md');
   const written = status.slice(...at).trimEnd() + '\n';
-  const stamp = written.match(/Stand (.+?), nach dem Rollout/);
+  // The first stamp of the section, found by its form, not by the words after it, which change with the scenario
+  const stamp = written.match(/Stand (\d\d\.\d\d\.\d{4}, \d\d:\d\d)/);
   assert.ok(stamp && STAMP.test(stamp[1]), 'date and time of the section, like 10.12.2026, 22:13');
   assert.equal(written, section(stamp[1]));
 });

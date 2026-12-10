@@ -107,24 +107,29 @@
       `- Plan shown on the page: ${p.growth ? 'growth' : 'steady'}. The export holds both plans.`,
       `- Discount rate ${pct(p.rate, 1)}, ${p.tv ? 'with' : 'without'} terminal value; B2C prices ${p.vatIncl ? 'include 19 % VAT, cash-in is net of it' : 'treated as net'}; go-live in month ${base.goLive}.`,
       `- Monte Carlo: ${num(MC_RUNS)} runs (seed ${MC_SEED}) around the base case, correlation of drivers ${num(p.mcCorr, 2)}.`,
-      `- Growth plan: ${p.growthPerYear} new stations a year from month ${p.growthStart}, ${p.growthAutomats} automat${p.growthAutomats === 1 ? '' : 's'} and ${num(p.growthFootfall)} passengers a day each, rent ${eur(p.growthRent)} per automat a month, in turn in the cities already live.`,
+      `- Growth plan: the sites and event venues marked growth only, and the growth clusters below; each cluster station with ${p.growthAutomats} automat${p.growthAutomats === 1 ? '' : 's'} and rent ${eur(p.growthRent)} per automat a month.`,
       `- Changed from the defaults: ${changed.length ? changed.join(', ') : 'none'}.`);
     text('### Sites');
-    table(['Site', 'City', 'Passengers a day', 'Automats', 'Go-live month', 'Rent per automat a month', 'On'],
-      p.sites.map((s) => [clean(s.name), clean(s.city || '') || '–', num(s.footfall), num(s.automats), s.live, '€' + num(s.rent), s.on ? 'yes' : 'no']));
+    const yes = (x) => (x ? 'yes' : 'no');
+    table(['Site', 'City', 'Passengers a day', 'Automats', 'Go-live month', 'Rent per automat a month', 'On', 'Growth only'],
+      p.sites.map((s) => [clean(s.name), clean(s.city || '') || '–', num(s.footfall), num(s.automats), s.live, '€' + num(s.rent), yes(s.on), yes(s.growth)]));
+    text('### Event venues');
+    table(['Venue', 'Event automats', 'Go-live month', 'On', 'Growth only'], p.venues.map((v) => [clean(v.name), num(v.automats), v.live, yes(v.on), yes(v.growth)]));
+    text('### Growth clusters');
+    table(['Cluster', 'Go-live month', 'Stations', 'Passengers a day per station'], p.growthClusters.map((c) => [clean(c.name), c.live, num(c.stations), num(c.footfall)]));
 
     text('## Unit economics per rental (base case)');
     table(['Step', '€ per rental'], PL.waterfall(p).map((s) => [s.label, FMT.cent(s.v)]));
     const be = PL.siteBreakEven(p);
-    text('## Break-even per site (base case)', 'Steady state with year-3 footfall and steady conversion; break-even covers the site cost per automat. Event automats: event days in year 3 against the days that cover running cost and depreciation.');
+    text('## Break-even per site (base case)', 'Steady state with year-3 footfall and steady conversion; break-even covers the site cost per automat. Event automats per venue: event days in year 3 against the days that cover running cost and depreciation.');
     table(['Site', 'Served a day', 'Break-even a day', 'Per automat a day', 'Utilisation', 'Payback per automat', 'Unserved a day'],
       be.rows.map((r) => [clean(r.name), num(r.forecast), isFinite(r.breakEven) ? num(r.breakEven) : 'never', num(r.perAutomat), pct(r.utilisation),
         isFinite(r.paybackMonths) ? months(r.paybackMonths) : 'never', num(r.demand - r.forecast)])
         .concat([['Network incl. founders and overhead', num(be.network.served), isFinite(be.network.breakEven) ? num(be.network.breakEven) : 'never', '', '', '', '']])
-        // Event automats (BC-72), as on the page only when there are any
-        .concat(be.events.automats ? [[`Event automats (${be.events.automats}), event days a year each`, num(be.events.plannedDays),
-          isFinite(be.events.breakEvenDays) ? num(be.events.breakEvenDays) : 'never', '', '',
-          isFinite(be.events.paybackMonths) ? months(be.events.paybackMonths) : 'never', '']] : []));
+        // Event automats per venue (BC-72), as on the page
+        .concat(be.events.map((e) => [`Event automats, ${clean(e.name)} (${e.automats}), event days a year each`, num(e.plannedDays),
+          isFinite(e.breakEvenDays) ? num(e.breakEvenDays) : 'never', '', '',
+          isFinite(e.paybackMonths) ? months(e.paybackMonths) : 'never', ''])));
 
     text('## Steady against growth (base case)', 'The Monte Carlo P90 of each plan comes from its own runs around base.');
     table(['', 'Steady', 'Growth'], PLAN_ROWS.map(([l, v, kind]) => [l, ...plans.map((x) => FMT[kind](v(x.sc.base, x.mc)))]));
@@ -135,7 +140,7 @@
 
   function planSection({ q, growth, sc, mc, tornado }, text, table) {
     const R = sc.base;
-    text(growth ? '## Growth plan' : '## Steady plan', growth ? 'Sites of the table plus the new stations of the growth plan.' : 'Sites of the table only.');
+    text(growth ? '## Growth plan' : '## Steady plan', growth ? 'All sites and event venues switched on, the growth-only ones included, plus the growth clusters.' : 'The sites and event venues switched on without the growth-only ones.');
     text('### Key figures');
     table(['', 'Worst', 'Base', 'Best', 'Monte Carlo median (P10 to P90)'], KEY_ROWS.map(([l, v, kind]) => {
       const [lo, med, hi] = mc.q[l], f = FMT[kind];

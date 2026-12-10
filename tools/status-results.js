@@ -2,7 +2,7 @@
 // test/status.test.js fails when STATUS.md no longer matches: after a change of a default, run
 //   node tools/status-results.js --write
 // which replaces the section in STATUS.md, stamped with the system clock. Without --write it prints the section.
-// The fixed texts (the earlier state, the rollout summary) are not checked against anything: change them here by hand.
+// The fixed text (the line on the state before the expansion clusters) is not checked against anything: change it here by hand.
 const fs = require('node:fs');
 const path = require('node:path');
 const PL = require('../model.js');
@@ -46,35 +46,10 @@ const need = (r) => money(r.fundingNeed) + ` (Monat ${r.troughMonth}${r.troughMo
 const breakEven = (r) => (r.breakEvenMonth == null ? 'nicht in 5 Jahren' : 'Monat ' + r.breakEvenMonth);
 const three = (p) => ['worst', 'base', 'best'].map((s) => PL.simulate(s === 'base' ? p : PL.scenario(p, s)));
 
-function section(stamp) {
-  const p = PL.clone(PL.DEFAULTS);
-  const sc = three(p), B = sc[1];
-  const mc = PL.monteCarlo(p, 1000, 42);
-  const at = (rate) => PL.npvAt(B.cf, rate, p.tv);
-  const mc50 = PL.monteCarlo(Object.assign(PL.clone(p), { rate: 0.5 }), 1000, 42);
-  const tornado = PL.tornado(p).slice(0, 5).map((t) => `${german(t.label)} (${sign(t.worst - B.npv)} / ${sign(t.best - B.npv)} Mio. €)`).join(', ');
-  const be = PL.siteBreakEven(p), hbf = must(be.rows.find((r) => r.name === 'Frankfurt Hbf'), 'Frankfurt Hbf');
-  const thin = be.rows.filter((r) => r.forecast >= r.breakEven && r.forecast < 1.3 * r.breakEven)
-    .map((r) => `${r.name} (${de(r.forecast)} zu ${de(r.breakEven)}, Amortisation ${de(r.paybackMonths)} Monate)`).join(', ');
-  const below = be.rows.filter((r) => r.forecast < r.breakEven).map((r) => r.name).join(', ');
-  const ev = be.events;
-  const sets = PL.sanitizeStore(JSON.parse(fs.readFileSync(path.join(ROOT, 'datasets', 'kapazitaet-varianten.json'), 'utf8'))).sets;
-  const variants = sets.map((s) => ({ name: s.name[0], r: PL.simulate(s.p), m: PL.monteCarlo(s.p, 1000, 42) }));
-  const g = PL.clone(p); g.growth = true;
-  const gs = three(g), gm = PL.monteCarlo(g, 1000, 42);
-  // Cross-checks against the assumptions before BC-70 (10 Dec 2026)
-  const scaled = PL.clone(p), ma = must(scaled.sites.filter((s) => s.city === 'Mannheim'), 'a site in Mannheim'), people = ma.reduce((a, s) => a + s.footfall, 0);
-  ma.forEach((s) => { s.footfall *= 420000 / people; });
-  const arrivals = PL.clone(p);
-  must(arrivals.sites.find((s) => /Terminal 1/.test(s.name)), 'Airport Terminal 1').footfall = 34900;
-  must(arrivals.sites.find((s) => /Terminal 3/.test(s.name)), 'Airport Terminal 3').footfall = 9500;
-  const messeOnly = PL.clone(p); messeOnly.events = [1, 2, 4, 6, 8];
-  const npv = (q) => mio(PL.simulate(q).npv);
-
-  return `${HEADING}
-Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), Steady-Plan. Stand ${stamp}, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und ${p.eventAutomats} Event-Automaten für Messe Frankfurt und SAP Arena ab Monat ${p.eventsLive}; Mannheim mit ${ma.length} zentralen Knotenpunkten ab Monat ${ma[0].live}). Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
-
-| Kennzahl | Worst | Base | Best |
+// One table of key figures for a plan: worst, base, best
+function table(sc) {
+  const B = sc[1];
+  return `| Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
 | NBW gesamt | ${sc.map((r) => mio(r.npv)).join(' | ')} |
 | davon 5 Jahre | ${sc.map((r) => mio(r.npv5)).join(' | ')} |
@@ -83,17 +58,55 @@ Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value), S
 | Finanzierungsbedarf (max. negativer kum. CF) | ${sc.map(need).join(' | ')} |
 | Cash-Break-even | ${sc.map(breakEven).join(' | ')} |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | ${de(sc[0].gate.perDay)} | ${de(B.gate.perDay)} (Ziel ≈ ${de(0.7 * B.gate.plan)}) | ${de(sc[2].gate.perDay)} |
+| Automaten Ende 2031 | ${sc.map((r) => de(r.live[59])).join(' | ')} |`;
+}
+const monteCarlo = (m, p) => `P(NBW > 0) = ${pct(m.pPositive)}; NBW P10 ${de(m.npvP[0] / 1e6, 2)} / P50 ${de(m.npvP[1] / 1e6, 2)} / P90 ${de(m.npvP[2] / 1e6, 2)} Mio. €; Finanzierungsbedarf P50 ${tsd(m.needP[1])}, P90 ${tsd(m.needP[2])}, mit ${pct(p.fundBuffer)} Sicherheitszuschlag ${tsd(m.needP[2] * (1 + p.fundBuffer))}`;
 
-- Vorher (Stand 10.12.2026, 07:44; ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte, Events nur Messe ab Monat 8): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und weniger Personen hat; mehr bringen Flughafen und SAP Arena. Gegenproben Base: Mannheimer Knotenpunkte proportional auf 420.000 Personen skaliert ${npv(scaled)}; Flughafen nur Ankünfte (34.900 und 9.500) ${npv(arrivals)}; Events nur Messe (1, 2, 4, 6, 8) ${npv(messeOnly)}.
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = ${de(p.mcCorr, 1)}): P(NBW > 0) = ${pct(mc.pPositive)}. NBW P10 ${de(mc.npvP[0] / 1e6, 2)} / P50 ${de(mc.npvP[1] / 1e6, 2)} / P90 ${de(mc.npvP[2] / 1e6, 2)} Mio. €. Finanzierungsbedarf P50 ${tsd(mc.needP[1])}, P90 ${tsd(mc.needP[2])}, mit ${pct(p.fundBuffer)} Sicherheitszuschlag zu beschaffen ${tsd(mc.needP[2] * (1 + p.fundBuffer))}.
-- NBW Base bei 15 %: ${mio(at(0.15))}; bei 25 %: ${mio(at(0.25))}; bei 50 %: ${mio(at(0.5))} (Monte-Carlo dort ${pct(mc50.pPositive)}). Bei ${pct(p.rate)} stammen ${pct(B.tvPv / B.npv)} des NBW aus dem Endwert.
-- Werbung 2031: ${tsd(B.yearly.ads[4])}, ${pct(B.yearly.ads[4] / B.cashIn[4])} des Cash-in. Event-Pakete 2031: ${tsd(B.yearly.events[4])}.
-- Größte Hebel im Tornado (Worst / Best gegen Base): ${tornado}.
-- Deckungsbeitrag je B2C-Ausleihe: ${de(be.contribution, 2)} €. Frankfurt Hbf: Nachfrage ${de(hbf.demand)}/Tag, bedient ${de(hbf.forecast)}/Tag (Kapazitätsgrenze). Netz-Break-even: ${de(be.network.breakEven)} Ausleihen/Tag, bedient im Base-Fall ${de(be.network.served)}/Tag. Unter dem Break-even: ${below || 'keiner'}. Knapp darüber (weniger als 30 %): ${thin || 'keiner'}.
-- Event-Automaten (BC-72): je Automat ${de(ev.plannedDays)} Event-Tage im Jahr 3, Break-even bei ${de(ev.breakEvenDays, 1)} Tagen im Jahr, Amortisation in ${de(ev.paybackMonths, 1)} Monaten.
-- Monat ${ma[0].live - 1} (Kauf der Mannheimer Stationen): ${tsd(B.monthlyCf[ma[0].live - 2])}.
-- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis ${de(p.adPricePerDay)} €: ${variants.map(({ name, r, m }) => `${name} ${mio(r.npv)} NBW, Bedarf ${money(r.fundingNeed)}, ${r.breakEvenMonth ? 'Break-even Monat ' + r.breakEvenMonth : 'kein Break-even'}, Monte-Carlo ${pct(m.pPositive)}`).join('; ')}.${variants.slice(1).every((v) => v.r.npv < 0) ? ` Liegt die Auslastung auf Benchmark-Niveau (D, E), trägt sich das Geschäft mit ${de(p.adPricePerDay)} € Werbepreis nicht.` : ''}
-- Growth-Plan (BC-67; ${p.growthPerYear} Stationen im Jahr ab Monat ${p.growthStart}, ${gs[1].live[59]} statt ${B.live[59]} Automaten Ende 2031): NBW Worst ${de(gs[0].npv / 1e6, 2)} / Base ${de(gs[1].npv / 1e6, 2)} / Best ${de(gs[2].npv / 1e6, 2)} Mio. €; IKV Base ${pct(gs[1].irr)}; Finanzierungsbedarf Base ${need(gs[1])}, Worst ${money(gs[0].fundingNeed)}; Cash-Break-even ${breakEven(gs[1])}. Monte-Carlo: P(NBW > 0) ${pct(gm.pPositive)}, NBW P10 ${de(gm.npvP[0] / 1e6, 2)} / P50 ${de(gm.npvP[1] / 1e6, 2)} / P90 ${de(gm.npvP[2] / 1e6, 2)} Mio. €, Finanzierungsbedarf P90 ${tsd(gm.needP[2])}. B2C-Ausleihen im Monat 60: ${de(gs[1].perDay[59])} statt ${de(B.perDay[59])} am Tag.
+function section(stamp) {
+  const p = PL.clone(PL.DEFAULTS), g = PL.clone(p);
+  g.growth = true;
+  const ss = three(p), gs = three(g), S = ss[1], G = gs[1];
+  const ms = PL.monteCarlo(p, 1000, 42), mg = PL.monteCarlo(g, 1000, 42);
+  const rates = (r, q) => [0.15, 0.25, 0.5].map((x) => mio(PL.npvAt(r.cf, x, q.tv))).join(' / ');
+  const tornado = (q, B) => PL.tornado(q).slice(0, 3).map((t) => `${german(t.label)} (${sign(t.worst - B.npv)} / ${sign(t.best - B.npv)} Mio. €)`).join(', ');
+  const start = must(p.sites.filter((x) => x.on && !x.growth), 'a go-live site');
+  const be = PL.siteBreakEven(g), hbf = must(be.rows.find((r) => r.name === 'Frankfurt Hbf'), 'Frankfurt Hbf');
+  const thin = be.rows.filter((r) => r.forecast >= r.breakEven && r.forecast < 1.3 * r.breakEven)
+    .map((r) => `${r.name} (${de(r.forecast)} zu ${de(r.breakEven)}, Amortisation ${de(r.paybackMonths)} Monate)`).join(', ');
+  const below = be.rows.filter((r) => r.forecast < r.breakEven).map((r) => r.name).join(', ');
+  const ev = must(be.events, 'an event venue of the growth plan');
+  const months = (x) => (isFinite(x) ? de(x) + ' Monate' : 'nie');
+  // Growth starts in the order of the table: one line per go-live month after the launch, with what starts then
+  const clusters = p.growthClusters.filter((x) => x.stations > 0);
+  const starts = [...new Set([...p.sites.filter((x) => x.on && x.growth), ...p.venues.filter((x) => x.on && x.growth), ...clusters].map((x) => x.live))].sort((x, y) => x - y);
+  const what = (m) => [...p.sites.filter((x) => x.on && x.growth && x.live === m).map((x) => x.name),
+    ...p.venues.filter((x) => x.on && x.growth && x.live === m).map((x) => `${x.automats} Event-Automaten ${x.name}`),
+    ...clusters.filter((x) => x.live === m).map((x) => `${x.name} mit ${x.stations} Stationen à ${de(x.footfall)}`)].join(', ');
+  const sets = PL.sanitizeStore(JSON.parse(fs.readFileSync(path.join(ROOT, 'datasets', 'kapazitaet-varianten.json'), 'utf8'))).sets;
+  const variants = sets.map((x) => ({ name: x.name[0], r: PL.simulate(x.p), m: PL.monteCarlo(x.p, 1000, 42) }));
+  // Before the clusters (22:46): airport, Messe, Mannheim and SAP Arena in the steady plan; here the growth plan without clusters 3 and 4
+  const noClusters = PL.clone(g); noClusters.growthClusters = [];
+
+  return `${HEADING}
+Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value). Stand ${stamp}, Rollout in Clustern (BC-67, BC-70 bis BC-72). Steady ist der Go-live in Frankfurt in Monat ${start[0].live} (${start.length} Standorte, ${de(S.live[start[0].live - 1])} Automaten). Growth hat dazu: ${starts.map((m) => `Monat ${m} ${what(m)}`).join('; ')}. Event-Pakete je Ort ${p.events.join(', ')} im Jahr, gezählt in 12-Monats-Abschnitten ab seinem Start. Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+
+Steady-Plan:
+
+${table(ss)}
+
+Growth-Plan:
+
+${table(gs)}
+
+- Vor den Expansionsclustern (Stand 10.12.2026, 22:46; Flughafen und Messe ab Monat 12, Mannheim mit SAP Arena ab Monat 25 im Steady-Plan, Growth mit 4 Stationen im Jahr): Steady NBW Base 5,07 Mio. €, Growth 8,79 Mio. €. Gegenprobe heute: Growth ohne Cluster 3 und 4 ${mio(PL.simulate(noClusters).npv)}.
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = ${de(p.mcCorr, 1)}): Steady ${monteCarlo(ms, p)}. Growth ${monteCarlo(mg, g)}.
+- NBW Base bei 15 % / 25 % / 50 %: Steady ${rates(S, p)}; Growth ${rates(G, g)}. Bei ${pct(p.rate)} stammen im Steady-Plan ${pct(S.tvPv / S.npv)}, im Growth-Plan ${pct(G.tvPv / G.npv)} des NBW aus dem Endwert.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Steady ${tornado(p, S)}; Growth ${tornado(g, G)}.
+- Growth 2031: Werbung ${tsd(G.yearly.ads[4])} (${pct(G.yearly.ads[4] / G.cashIn[4])} des Cash-in), Event-Pakete ${tsd(G.yearly.events[4])}. B2C-Ausleihen im Monat 60: Growth ${de(G.perDay[59])}, Steady ${de(S.perDay[59])} am Tag.
+- Break-even je Standort im Growth-Plan: Deckungsbeitrag je B2C-Ausleihe ${de(be.contribution, 2)} €. Frankfurt Hbf: Nachfrage ${de(hbf.demand)}/Tag, bedient ${de(hbf.forecast)}/Tag (Kapazitätsgrenze). Netz-Break-even: ${de(be.network.breakEven)} Ausleihen/Tag, bedient ${de(be.network.served)}/Tag. Unter dem Break-even: ${below || 'keiner'}. Knapp darüber (weniger als 30 %): ${thin || 'keiner'}.
+- Event-Automaten (BC-72): Break-even bei ${de(ev[0].breakEvenDays, 1)} Event-Tagen im Jahr je Automat. Geplant in den Monaten 25 bis 36: ${ev.map((e) => `${e.name} ${de(e.plannedDays)} Tage, Amortisation ${months(e.paybackMonths)}`).join('; ')}.
+- Monatlicher Cash-flow im Growth-Plan in den Kaufmonaten: ${starts.map((m) => `Monat ${m - 1} ${tsd(G.monthlyCf[m - 2])}`).join(', ')}.
+- Vergleichsdatensätze (Entscheidung 1, Steady-Plan) mit Werbepreis ${de(p.adPricePerDay)} €: ${variants.map(({ name, r, m }) => `${name} ${mio(r.npv)} NBW, Bedarf ${money(r.fundingNeed)}, ${r.breakEvenMonth ? 'Break-even Monat ' + r.breakEvenMonth : 'kein Break-even'}, Monte-Carlo ${pct(m.pPositive)}`).join('; ')}.
 `;
 }
 

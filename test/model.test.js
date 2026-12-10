@@ -25,65 +25,97 @@ test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a
   near(r.topDown.sam, 10.0e6, 0.05e6);              // deck: SAM about €10.0m
 });
 
-test('default sites: Frankfurt at go-live, airport terminals 1 and 3 after the gate, four Mannheim nodes in month 25 (BC-70)', () => {
+test('default sites: Frankfurt at go-live, airport terminals 1 and 3 in month 13 and four Mannheim nodes in month 25 only in the growth plan (BC-70)', () => {
   const at = (m) => PL.DEFAULTS.sites.filter((s) => s.on && s.live === m);
-  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.automats]), [['Frankfurt Hbf', 'Frankfurt', 2], ['Frankfurt Hauptwache', 'Frankfurt', 1],
-    ['Frankfurt Konstablerwache', 'Frankfurt', 1], ['MyZeil mall', 'Frankfurt', 1]]);
-  assert.deepEqual(at(12).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent]),
-    [['Frankfurt Airport Terminal 1', 'Frankfurt', 87300, 1, 1000], ['Frankfurt Airport Terminal 3', 'Frankfurt', 23700, 1, 1000]]);
-  assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent]), [['Mannheim Hbf', 'Mannheim', 101100, 1, 500],
-    ['Mannheim Wasserturm', 'Mannheim', 15890, 1, 400], ['Mannheim Paradeplatz', 'Mannheim', 44910, 1, 400],
-    ['Mannheim Neckartor (stop Abendakademie)', 'Mannheim', 24450, 1, 400]]);
+  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.automats, s.growth]), [['Frankfurt Hbf', 'Frankfurt', 2, false], ['Frankfurt Hauptwache', 'Frankfurt', 1, false],
+    ['Frankfurt Konstablerwache', 'Frankfurt', 1, false], ['MyZeil mall', 'Frankfurt', 1, false]]);
+  assert.deepEqual(at(13).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]),
+    [['Frankfurt Airport Terminal 1', 'Frankfurt', 87300, 1, 1000, true], ['Frankfurt Airport Terminal 3', 'Frankfurt', 23700, 1, 1000, true]]);
+  assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]), [['Mannheim Hbf', 'Mannheim', 101100, 1, 500, true],
+    ['Mannheim Wasserturm', 'Mannheim', 15890, 1, 400, true], ['Mannheim Paradeplatz', 'Mannheim', 44910, 1, 400, true],
+    ['Mannheim Neckartor (stop Abendakademie)', 'Mannheim', 24450, 1, 400, true]]);
   assert.equal(PL.DEFAULTS.sites.length, 10);
-  const R = PL.simulate(PL.clone(PL.DEFAULTS));
-  assert.deepEqual([R.goLive, R.live[10], R.live[11], R.live[23], R.live[24]], [8, 5, 7, 7, 11]);
-  // The KPI gate plans only the Frankfurt launch sites
-  near(R.gate.plan, at(8).reduce((a, s) => a + s.footfall * PL.funnel(PL.DEFAULTS) * PL.DEFAULTS.convY1, 0), 1e-9);
+  const g = PL.clone(PL.DEFAULTS); g.growth = true;
+  const S = PL.simulate(PL.clone(PL.DEFAULTS)), G = PL.simulate(g);
+  assert.deepEqual([S.goLive, S.live[11], S.live[12], S.live[24]], [8, 5, 5, 5]);
+  assert.deepEqual([G.goLive, G.live[11], G.live[12], G.live[23], G.live[24]], [8, 5, 7, 7, 11]);
+  // The KPI gate plans only the Frankfurt launch sites, in both plans
+  near(S.gate.plan, at(8).reduce((a, s) => a + s.footfall * PL.funnel(PL.DEFAULTS) * PL.DEFAULTS.convY1, 0), 1e-9);
+  assert.equal(G.gate.plan, S.gate.plan);
 });
 
-test('events run on their own automats from month 12: bought in month 11, revenue and cost per automat, running cost (BC-71)', () => {
+test('event venues: own event automats bought a month before the start, packages in 12-month steps from the start, by default only in the growth plan (BC-71)', () => {
   const p = PL.clone(PL.DEFAULTS);
-  assert.deepEqual([p.eventAutomats, p.eventsLive], [2, 12]);
-  assert.deepEqual(p.events, [2, 4, 8, 12, 16]);   // Messe Frankfurt 1, 2, 4, 6, 8 plus SAP Arena the same
+  assert.deepEqual(p.venues, [{ name: 'Messe Frankfurt', automats: 2, live: 13, on: true, growth: true }, { name: 'SAP Arena Mannheim', automats: 2, live: 25, on: true, growth: true }]);
+  assert.deepEqual(p.events, [1, 2, 4, 6, 8]);   // the deck funnel, per venue
+  // Steady has no event venue: no event revenue, cost or event automat
+  const S = PL.simulate(p);
+  assert.ok(S.lines.events.every((x) => x === 0) && S.lines.eventOps.every((x) => x === 0));
+  p.growth = true;
   const R = PL.simulate(p), none = PL.clone(p);
-  none.eventAutomats = 0;
+  none.venues = [];
   const R0 = PL.simulate(none);
-  // Stationary automats never serve events: no event automat, no event revenue or cost
-  assert.ok(R0.lines.events.every((x) => x === 0) && R0.lines.eventOps.every((x) => x === 0));
-  // Both event automats are bought in month 11, nothing else changes in the investment
-  assert.deepEqual(R.lines.automats.map((x, i) => x - R0.lines.automats[i]), R.lines.automats.map((_, i) => (i === 10 ? 2 * p.eventAutomat : 0)));
-  assert.ok(R.lines.events.slice(0, 11).every((x) => x === 0), 'no event before month 12');
+  // Messe buys its two event automats in month 12, SAP Arena in month 24; nothing else changes in the investment
+  assert.deepEqual(R.lines.automats.map((x, i) => x - R0.lines.automats[i]), R.lines.automats.map((_, i) => (i === 11 || i === 23 ? 2 * p.eventAutomat : 0)));
+  assert.ok(R.lines.events.slice(0, 12).every((x) => x === 0), 'no event before month 13');
   const run = p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12;   // a month, per event automat
-  // Year 1: its only active month is 12, so the one event of year 1 falls there; price and cost per automat
-  near(R.lines.events[11], p.events[0] * p.eventDays * p.eventPricePerDay * 2, 1e-9);
-  near(R.lines.eventOps[11], p.events[0] * p.eventDays * p.eventCostPerDay * 2 + 2 * run, 1e-9);
-  near(R.yearly.events[1], p.events[1] * p.eventDays * p.eventPricePerDay * 2, 1e-6);
-  near(R.yearly.eventOps[1], p.events[1] * p.eventDays * p.eventCostPerDay * 2 + 24 * run, 1e-6);
-  // Events start at the earliest after the KPI gate in month 11
-  assert.equal(PL.sanitize({ version: 1, eventsLive: 5 }).eventsLive, 12);
-  assert.equal(PL.sanitize({ version: 1, eventAutomats: 2.6 }).eventAutomats, 3);
-  assert.equal(PL.sanitize({ version: 1, eventsLive: 12.4 }).eventsLive, 12);   // a whole month, or the purchase never happens
+  const rev = (n) => n * p.eventDays * p.eventPricePerDay * 2;                               // n events on 2 automats
+  const cost = (n, months) => n * p.eventDays * p.eventCostPerDay * 2 + 2 * months * run;
+  // A twelfth of the year's packages each month: Messe months 13–24 are its first year (1 event), 25–36 its second
+  near(R.lines.events[12], rev(1 / 12), 1e-9);
+  near(R.lines.eventOps[12], cost(1 / 12, 1), 1e-9);
+  near(R.yearly.events[1], rev(1), 1e-6);
+  near(R.yearly.eventOps[1], cost(1, 12), 1e-6);
+  // Year 3 (months 25–36): Messe 2, SAP Arena 1 in its first year; year 5: Messe 6, SAP Arena 4
+  near(R.yearly.events[2], rev(2) + rev(1), 1e-6);
+  near(R.yearly.eventOps[2], cost(2, 12) + cost(1, 12), 1e-6);
+  near(R.yearly.events[4], rev(6) + rev(4), 1e-6);
+  // A venue switched off, without automats, or only in growth while steady runs has neither events nor cost
+  const off = PL.clone(p); off.venues[1].on = false;
+  const zero = PL.clone(p); zero.venues[1].automats = 0;
+  for (const q of [off, zero]) near(PL.simulate(q).yearly.eventOps[2], cost(2, 12), 1e-6);
+  const both = PL.clone(PL.DEFAULTS); both.venues[0].growth = false;   // Messe in both plans
+  near(PL.simulate(both).yearly.events[1], rev(1), 1e-6);
+  // A go-live delay moves start and purchase, and the year steps with them: no jump for one month
+  const d = PL.clone(p); d.delay = 1;
+  const Rd = PL.simulate(d);
+  assert.equal(Rd.lines.automats[12] - PL.simulate(Object.assign(PL.clone(d), { venues: [] })).lines.automats[12], 2 * p.eventAutomat);
+  near(Rd.lines.events[13], rev(1 / 12), 1e-9);
+  near(Rd.yearly.events[1], rev(11 / 12), 1e-6);
+  // Venues start at the earliest after the KPI gate in month 11, in whole months, or the purchase never happens
+  assert.deepEqual(PL.sanitize({ version: 1, venues: [{ name: 'X', automats: 2.6, live: 5, growth: 'yes' }, { name: 'Y', live: 12.4, on: false, growth: true }, null] }).venues,
+    [{ name: 'X', automats: 3, live: 12, on: true, growth: false }, { name: 'Y', automats: 1, live: 12, on: false, growth: true }]);
 });
 
-test('event automat break-even: days a year to cover running cost and depreciation, planned days in year 3, payback (BC-72)', () => {
-  const p = PL.clone(PL.DEFAULTS), e = PL.siteBreakEven(p).events;
+test('event automat break-even per venue: days a year to cover running cost and depreciation, planned days in months 25 to 36, payback (BC-72)', () => {
+  const p = PL.clone(PL.DEFAULTS);
+  assert.deepEqual(PL.siteBreakEven(p).events, []);   // steady: no event venue
+  p.growth = true;
+  const ev = PL.siteBreakEven(p).events;
   const day = p.eventPricePerDay - p.eventCostPerDay;                                       // €350
   const runYear = 12 * (p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12);
-  assert.equal(e.automats, 2);
-  near(e.breakEvenDays, (runYear + p.eventAutomat / p.automatLife) / day, 1e-9);          // about 5.8 days a year
-  assert.equal(e.plannedDays, p.events[2] * p.eventDays * p.b2bFactor);                   // 40 days in year 3 (Messe and SAP Arena)
-  near(e.paybackMonths, p.eventAutomat / ((e.plannedDays * day - runYear) / 12), 1e-9);   // about 5.5 months
+  assert.deepEqual(ev.map((e) => [e.name, e.automats]), [['Messe Frankfurt', 2], ['SAP Arena Mannheim', 2]]);
+  for (const e of ev) near(e.breakEvenDays, (runYear + p.eventAutomat / p.automatLife) / day, 1e-9);   // about 5.8 days a year
+  // Months 25–36 are the Messe's second year (2 events) and the first of SAP Arena (1 event), 5 days each
+  assert.deepEqual(ev.map((e) => e.plannedDays), [10, 5]);
+  ev.forEach((e) => near(e.paybackMonths, p.eventAutomat / ((e.plannedDays * day - runYear) / 12), 1e-9));
   const q = PL.clone(p); q.eventPricePerDay = q.eventCostPerDay;
-  assert.deepEqual([PL.siteBreakEven(q).events.breakEvenDays, PL.siteBreakEven(q).events.paybackMonths], [Infinity, Infinity]);
-  // The B2B factor scales the planned days; the row counts the automats of the data set
-  const half = PL.clone(p); half.b2bFactor = 0.5; half.eventAutomats = 3;
-  assert.deepEqual([PL.siteBreakEven(half).events.plannedDays, PL.siteBreakEven(half).events.automats], [20, 3]);
-  // No event in year 3 without event automats or with a start after month 36
-  const none = PL.clone(p); none.eventAutomats = 0;
-  const late = PL.clone(p); late.eventsLive = 37;
-  const delayed = PL.clone(p); delayed.eventsLive = 34; delayed.delay = 4;                 // starts in month 38
-  assert.deepEqual([none, late, delayed].map((x) => PL.siteBreakEven(x).events.plannedDays), [0, 0, 0]);
+  assert.ok(PL.siteBreakEven(q).events.every((e) => e.breakEvenDays === Infinity && e.paybackMonths === Infinity));
+  // The B2B factor scales the planned days; the row counts the automats of the venue
+  const half = PL.clone(p); half.b2bFactor = 0.5; half.venues[0].automats = 3;
+  assert.deepEqual(PL.siteBreakEven(half).events.map((e) => [e.plannedDays, e.automats]), [[5, 3], [2.5, 2]]);
+  // A start within months 25–36 counts only its months there; none after month 36, go-live delay included
+  const mid = PL.clone(p); mid.venues = [{ name: 'Mid', automats: 2, live: 31, on: true, growth: false }];
+  near(PL.siteBreakEven(mid).events[0].plannedDays, 6 / 12 * 5, 1e-9);
+  const off = PL.clone(p); off.venues[0].on = false; off.venues[1].automats = 0;
+  assert.deepEqual(PL.siteBreakEven(off).events, []);
+  const late = PL.clone(p); late.venues = [{ name: 'Late', automats: 2, live: 37, on: true, growth: false }];
+  const delayed = PL.clone(p); delayed.venues = [{ name: 'Delayed', automats: 2, live: 34, on: true, growth: false }]; delayed.delay = 4;   // starts in month 38
+  assert.deepEqual([late, delayed].map((x) => PL.siteBreakEven(x).events[0].plannedDays), [0, 0]);
   assert.deepEqual([late, delayed].map((x) => PL.simulate(x).yearly.events[2]), [0, 0]);
+  // The site rows follow the plan: steady the go-live in Frankfurt, growth adds the clusters as one row each
+  assert.deepEqual(PL.siteBreakEven(PL.DEFAULTS).rows.map((r) => r.name), ['Frankfurt Hbf', 'Frankfurt Hauptwache', 'Frankfurt Konstablerwache', 'MyZeil mall']);
+  assert.deepEqual(PL.siteBreakEven(p).rows.map((r) => r.name).slice(-3), ['Mannheim Neckartor (stop Abendakademie)', 'Cluster 3', 'Cluster 4']);
 });
 
 test('lecture slide 13: cash flow -350 … 3000 has max. negative cumulated cash flow -2800', () => {
@@ -251,8 +283,8 @@ test('pasted values of the wrong type fall back to the default', () => {
 test('changes lists the settings that differ from the defaults', () => {
   const p = PL.clone(PL.DEFAULTS);
   assert.deepEqual(PL.changes(p), []);
-  p.priceS = 6; p.events[2] = 9; p.sites[0].rent = 900; p.ranges.need[1] = 0.05; p.tv = false;
-  assert.deepEqual(PL.changes(p).sort(), ['events', 'priceS', 'ranges.need', 'sites', 'tv']);
+  p.priceS = 6; p.events[2] = 9; p.sites[0].rent = 900; p.venues[1].live = 30; p.ranges.need[1] = 0.05; p.tv = false;
+  assert.deepEqual(PL.changes(p).sort(), ['events', 'priceS', 'ranges.need', 'sites', 'tv', 'venues']);
   assert.deepEqual(PL.changes(PL.sanitize(JSON.parse(JSON.stringify(PL.DEFAULTS)))), []);
 });
 
@@ -340,11 +372,12 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   assert.deepEqual(p.mcRanges, p.ranges);
   assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
   const m = PL.monteCarlo(p, 1000, 42);
-  // Values since BC-70/71 (new rollout, events of Messe Frankfurt and SAP Arena after the KPI gate; before the SAP
-  // Arena: 0.964, 1029163, 4612554, 8637702; before BC-70: 0.964, 1355701, 6147437, 11632014; before BC-66: 0.954,
-  // 1097252, 6015800, 12050750)
-  assert.equal(m.pPositive, 0.975);
-  assert.deepEqual(m.npvP.map(Math.round), [1252008, 4905394, 8969446]);
+  // Values since the expansion clusters of 10 Dec 2026, night (steady is the go-live in Frankfurt only; before, with the
+  // airport, Mannheim and both event venues in steady: 0.964, 1041194, 4651728, 8738373; with SAP Arena on the Messe
+  // automats: 0.975, 1252008, 4905394, 8969446; before the SAP Arena: 0.964, 1029163, 4612554, 8637702; before BC-70:
+  // 0.964, 1355701, 6147437, 11632014; before BC-66: 0.954, 1097252, 6015800, 12050750)
+  assert.equal(m.pPositive, 0.912);
+  assert.deepEqual(m.npvP.map(Math.round), [93839, 2068859, 4286988]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
   const q = PL.clone(p);
   q.mcRanges.need = [0.019, 0.021];
@@ -456,49 +489,65 @@ test('sites keep their city; sets saved without one take it from the default sit
   assert.deepEqual(PL.changes(PL.sanitize(PL.clone(PL.DEFAULTS))), []);
 });
 
-test('growth plan: four stations a year from January 2028 in the cities already live (BC-67)', () => {
+test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and 4 in months 37 and 49; steady is the go-live in Frankfurt (BC-67)', () => {
   const p = PL.clone(PL.DEFAULTS);
   assert.equal(p.growth, false);
-  assert.deepEqual(PL.planSites(p).map(({ net, ...s }) => s), p.sites.filter((s) => s.on));
+  const plan = (q) => PL.planSites(q).map((s) => [s.name, s.live]);
+  assert.deepEqual(plan(p), [['Frankfurt Hbf', 8], ['Frankfurt Hauptwache', 8], ['Frankfurt Konstablerwache', 8], ['MyZeil mall', 8]]);
   p.growth = true;
-  const g = PL.planSites(p).filter((s) => s.growth);
-  assert.deepEqual(g.map((s) => s.live), Array.from({ length: 16 }, (_, k) => 13 + 3 * k));   // 4 a year, 2028–2031
-  for (const s of g) {
-    assert.deepEqual([s.automats, s.footfall, s.rent], [1, 60000, 400]);
-    const live = p.sites.filter((x) => x.on && x.live <= s.live).map((x) => x.city);
-    assert.ok(live.includes(s.net), `${s.name} in ${s.net}, month ${s.live}`);
-  }
-  // In turn: only Frankfurt runs until Mannheim joins in month 25, which is served next (BC-70)
-  assert.deepEqual(g.map((s) => s.net).slice(0, 8), ['Frankfurt', 'Frankfurt', 'Frankfurt', 'Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim', 'Frankfurt']);
-  // Two cities starting in the same month: the order of the rows decides who is first, the turn holds either way
-  const tie = PL.clone(p); tie.sites.forEach((x) => { if (x.city === 'Mannheim') x.live = 8; });
-  const nets = (q) => PL.planSites(q).filter((s) => s.growth).map((s) => s.net).slice(0, 4);
-  assert.deepEqual(nets(tie), ['Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim']);
-  tie.sites.reverse();
-  assert.deepEqual(nets(tie), ['Mannheim', 'Frankfurt', 'Mannheim', 'Frankfurt']);
-  // No city live yet: the station due then is left out
-  const later = PL.clone(p); later.sites.forEach((x) => { x.live = 20; });
-  assert.deepEqual(PL.planSites(later).filter((s) => s.growth).map((s) => s.live).slice(0, 3), [22, 25, 28]);
-  // A site without a city stays a network of its own: no new station joins it
-  const lone = PL.clone(p); lone.sites[5].city = '';
-  assert.ok(PL.planSites(lone).filter((s) => s.growth).every((s) => !s.net.startsWith('\u0000')));
+  assert.deepEqual(plan(p).map(([, live]) => live), [8, 8, 8, 8, 13, 13, 25, 25, 25, 25, 37, 49]);
+  assert.deepEqual(p.growthClusters, [{ name: 'Cluster 3', live: 37, stations: 6, footfall: 50000 }, { name: 'Cluster 4', live: 49, stations: 6, footfall: 50000 }]);
+  assert.deepEqual([p.growthAutomats, p.growthRent], [1, 400]);
+  // A cluster counts as one site with the sum of its stations and is a city of its own
+  const c3 = PL.planSites(p).find((s) => s.name === 'Cluster 3');
+  assert.deepEqual([c3.footfall, c3.automats, c3.rent, c3.net, c3.growth], [300000, 6, 400, '\u0000cluster 0', true]);
+  // Six stations of 50,000 give the same result as the cluster: demand and capacity add up
+  const six = PL.clone(p); six.growthClusters = [p.growthClusters[1]];
+  for (let k = 0; k < 6; k++) six.sites.push({ name: 'S' + k, city: 'Cluster 3', footfall: 50000, automats: 1, live: 37, rent: 400, on: true, growth: true });
+  near(PL.simulate(six).npv, PL.simulate(p).npv, 1e-6);
+  // A cluster without stations adds nothing
+  const empty = PL.clone(p); empty.growthClusters[1].stations = 0;
+  assert.deepEqual(plan(empty).map(([n]) => n).slice(-1), ['Cluster 3']);
   const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
-  assert.equal(growth.live[59], steady.live[59] + 16);
+  assert.deepEqual([steady.live[59], growth.live[59]], [5, 5 + 2 + 4 + 6 + 6]);
   assert.ok(growth.cashIn[4] > steady.cashIn[4]);
 });
 
-test('growth plan follows the go-live delay and its settings are bounded (BC-67)', () => {
-  const p = PL.clone(PL.DEFAULTS); p.delay = 2;
-  const q = PL.clone(p); q.growth = true;
-  const a = PL.simulate(p).live, b = PL.simulate(q).live;
-  assert.equal(b.findIndex((x, i) => x !== a[i]) + 1, 15);   // January 2028 plus 2 months
-  assert.ok(Number.isNaN(PL.bound('growthPerYear', 13)) && PL.bound('growthPerYear', 12) === 12);
-  assert.ok(Number.isNaN(PL.bound('growthStart', 11)) && PL.bound('growthStart', 12) === 12, 'new stations only after the KPI gate');
-  // The gate target counts the planned sites only, also when they start with the first new station
-  const all13 = PL.clone(PL.DEFAULTS); all13.sites.forEach((x) => { x.live = 13; });
-  const g13 = PL.clone(all13); g13.growth = true;
-  assert.equal(PL.simulate(g13).gate.plan, PL.simulate(all13).gate.plan);
-  const s = PL.sanitize({ version: 1, growth: 'yes', growthPerYear: 100, growthStart: 25 });
-  assert.deepEqual([s.growth, s.growthPerYear, s.growthStart], [false, 4, 25]);
+test('growth clusters: each station has the set automats and rent, each cluster is a network of its own, and growth-only sites never move the go-live (BC-67)', () => {
+  const g = PL.clone(PL.DEFAULTS);
+  g.growth = true; g.growthAutomats = 2; g.growthRent = 600;
+  const c3 = PL.planSites(g).find((s) => s.name === 'Cluster 3');
+  assert.deepEqual([c3.automats, c3.rent, c3.footfall], [12, 600, 300000]);
+  // Rentals per automat: the network of the plan counts its own automats (5 steady, 23 growth)
+  const s = PL.clone(PL.DEFAULTS), d = PL.clone(PL.DEFAULTS);
+  d.growth = true;
+  assert.deepEqual([PL.siteBreakEven(s).network.automats, PL.siteBreakEven(d).network.automats], [5, 23]);
+  // A cluster named like a city stays a city of its own; two clusters of one name are two networks
+  const named = PL.clone(d);
+  named.growthClusters[0].name = 'Frankfurt'; named.growthClusters[1].name = 'Frankfurt';
+  near(PL.simulate(named).npv, PL.simulate(d).npv, 1e-6);
+  // A growth-only site before the go-live neither moves the go-live nor empties the target of the KPI gate
+  const early = PL.clone(d);
+  early.sites[4].live = 5;
+  const r = PL.simulate(early), base = PL.simulate(s);
+  assert.deepEqual([r.goLive, r.gate.plan], [base.goLive, base.gate.plan]);
+  // Without a site of both plans the other starts of the plan set the go-live, and the KPI gate has no target
+  const none = PL.clone(d);
+  for (const x of none.sites) x.growth = true;
+  const n = PL.simulate(none);
+  assert.deepEqual([n.goLive, n.gate.plan], [8, 0]);
+  assert.ok(base.gate.plan > 0);
+});
+
+test('growth clusters follow the go-live delay and their settings are bounded (BC-67)', () => {
+  const p = PL.clone(PL.DEFAULTS); p.delay = 2; p.growth = true;
+  const live = PL.simulate(p).live;
+  assert.deepEqual([live[37] - live[36], live[38] - live[37]], [0, 6]);   // cluster 3 in month 39
+  assert.ok(Number.isNaN(PL.bound('clusterLive', 11)) && PL.bound('clusterLive', 12) === 12, 'clusters only after the KPI gate');
+  assert.ok(Number.isNaN(PL.bound('stations', 51)) && PL.bound('stations', 50) === 50 && PL.bound('stations', 2.6) === 3);
+  const s = PL.sanitize({ version: 1, growth: 'yes', growthClusters: [{ name: 'X', live: 5, stations: 2.6, footfall: -1 }, null, { live: 40 }],
+    sites: [{ name: 'A', growth: 'yes' }, { name: 'B', growth: true }] });
+  assert.deepEqual(s.growthClusters, [{ name: 'X', live: 12, stations: 3, footfall: 0 }, { name: 'Cluster', live: 40, stations: 0, footfall: 0 }]);
+  assert.deepEqual([s.growth, s.sites.map((x) => x.growth)], [false, [false, true]]);
   assert.equal(PL.sanitize({ version: 1, growth: true }).growth, true);
 });

@@ -8,6 +8,20 @@ const path = require('node:path');
 const PL = require('../model.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
+test('source directory: every default site and event venue and every source link of the page and the research (BC-73)', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const dir = read('docs/quellen.md');
+  const method = html.slice(html.indexOf('id="m-h"'));
+  const links = [...method.matchAll(/<a href="(http[^"]+)"/g), ...read('docs/recherche.md').matchAll(/\]\((http[^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length > 25, `found ${links.length} links`);
+  const places = [...PL.DEFAULTS.sites, ...PL.DEFAULTS.venues].map((s) => s.name);
+  assert.deepEqual([places.filter((n) => !dir.includes(`| ${n} |`)), [...new Set(links)].filter((u) => !dir.includes(`(${u})`))], [[], []]);
+  // Every source has its number in order and a retrieval date, or – where there is none (the unpublished deck)
+  const head = dir.indexOf('## Quellen'), rows = dir.slice(head, dir.indexOf('\n## ', head + 1)).split(/\r?\n/).filter((l) => l.startsWith('| Q'));
+  assert.deepEqual(rows.filter((l, i) => !l.startsWith(`| Q${i + 1} | `) || !/ \| (\d\d\.\d\d\.\d{4}|–) \|$/.test(l)), []);
+  assert.ok(rows.length >= 30, `found ${rows.length} sources`);
+});
+
 test('the page joins numbers and units only through its helpers (no line break before %, singular for 1)', () => {
   // A unit glued on with a plain space, in string concatenation or a template literal.
   const loose = html.match(/\+ ?' (%|days?|months?|years?)'|\} (%|(days?|months?|years?)\b)|' ' \+ \w+\.u\b/g) || [];
