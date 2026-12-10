@@ -14,7 +14,8 @@
    Also lists chart labels that stick out of their chart or overlap (both languages, wide and phone width) and
    info pop-ups that open outside a low window or over their button although they would fit, and checks that
    the burn rate chart and table row follow the cash flow of the page (BC-64, BC-65), and that the plan switch and the
-   table “Steady against growth” agree with the key figures (BC-67, BC-68).
+   table “Steady against growth” agree with the key figures (BC-67, BC-68), and that the export of the results is an
+   English Markdown file with the model's NPV in both languages (BC-69).
    Run in Chrome or Edge with --allow-file-access-from-files, or from a local web server.
    Reads data only: scenario buttons, pop-ups and the settings page; it saves nothing but the folding of the
    business case table, which it folds and unfolds once, and the plan, which it switches to growth and back.
@@ -111,6 +112,22 @@
     if (pressed() !== 'steady' || npv() !== steady) bad.push(`${where} #plans: tick off on the settings page gives plan ${pressed()}, NPV ${npv()}, expected steady ${steady}`);
   }
 
+  // Export of the results (BC-69): the button gives a Markdown file in English with the NPV of the model, also when the
+  // page is German. The download is caught before the browser saves it.
+  async function exported(w, where, bad) {
+    let blob = null, name = '';
+    const make = w.URL.createObjectURL, save = w.HTMLAnchorElement.prototype.click;
+    w.URL.createObjectURL = (b) => { blob = b; return 'blob:caught'; };
+    w.HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    try { w.document.querySelector('#expRes').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); }
+    finally { w.URL.createObjectURL = make; w.HTMLAnchorElement.prototype.click = save; }
+    const text = blob ? await blob.text() : '', PL = w.PL;
+    const npv = w.PL_REPORT.eur(PL.simulate(PL.clone(PL.DEFAULTS)).npv);
+    const ok = /^powerloop-results-.+\.md$/.test(name) && text.startsWith('# PowerLoop business case: results\n') && text.includes(`| NPV | `)
+      && text.includes(` ${npv} |`) && !/Mio\.|T€|Szenario/.test(text);
+    if (!ok) bad.push(`${where} export: file ${name || 'none'}, ${text.length} characters, NPV ${npv} ${text.includes(npv) ? 'found' : 'missing'}`);
+  }
+
   async function load(lang, width, height) {
     const f = document.createElement('iframe');
     if (width) f.style.width = width + 'px';
@@ -159,6 +176,7 @@
     const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     await plans(w, click, lang, bad, out);
+    await exported(w, lang, bad);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
     const svg = doc.querySelector('#fan svg'), r = svg.getBoundingClientRect();
@@ -184,7 +202,7 @@
       const left = [...de].filter(([t, w]) => same[t] !== t && (en.has(t) || (!w.endsWith('(source)') && ENGLISH.test(t))));
       const layout = [...new Set(E.bad.concat(bad))];
       document.getElementById('out').textContent = left.map(([t, w]) => `${w}: ${t}`).concat(layout).join('\n');
-      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans)`;
+      const s = `${left.length || layout.length ? 'FAIL' : 'PASS'} ${left.length} English text${left.length === 1 ? '' : 's'} in German mode, ${de.size} texts checked; ${layout.length} layout problem${layout.length === 1 ? '' : 's'} (chart labels, pop-ups, burn rate, plans, export)`;
       document.getElementById('sum').textContent = s; document.title = s;
     } catch (e) { document.getElementById('sum').textContent = 'ERROR ' + e.message; }
   });

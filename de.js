@@ -263,6 +263,8 @@ window.PL_DE = {
  "Duplicate": "Duplizieren",
  "Delete": "Löschen",
  "Export this set": "Diesen Datensatz exportieren",
+ "Export results": "Ergebnisse exportieren",
+ "Markdown file with all results of this data set, in English, for the slides": "Markdown-Datei mit allen Ergebnissen dieses Datensatzes, auf Englisch, für die Folien",
  "Export all sets": "Alle Datensätze exportieren",
  "Import file": "Datei importieren",
  "Copy as text": "Als Text kopieren",

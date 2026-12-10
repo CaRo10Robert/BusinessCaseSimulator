@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 10.12.2026, 09:51 (Systemuhr).
+Stand: 10.12.2026, 15:53 (Systemuhr).
 
 ## Ziel
 
@@ -84,6 +84,8 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 07
 | 08:07 Review Growth-Plan | Ein Review und drei Nachprüfungen mit Ausführen, alle Befunde in [docs/reviews.md](docs/reviews.md). Wichtigste Korrekturen: `de.js` war mit CRLF eingecheckt (Ursache: einzelnes CR aus einem Skript; neuer Test); Standorte ohne Stadt bilden je ein eigenes Netz und bekommen keine neuen Stationen; neue Stationen kommen reihum in der Reihenfolge, in der die Städte starten (zwei Befunde derselben Art, deshalb Ansatz geändert); neue Stationen frühestens im Monat 12, nach dem KPI-Gate; Tests für beide Spalten der Vergleichstabelle und für Schalter und Häkchen als eine Einstellung. Growth-Zahlen oben danach neu gerechnet. Offen als Kann: BC-67 sagt bei gleichem Startmonat „Reihenfolge der Tabelle“; gemeint ist die Zeile des Standorts, mit dem die Stadt startet. |
 | 08:10 Merge | PR #9 Growth-Plan (BC-66 bis BC-68) auf Bitte des Auftraggebers („mach bitte alles fertig und merge wieder in Main“) von Claude mit dem Konto des Auftraggebers gemergt, nach grüner CI. |
 | 09:51 Nachtrag | Auf die Frage „Hast du alle Entscheidungen und Änderungen im Repo dokumentiert?“ geprüft: Es fehlten die Merges von #8 und #9 und der Hinweis, dass das Deck noch die Zahlen vor BC-66 nennt. Nachgetragen (Nächste Schritte, Punkt 3). |
+| Auftrag | „Kannst du in den Business Case Simulator noch eine Exportfunktion einbauen, damit ich die Ergebnisse von dir in Powerpoint in die Folien einarbeiten lassen kann?“ Auf Rückfrage gewählt: Markdown, alles für die Folien, Englisch wie das Deck. |
+| 15:53 Ergebnis-Export | BC-69: Knopf „Export results“ auf der Ergebnisseite; lädt eine Markdown-Datei mit allen Ergebnissen beider Pläne herunter, immer englisch. Neues Modul `report.js`: die Zeilen der Tabellen „Scenarios side by side“, „Steady against growth“ und der Business-Case-Tabelle sind jetzt nur dort definiert; Seite und Export nehmen sie von dort. Tests: `test/report.test.js` (vorher rot), `test/i18n.html` lädt die Datei im englischen und deutschen Modus herunter (gegen einen Export der Einstellungen statt der Ergebnisse rot). 55 Node-Tests, 39 Browser-Tests, Sprachprüfung 0 Reste von 2.690 Texten, 0 Layoutprobleme. |
 
 ## Entscheidungen zum Modell
 
@@ -100,7 +102,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 1. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
 2. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen, denn seit dem Netzwerkeffekt (BC-66) weichen sie leicht ab (zum Beispiel NBW Base 6,64 → 6,66 Mio. €, Monte-Carlo 95 → 96 % positiv).
+3. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69), denn seit dem Netzwerkeffekt (BC-66) weichen sie leicht ab (zum Beispiel NBW Base 6,64 → 6,66 Mio. €, Monte-Carlo 95 → 96 % positiv).
 4. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 5. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 

@@ -220,6 +220,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
     <div class="seg" role="group" aria-label="Plan">
      <button type="button" data-plan="steady" aria-pressed="true">Steady</button><button type="button" data-plan="growth" aria-pressed="false">Growth</button>
     </div>
+    <button type="button" class="btn ghost sm" id="expRes" title="Markdown file with all results of this data set, in English, for the slides">Export results</button>
     <span class="setchip" id="setchip"></span>
    </div>
    <p class="lead" id="finding">Calculating the business case…</p>
@@ -381,6 +382,7 @@ svg text.cv{font-size:12px;fill:var(--ink)}
 <script src="de.js"></script>
 <script src="i18n.js"></script>
 <script src="model.js"></script>
+<script src="report.js"></script>
 <script src="help.js"></script>
 <script>
 {
@@ -438,9 +440,9 @@ function activate(id) { S.active = id; P = cur().p; save(false); renderSettings(
 const exportText = (sets) => JSON.stringify({ app: 'PowerLoop business case', format: 2, exported: now(),
  sets: sets.map(({ name, note, updated, p }) => ({ name, note, updated, p })) }, null, 1);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'data-set';
-function download(name, text) {
+function download(name, text, type = 'application/json') {
  const a = document.createElement('a');
- a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+ a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 /* Accepts an export of this page (one or more sets) and the single-settings text of the earlier version. */
@@ -907,22 +909,8 @@ svgFan.addEventListener('pointermove', (e) => {
 });
 svgFan.addEventListener('pointerleave', () => { tip.style.display = 'none'; const c = document.getElementById('cross'); if (c) c.setAttribute('x1', -9), c.setAttribute('x2', -9); });
 
-/* Rows of the business case. Group header rows (cls 'h') fold their item rows; a folded header shows the group sum. */
-function bcRows(R) {
- const rows = [], Yr = R.yearly, add = (label, vals, cls, grp) => rows.push({ label, vals, cls, grp });
- const head = (label, grp, lines) => rows.push({ label, vals: null, cls: 'h', grp, head: true,
-  sum: lines ? [0, 1, 2, 3, 4].map((y) => lines.reduce((a, [k]) => a + Yr[k][y], 0)) : null });
- head('Cash-in', 'in', null); PL.LINES.in.forEach(([k, l]) => add(l, Yr[k], 'i', 'in')); add('= Total cash-in', R.cashIn, 't');
- head('Non-recurrent cost (invest)', 'invest', PL.LINES.invest); PL.LINES.invest.forEach(([k, l]) => add(l, Yr[k], 'i', 'invest'));
- head('Recurrent cost', 'cost', PL.LINES.cost); PL.LINES.cost.forEach(([k, l]) => add(l, Yr[k], 'i', 'cost'));
- add('= Total cash-out', R.invest.map((v, y) => v + R.cost[y]), 't');
- add('⇒ Cash flow', R.cf, 'k'); add('⇒ Cumulated cash flow', R.cumY, 'c'); add('Burn rate per month (net)', PL.burnByYear(R), 'b');
- head('Discounting and memo', 'val', null);
- add('Discounted cash flow', R.dcf, '', 'val'); add('Cumulated discounted cash flow', R.cumD, 'c', 'val');
- add('Memo: B2C rentals a day, average', [0, 1, 2, 3, 4].map((y) => R.perDay.slice(12 * y, 12 * y + 12).reduce((a, b) => a + b, 0) / 12), 'm', 'val');
- add('Memo: automats live, year end', [0, 1, 2, 3, 4].map((y) => R.live[12 * y + 11]), 'm', 'val');
- return rows;
-}
+/* The rows of the business case table come from report.js, which the export uses too (BC-69). */
+const bcRows = PL_REPORT.yearRows;
 const BC_GROUPS = ['in', 'invest', 'cost', 'val'];
 const UI_KEY = 'bcs-powerloop-ui';
 let FOLD = new Set();
@@ -944,6 +932,11 @@ function table(R) {
  $('#bcAll').textContent = BC_GROUPS.every((g) => FOLD.has(g)) ? 'Show all rows' : 'Show totals only';
  $('#bc-note').textContent = T('{Scn} scenario. Go-live in month {m}; discount rate {r}; {vat}. NPV = {a} over five years{tv}.', { Scn: cap(SCN), m: R.goLive, r: pct(P.rate), vat: T(P.vatIncl ? 'B2C revenue net of 19 % VAT' : 'B2C prices treated as net'), a: eur(R.npv5), tv: P.tv ? T(' + {b} terminal value = {c}', { b: eur(R.tvPv), c: eur(R.npv) }) : '' });
 }
+// Export of all results for the slides (BC-69): always English, whatever the language of the page
+$('#expRes').addEventListener('click', () => {
+ const date = new Date().toLocaleDateString('en-CA');   // local date, YYYY-MM-DD
+ download(`powerloop-results-${slug(cur().name)}-${date}.md`, PL_REPORT.markdown(P, { name: cur().name, date }), 'text/markdown');
+});
 $('#copyTable').addEventListener('click', () => {
  if (!LAST) return;
  // Whole numbers (no decimal point for German Excel) and no label starting with '=' (Excel reads it as a formula)
@@ -988,20 +981,20 @@ function breakEven(b) {
  $('#be-note').textContent = T('{Scn} scenario, steady state (year 3 footfall, steady conversion). Contribution per rental {c} after VAT, host share, payment, wear, loss, energy and support. Site cost per automat: fixed rent, platform, SIM, maintenance, field service and the automat with its power banks spread over {life}. Blue: served, pale red: demand above capacity, tick: break-even. Utilisation: served ÷ capacity. Payback per automat: automat, installation and power banks ÷ monthly contribution less the automat’s cash cost.', { Scn: cap(SCN), c: money(dec(b.contribution.toFixed(2))), life: P.automatLife + unit(P.automatLife, 'years') });
 }
 
-// Rows of the scenario table: label, value of one simulation, format. A missing value counts as the
-// lowest (no IRR, no margin) or highest (no payback, no need) so the Monte Carlo column can rank it (BC-60).
-const CMP_ROWS = [
- ['NPV', (r) => r.npv, eur], ['NPV, five years only', (r) => r.npv5, eur],
- ['IRR', (r) => r.irr ?? -Infinity, (x) => (x === -Infinity ? T('n/a') : pct(x, 0))],
- ['Discounted payback', (r) => r.payback ?? Infinity, (x) => yrs(x === Infinity ? null : x)],
- ['Funding need', (r) => r.fundingNeed, eur], ['Lowest cash month', (r) => r.troughMonth, (x) => x || '–'],
- ['Cash-in 2031', (r) => r.cashIn[4], eur], ['Cash flow 2031', (r) => r.cf[4], eur],
- ['Operating margin 2031', (r) => (r.cashIn[4] > 0 ? (r.cashIn[4] - r.cost[4]) / r.cashIn[4] : -Infinity), (x) => (x === -Infinity ? '–' : pct(x, 0))],
- ['Cash flow 2031 ÷ funding need', (r) => (r.fundingNeed > 0 ? r.cf[4] / r.fundingNeed : Infinity), (x) => (x === Infinity ? '–' : num(x, 1) + '×')],
- ['Contribution per rental', (r) => r.u.contribution, (x) => money(dec(x.toFixed(2)))],
- ['Average burn until the lowest point', (r) => PL.burn(r).avg, (x) => T('{v} a month', { v: eur(x) })],
- ['B2C rentals a day, month 36', (r) => r.perDay[35], (x) => num(x)]
-];
+// The rows of the scenario table and of "Steady against growth" come from report.js, which the export uses too
+// (BC-69); here each kind of value gets the format of the page's language.
+const FMT = {
+ eur, num: (x) => num(x), n: (x) => x || '–',
+ irr: (x) => (x === -Infinity ? T('n/a') : pct(x, 0)),
+ years: (x) => yrs(x === Infinity ? null : x),
+ month: (x) => (x === Infinity ? '–' : T('month {m}', { m: x })),
+ share: (x) => (x === -Infinity ? '–' : pct(x, 0)),
+ times: (x) => (x === Infinity ? '–' : num(x, 1) + '×'),
+ cent: (x) => money(dec(x.toFixed(2))),
+ perMonth: (x) => T('{v} a month', { v: eur(x) }),
+ eurDash: (x) => (x ? eur(x) : '–')
+};
+const CMP_ROWS = PL_REPORT.SCENARIO_ROWS.map(([l, v, kind]) => [l, v, FMT[kind]]);
 const CMP_METRICS = Object.fromEntries(CMP_ROWS.map(([l, v]) => [l, v]));
 function compare(sc, mc) {
  const k = ['worst', 'base', 'best'];
@@ -1011,13 +1004,7 @@ function compare(sc, mc) {
 
 /* Steady against growth (BC-68): the selected scenario under both plans. The column of the plan shown repeats the
    results above; the other plan is simulated here, with a Monte Carlo of its own for the P90. */
-const PLAN_ROWS = [
- ['NPV', (r) => eur(r.npv)], ['IRR', irrText], ['Funding need', (r) => eur(r.fundingNeed)],
- ['Funding need P90 (Monte Carlo)', (r, m) => eur(m.needP[2])],
- ['Peak burn a month', (r) => { const b = PL.burn(r).peak; return b ? eur(b) : '–'; }],
- ['Cash break-even', (r) => (r.breakEvenMonth ? T('month {m}', { m: r.breakEvenMonth }) : '–')],
- ['Automats at the end of 2031', (r) => num(r.live[59])], ['B2C rentals a day, month 60', (r) => num(r.perDay[59])]
-];
+const PLAN_ROWS = PL_REPORT.PLAN_ROWS.map(([l, v, kind]) => [l, (r, m) => FMT[kind](v(r, m))]);
 function plans(R, mc) {
  const q = PL.clone(P); q.growth = !P.growth;
  const other = { r: PL.simulate(PL.scenario(q, SCN)), m: PL.monteCarlo(q, 1000, 42) }, shown = { r: R, m: mc };

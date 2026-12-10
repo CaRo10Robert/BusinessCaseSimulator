@@ -1,0 +1,114 @@
+// Markdown export of the results for the slides (BC-69). Node only, like page.test.js.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const PL = require('../model.js');
+const RP = require('../report.js');
+
+const DATE = '2026-12-10';   // fixed, the tests read no clock
+const report = (p, name = 'Base case (deck defaults)') => RP.markdown(p, { name, date: DATE });
+const md = report(PL.clone(PL.DEFAULTS));
+
+// The text under a heading, up to the next heading of the same or a higher level
+function section(text, heading) {
+  const lines = text.split('\n'), i = lines.indexOf(heading);
+  assert.ok(i >= 0, `heading ${heading}`);
+  const level = heading.match(/^#+/)[0].length;
+  const end = lines.findIndex((l, j) => j > i && /^#+ /.test(l) && l.match(/^#+/)[0].length <= level);
+  return lines.slice(i + 1, end < 0 ? undefined : end).join('\n');
+}
+const cells = (line) => line.slice(2, -2).split(' | ');
+function row(text, label) {
+  const line = text.split('\n').find((l) => l.startsWith(`| ${label} |`));
+  assert.ok(line, `row ${label}`);
+  return cells(line).slice(1);
+}
+const k = (x) => RP.thousands(x);
+
+test('money and numbers in English, whatever the language of the page (BC-69)', () => {
+  assert.equal(RP.eur(6659198.56), '€6.66m');
+  assert.equal(RP.eur(-3330000), '−€3.33m');
+  assert.equal(RP.eur(162345), '€162k');
+  assert.equal(RP.eur(999600), '€1.00m');
+  assert.equal(RP.eur(500), '€500');
+  assert.equal(RP.eur(0), '€0');
+  assert.equal(RP.thousands(-157400), '−157');
+  assert.equal(RP.thousands(1531400), '1,531');
+  assert.equal(RP.thousands(-300), '0');
+  assert.ok(!/Mio|T€|\d,\d{1,2}\b ?%/.test(md), 'no German number format');
+});
+
+test('every table of the export is well formed (BC-69)', () => {
+  const lines = md.split('\n');
+  let tables = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].startsWith('|') || (i && lines[i - 1].startsWith('|'))) continue;
+    tables++;
+    const n = cells(lines[i]).length;
+    assert.match(lines[i + 1], /^\|( --- \|)+$/, `separator under ${lines[i]}`);
+    for (let j = i + 1; j < lines.length && lines[j].startsWith('|'); j++) {
+      assert.ok(lines[j].endsWith(' |') || /^\|( --- \|)+$/.test(lines[j]), `line ${j + 1} ends with |`);
+      assert.equal(lines[j].split('|').length, lines[i].split('|').length, `line ${j + 1}: ${lines[j]}`);
+    }
+    assert.ok(n > 1);
+  }
+  assert.ok(tables >= 20, `${tables} tables`);
+});
+
+test('the head names the data set, the date, the plan shown and what differs from the defaults (BC-69)', () => {
+  assert.ok(md.startsWith('# PowerLoop business case: results\n'));
+  assert.ok(md.includes('Base case (deck defaults)') && md.includes(DATE));
+  assert.match(section(md, '## Settings'), /Changed from the defaults: none\./);
+  const p = PL.clone(PL.DEFAULTS); p.rate = 0.12; p.growth = true;
+  const other = report(p, 'Team | variant');
+  assert.match(other, /Plan shown on the page: growth/);
+  assert.match(section(other, '## Settings'), /Changed from the defaults: .*rate.*growth|growth.*rate/);
+  assert.ok(other.includes('Team / variant'), 'a | in the name would break a table');
+});
+
+test('key figures and Monte Carlo of both plans equal the model (BC-69)', () => {
+  for (const growth of [false, true]) {
+    const p = PL.clone(PL.DEFAULTS); p.growth = growth;
+    const sec = section(md, growth ? '## Growth plan' : '## Steady plan');
+    const sc = ['worst', 'base', 'best'].map((s) => PL.simulate(PL.scenario(p, s)));
+    const mc = PL.monteCarlo(p, 1000, 42);
+    const key = section(sec, '### Key figures');
+    assert.deepEqual(row(key, 'NPV'), [...sc.map((r) => RP.eur(r.npv)), `${RP.eur(mc.npvP[1])} (${RP.eur(mc.npvP[0])} to ${RP.eur(mc.npvP[2])})`]);
+    assert.deepEqual(row(key, 'Funding need').slice(0, 3), sc.map((r) => RP.eur(r.fundingNeed)));
+    assert.equal(row(key, 'Automats at the end of 2031')[1], String(sc[1].live[59]));
+    const m = section(sec, '### Monte Carlo');
+    assert.ok(m.includes(`NPV > 0 in ${Math.round(mc.pPositive * 100)} % of 1,000 runs`), m.split('\n')[1]);
+    assert.ok(m.includes(`Funding need P10 ${RP.eur(mc.needP[0])}, P50 ${RP.eur(mc.needP[1])}, P90 ${RP.eur(mc.needP[2])}`));
+    // The NPV distribution counts every run once
+    const hist = section(sec, '### NPV distribution of the Monte Carlo');
+    const runs = hist.split('\n').filter((l) => /^\| −?€/.test(l)).reduce((a, l) => a + Number(cells(l)[2]), 0);
+    assert.equal(runs, 1000);
+  }
+});
+
+test('business case tables and months equal the model (BC-69)', () => {
+  const p = PL.clone(PL.DEFAULTS), R = PL.simulate(p);
+  const sec = section(md, '## Steady plan');
+  const table = section(sec, '### Business case table, base case (€ thousand)');
+  assert.deepEqual(row(table, 'Total cash-in'), [...R.cashIn.map(k), k(R.cashIn.reduce((a, b) => a + b, 0))]);
+  assert.deepEqual(row(table, 'Cash flow'), [...R.cf.map(k), k(R.cf.reduce((a, b) => a + b, 0))]);
+  assert.deepEqual(row(table, 'Cumulated cash flow').slice(0, 5), R.cumY.map(k));
+  ['worst', 'best'].forEach((s) => section(sec, `### Business case table, ${s} case (€ thousand)`));
+  const months = section(sec, '### Months (€ thousand)').split('\n').filter((l) => /^\| \d+ \|/.test(l));
+  assert.equal(months.length, 60);
+  const mc = PL.monteCarlo(p, 1000, 42), m10 = cells(months[9]);
+  assert.deepEqual(m10.slice(0, 3), ['10', k(R.monthlyCf[9]), k(PL.simulate(PL.scenario(p, 'worst')).cum[9])]);
+  assert.equal(m10[3], k(R.cum[9]));
+  assert.deepEqual(m10.slice(5, 8), [mc.fan.p10[9], mc.fan.p50[9], mc.fan.p90[9]].map(k));
+  // Growth: more automats at the end than steady
+  const g = section(md, '## Growth plan'), gp = PL.clone(p); gp.growth = true;
+  const last = section(g, '### Months (€ thousand)').split('\n').find((l) => l.startsWith('| 60 |'));
+  assert.equal(cells(last)[8], String(PL.simulate(gp).live[59]));
+});
+
+test('the tables of the page come from the same rows as the export (BC-69)', () => {
+  const R = PL.simulate(PL.clone(PL.DEFAULTS));
+  assert.deepEqual(RP.SCENARIO_ROWS.map((r) => r[0]).slice(0, 3), ['NPV', 'NPV, five years only', 'IRR']);
+  assert.equal(RP.PLAN_ROWS.find((r) => r[0] === 'NPV')[1](R), R.npv);
+  assert.ok(RP.yearRows(R).some((r) => r.label === '⇒ Cash flow' && r.vals === R.cf));
+});
