@@ -32,7 +32,7 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 21
 | Cash-Break-even | nicht in 5 Jahren | Monat 28 | Monat 13 |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
 
-- Vorher (Stand 07:44, ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW vor allem, weil Mannheim später startet und seine vier Knotenpunkte zusammen 186.350 statt 420.000 Personen am Tag haben; mehr bringt der Flughafen (111.000 statt 45.000).
+- Vorher (Stand 07:44, ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und seine vier Knotenpunkte zusammen 186.350 statt 420.000 Personen am Tag haben; mehr bringt der Flughafen (111.000 statt 45.000). Gegenprobe Base: Mannheim mit 420.000 statt 186.350 Personen 5,90 Mio. €, Flughafen nur Ankünfte (34.900 und 9.500) 4,37 Mio. €.
 - Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 96 %. NBW P10 1,03 / P50 4,61 / P90 8,64 Mio. €. Finanzierungsbedarf P50 200 T€, P90 353 T€, mit 20 % Sicherheitszuschlag zu beschaffen 424 T€.
 - NBW Base bei 15 %: 2,23 Mio. €; bei 25 %: 1,05 Mio. €; bei 50 %: 0,29 Mio. € (Monte-Carlo dort 78 %). Bei 8 % stammen 84 % des NBW aus dem Endwert.
 - Werbung 2031: 126 T€, 12 % des Cash-in.

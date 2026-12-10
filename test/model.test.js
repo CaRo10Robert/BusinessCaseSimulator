@@ -6,15 +6,17 @@ const PL = require('../model.js');
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
 const launchOnly = () => {
   const p = PL.clone(PL.DEFAULTS);
-  // The six launch sites of the deck's market model with the deck's values (the defaults changed with BC-70)
-  p.sites = [['Frankfurt Hbf', 493000, 2, 800], ['Frankfurt Hauptwache', 93000, 1, 400], ['Frankfurt Konstablerwache', 98000, 1, 400],
-    ['Mannheim Hbf', 100000, 1, 500], ['MyZeil mall', 35890, 1, 300], ['Q 6 Q 7 mall', 19726, 1, 300]]
-    .map(([name, footfall, automats, rent]) => ({ name, city: '', footfall, automats, live: 1, rent, on: true }));
+  // The six launch sites of the deck's market model with the deck's passengers (the defaults changed with BC-70);
+  // automats and rent do not matter here, the test lifts the capacity limit
+  p.sites = [['Frankfurt Hbf', 493000], ['Frankfurt Hauptwache', 93000], ['Frankfurt Konstablerwache', 98000],
+    ['Mannheim Hbf', 100000], ['MyZeil mall', 35890], ['Q 6 Q 7 mall', 19726]]
+    .map(([name, footfall]) => ({ name, city: '', footfall, automats: 1, live: 1, rent: 0, on: true }));
   return p;
 };
 
 test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a year at 5 %', () => {
   const p = launchOnly();
+  assert.equal(p.sites.reduce((a, s) => a + s.footfall, 0), 839616);   // the deck's passengers a day, not today's defaults
   p.convSteady = p.convY1; p.footfallGrowth = 0; p.vatIncl = false; p.maxTurns = 1e9;
   const r = PL.simulate(p);
   near(r.perDay[0], 274, 1);
