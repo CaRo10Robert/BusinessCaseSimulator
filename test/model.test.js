@@ -398,13 +398,16 @@ test('growth plan: four stations a year from January 2028 in the cities already 
     const live = p.sites.filter((x) => x.on && x.live <= s.live).map((x) => x.city);
     assert.ok(live.includes(s.net), `${s.name} in ${s.net}, month ${s.live}`);
   }
-  // In turn: the city after the last one served, also once the next city has joined in month 25,
-  // whatever the order of the rows in the sites table
+  // In turn: the city after the last one served, also once the next city has joined in month 25; the rule holds
+  // whatever the order of the rows (Frankfurt and Mannheim both start in month 8, so the table decides who is first)
   const turn = ['Frankfurt', 'Mannheim', 'Frankfurt', 'Mannheim', 'Next city', 'Frankfurt', 'Mannheim', 'Next city'];
   assert.deepEqual(g.map((s) => s.net).slice(0, 8), turn);
   const back = PL.clone(p); back.sites.reverse();
   assert.deepEqual(PL.planSites(back).filter((s) => s.growth).map((s) => s.net).slice(0, 8),
     ['Mannheim', 'Frankfurt', 'Mannheim', 'Frankfurt', 'Next city', 'Mannheim', 'Frankfurt', 'Next city']);
+  // No city live yet: the station due then is left out
+  const later = PL.clone(p); later.sites.forEach((x) => { x.live = 20; });
+  assert.deepEqual(PL.planSites(later).filter((s) => s.growth).map((s) => s.live).slice(0, 3), [22, 25, 28]);
   // A site without a city stays a network of its own: no new station joins it
   const lone = PL.clone(p); lone.sites[5].city = '';
   assert.ok(PL.planSites(lone).filter((s) => s.growth).every((s) => !s.net.startsWith('\u0000')));

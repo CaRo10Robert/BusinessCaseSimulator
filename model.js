@@ -128,15 +128,16 @@
   function planSites(p) {
     const sites = p.sites.filter((s) => s.on).map((s, i) => ({ ...s, net: (s.city || '').trim() || '\u0000site ' + i }));
     if (!p.growth || p.growthPerYear < 1) return sites;
-    // Cities in the order they go live: one that joins comes after all running ones, so "in turn" holds
+    // Cities in the order they go live (ties: table order): one that joins lines up behind the running ones
     const cities = sites.filter((s) => (s.city || '').trim()).sort((a, b) => a.live - b.live);
     for (let k = 0, next = 0; ; k++) {
       const live = Math.round(p.growthStart + k * 12 / p.growthPerYear);
       if (live > MONTHS) return sites;
       const nets = [...new Set(cities.filter((s) => s.live <= live).map((s) => s.net))];
       if (!nets.length) continue;
-      const net = nets[next % nets.length];   // the city after the last one served
-      next = nets.indexOf(net) + 1;
+      const i = next % nets.length;   // the city after the last one served
+      next = i + 1;
+      const net = nets[i];
       sites.push({ name: `Growth station ${k + 1}`, net, footfall: p.growthFootfall, automats: p.growthAutomats, live, rent: p.growthRent, growth: true });
     }
   }

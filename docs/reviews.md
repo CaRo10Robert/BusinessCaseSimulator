@@ -127,6 +127,10 @@ Unabhängiger Agent, nur Diff und Anforderungen, mit Ausführen: Node-Tests, Bro
 | Nachprüfung, Kann: Das Ziel des KPI-Gates konnte neue Stationen enthalten, wenn alle Standorte erst im Monat 13 starten. | Neue Stationen zählen nie zum Ziel (Test). |
 | Nachprüfung, Kann: Ein Standort ohne Stadt bekam im Growth-Plan neue Stationen in sein Netz. | Neue Stationen gehen nur in Städte; BC-67 nennt das (Test). |
 | Nachprüfung, Kann: Kommentar „per city“ an `networkFactors`. | „per network (city)“. |
+| Zweite Nachprüfung, Kann: Der Hinweis unter der Standort-Tabelle sagte nicht, dass ein Standort ohne Stadt keine neuen Stationen bekommt. | Ergänzt, auch auf Deutsch. |
+| Zweite Nachprüfung, Kann: Gleicher Startmonat nicht beschrieben; „kommt nach allen laufenden an die Reihe“ mehrdeutig. | BC-67: bei gleichem Startmonat Reihenfolge der Tabelle; „reiht sich hinter die laufenden ein“. Testkommentar angepasst. |
+| Zweite Nachprüfung, Kann: Kein Test für „ohne laufende Stadt entfällt die Station“. | Fall mit allen Standorten ab Monat 20: Stationen ab Monat 22. |
+| Zweite Nachprüfung, Kann: `indexOf` als Umweg. | Zeiger direkt über den Index. |
 
 ## Offen aus den Reviews
 
