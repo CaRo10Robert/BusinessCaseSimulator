@@ -710,7 +710,7 @@ window.PL_DE = {
  "1 = deck funnel. 0.5 halves every B2B volume.": "1 = Trichter laut Deck. 0,5 halbiert jede B2B-Menge.",
  "All B2B revenue and event cost.": "Gesamter B2B-Umsatz und Event-Kosten.",
  "Event packages sold a year: the event automats at a fair, concert or company event.": "Verkaufte Event-Pakete im Jahr: die Event-Automaten auf einer Messe, einem Konzert oder einem Firmenevent.",
- "Deck funnel: 1, 2, 4, 6, 8 a year.": "Trichter laut Deck: 1, 2, 4, 6, 8 im Jahr.",
+ "Messe Frankfurt 1, 2, 4, 6, 8 a year (deck funnel) plus SAP Arena the same: 2, 4, 8, 12, 16.": "Messe Frankfurt 1, 2, 4, 6, 8 im Jahr (Trichter laut Deck) plus SAP Arena ebenso: 2, 4, 8, 12, 16.",
  "Event revenue and event cost, from the month events start.": "Event-Umsatz und Event-Kosten, ab dem Monat, in dem Events starten.",
  "Ad slots booked per automat on its screen, on average, out of 12.": "Gebuchte Werbeplätze je Automat auf seinem Bildschirm, im Durchschnitt, von 12.",
  "Advertising revenue, together with the price per slot-day.": "Werbeumsatz, zusammen mit dem Preis je Platz-Tag.",

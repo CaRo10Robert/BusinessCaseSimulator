@@ -60,7 +60,7 @@
     holdS: H('Amount held on the card for a smartphone power bank and kept if it is not returned.', 'Should exceed the cost of a power bank.', 'Revenue from lost power banks.'),
     holdL: H('Card hold for a laptop power bank.', 'Should exceed the cost of a laptop power bank.', 'Revenue from lost laptop power banks.'),
     // B2B
-    events: H('Event packages sold a year: the event automats at a fair, concert or company event.', 'Deck funnel: 1, 2, 4, 6, 8 a year.', 'Event revenue and event cost, from the month events start.'),
+    events: H('Event packages sold a year: the event automats at a fair, concert or company event.', 'Messe Frankfurt 1, 2, 4, 6, 8 a year (deck funnel) plus SAP Arena the same: 2, 4, 8, 12, 16.', 'Event revenue and event cost, from the month events start.'),
     adSlots: H('Ad slots booked per automat on its screen, on average, out of 12.', 'Deck: rises from 0.5 to 3.', 'Advertising revenue, together with the price per slot-day.'),
     adCampaigns: H('Ad campaigns a year, each paying a set-up fee.', 'Deck funnel: 2 to 14 a year.', 'Advertising revenue.'),
     corp: H('Companies with a contract for their employees.', 'Deck funnel: 0 to 4.', 'Corporate revenue.'),

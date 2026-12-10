@@ -70,13 +70,13 @@ test('event automat break-even: days a year to cover running cost and depreciati
   const runYear = 12 * (p.platformPerAutomat + p.simPerAutomat + p.maintPct * p.eventAutomat / 12);
   assert.equal(e.automats, 2);
   near(e.breakEvenDays, (runYear + p.eventAutomat / p.automatLife) / day, 1e-9);          // about 5.8 days a year
-  assert.equal(e.plannedDays, p.events[2] * p.eventDays * p.b2bFactor);                   // 20 days in year 3
-  near(e.paybackMonths, p.eventAutomat / ((e.plannedDays * day - runYear) / 12), 1e-9);   // about 12 months
+  assert.equal(e.plannedDays, p.events[2] * p.eventDays * p.b2bFactor);                   // 40 days in year 3 (Messe and SAP Arena)
+  near(e.paybackMonths, p.eventAutomat / ((e.plannedDays * day - runYear) / 12), 1e-9);   // about 5.5 months
   const q = PL.clone(p); q.eventPricePerDay = q.eventCostPerDay;
   assert.deepEqual([PL.siteBreakEven(q).events.breakEvenDays, PL.siteBreakEven(q).events.paybackMonths], [Infinity, Infinity]);
   // The B2B factor scales the planned days; the row counts the automats of the data set
   const half = PL.clone(p); half.b2bFactor = 0.5; half.eventAutomats = 3;
-  assert.deepEqual([PL.siteBreakEven(half).events.plannedDays, PL.siteBreakEven(half).events.automats], [10, 3]);
+  assert.deepEqual([PL.siteBreakEven(half).events.plannedDays, PL.siteBreakEven(half).events.automats], [20, 3]);
   // No event in year 3 without event automats or with a start after month 36
   const none = PL.clone(p); none.eventAutomats = 0;
   const late = PL.clone(p); late.eventsLive = 37;
@@ -339,10 +339,10 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   assert.deepEqual(p.mcRanges, p.ranges);
   assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
   const m = PL.monteCarlo(p, 1000, 42);
-  // Values since BC-70/71 (new rollout, events after the KPI gate; before: 0.964, 1355701, 6147437, 11632014;
-  // before BC-66: 0.954, 1097252, 6015800, 12050750)
-  assert.equal(m.pPositive, 0.964);
-  assert.deepEqual(m.npvP.map(Math.round), [1029163, 4612554, 8637702]);
+  // Values since BC-70/71 (new rollout, events of Messe Frankfurt and SAP Arena after the KPI gate; before: 0.964,
+  // 1355701, 6147437, 11632014; before BC-66: 0.954, 1097252, 6015800, 12050750)
+  assert.equal(m.pPositive, 0.975);
+  assert.deepEqual(m.npvP.map(Math.round), [1252008, 4905394, 8969446]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
   const q = PL.clone(p);
   q.mcRanges.need = [0.019, 0.021];

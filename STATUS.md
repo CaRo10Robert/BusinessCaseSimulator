@@ -20,28 +20,28 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 21:57, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und zwei Event-Automaten für Messe Frankfurt und SAP Arena ab Monat 12; Mannheim mit 4 zentralen Knotenpunkten ab Monat 25); ändern sich Startwerte, ist die Tabelle neu zu rechnen.
+Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 22:08, nach dem Rollout BC-70 bis BC-72 (Start nur Frankfurt; Flughafen Terminal 1 und 3 und zwei Event-Automaten für Messe Frankfurt und SAP Arena ab Monat 12; Mannheim mit 4 zentralen Knotenpunkten ab Monat 25). Erzeugt mit einem Skript aus dem Modell; ändern sich Startwerte, ist der Abschnitt neu zu rechnen.
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −2,69 Mio. € | 4,96 Mio. € | 16,25 Mio. € |
-| davon 5 Jahre | −0,97 Mio. € | 0,81 Mio. € | 3,61 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 125 % | 8.431 % |
-| Abgezinste Amortisation | nicht in 5 Jahren | 2,4 Jahre | 1 Jahr |
-| Finanzierungsbedarf (max. negativer kum. CF) | 1,20 Mio. € (Monat 60, fällt weiter) | 179 T€ (Monat 11) | 134 T€ (Monat 7) |
+| NBW gesamt | −2,54 Mio. € | 5,25 Mio. € | 16,69 Mio. € |
+| davon 5 Jahre | −0,94 Mio. € | 0,87 Mio. € | 3,69 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 131 % | 26.122 % |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,3 Jahre | 1 Jahr |
+| Finanzierungsbedarf (max. negativer kum. CF) | 1,17 Mio. € (Monat 60, fällt weiter) | 179 T€ (Monat 11) | 134 T€ (Monat 7) |
 | Cash-Break-even | nicht in 5 Jahren | Monat 28 | Monat 13 |
 | KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
 
-- Vorher (Stand 07:44, ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Weniger NBW, weil Mannheim später startet und seine vier Knotenpunkte zusammen 186.350 statt 420.000 Personen am Tag haben; mehr bringt der Flughafen (111.000 statt 45.000). Gegenprobe Base: Mannheim mit 420.000 statt 186.350 Personen 5,90 Mio. €, Flughafen nur Ankünfte (34.900 und 9.500) 4,37 Mio. €.
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 96 %. NBW P10 1,03 / P50 4,61 / P90 8,64 Mio. €. Finanzierungsbedarf P50 200 T€, P90 353 T€, mit 20 % Sicherheitszuschlag zu beschaffen 424 T€.
-- NBW Base bei 15 %: 2,23 Mio. €; bei 25 %: 1,05 Mio. €; bei 50 %: 0,29 Mio. € (Monte-Carlo dort 78 %). Bei 8 % stammen 84 % des NBW aus dem Endwert.
-- Werbung 2031: 126 T€, 12 % des Cash-in.
-- Größte Hebel im Tornado (Worst / Best gegen Base): Werbepreis (−1,16 / +2,62 Mio. €), Anteil mit kritischem Akku (−2,35 / +1,03 Mio. €), Umläufe je Tag (−2,40 / +0,94 Mio. €), Conversion Dauerzustand (−1,71 / +0,55 Mio. €), B2B-Faktor (−1,05 / +1,05 Mio. €).
-- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 262 Ausleihen/Tag, bedient im Base-Fall 494/Tag. Knapp über dem Break-even liegen Terminal 3 (16 zu 15 am Tag, Amortisation 29 Monate) und Wasserturm (11 zu 9, 18 Monate).
-- Event-Automaten (BC-72): je Automat 20 Event-Tage im Jahr 3, Break-even bei 5,8 Tagen im Jahr, Amortisation in 12 Monaten.
-- Monat 24 (Kauf der 4 Mannheimer Stationen): −20 T€.
-- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,32 Mio. € NBW, Bedarf 302 T€, Break-even Monat 46, Monte-Carlo 81 %; D −0,83 Mio. €, 632 T€, kein Break-even, 38 %; E −1,15 Mio. €, 753 T€, kein Break-even, 30 %. Liegt die Auslastung auf Benchmark-Niveau, trägt sich das Geschäft mit 10 € Werbepreis nicht.
-- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 27 statt 11 Automaten Ende 2031): NBW Worst −5,15 / Base 9,64 / Best 36,66 Mio. €; IKV Base 159 %; Finanzierungsbedarf Base 179 T€ (Monat 11), Worst 1,79 Mio. €; Cash-Break-even Monat 28. Monte-Carlo: P(NBW > 0) 95 %, NBW P10 1,75 / P50 9,09 / P90 18,00 Mio. €, Finanzierungsbedarf P90 399 T€. B2C-Ausleihen im Monat 60: 1.096 statt 508 am Tag.
+- Vorher (Stand 07:44, ein Cluster „Next city“ mit 420.000 Passanten ohne Quelle, Mannheim im Start-Cluster, Flughafen nur Ankünfte, Events nur Messe ab Monat 8): NBW Base 6,66 Mio. €, Bedarf 162 T€, Break-even Monat 27, Monte-Carlo 96 %. Gegenproben Base: Mannheimer Knotenpunkte proportional auf 420.000 Personen skaliert 6,19 Mio. €; Flughafen nur Ankünfte (34.900 und 9.500) 4,66 Mio. €; Events nur Messe (1, 2, 4, 6, 8) 4,96 Mio. €.
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): P(NBW > 0) = 98 %. NBW P10 1,25 / P50 4,91 / P90 8,97 Mio. €. Finanzierungsbedarf P50 200 T€, P90 345 T€, mit 20 % Sicherheitszuschlag zu beschaffen 415 T€.
+- NBW Base bei 15 %: 2,36 Mio. €; bei 25 %: 1,12 Mio. €; bei 50 %: 0,32 Mio. € (Monte-Carlo dort 81 %). Bei 8 % stammen 83 % des NBW aus dem Endwert.
+- Werbung 2031: 126 T€, 12 % des Cash-in. Event-Pakete 2031: 80 T€.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Werbepreis je Platz-Tag (−1,16 / +2,62 Mio. €), Akku kritisch leer (−2,35 / +1,03 Mio. €), Max. Ausleihen je Powerbank am Tag (−2,40 / +0,94 Mio. €), B2B-Mengen, Faktor (−1,20 / +1,20 Mio. €), Konversion, Dauerbetrieb (−1,71 / +0,55 Mio. €).
+- Deckungsbeitrag je B2C-Ausleihe: 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 262 Ausleihen/Tag, bedient im Base-Fall 494/Tag. Knapp über dem Break-even (weniger als 30 % darüber): Frankfurt Airport Terminal 3 (16 zu 15, Amortisation 29 Monate), Mannheim Wasserturm (11 zu 9, Amortisation 18 Monate).
+- Event-Automaten (BC-72): je Automat 40 Event-Tage im Jahr 3, Break-even bei 5,8 Tagen im Jahr, Amortisation in 5,5 Monaten.
+- Monat 24 (Kauf der 4 Mannheimer Stationen): −19 T€.
+- Vergleichsdatensätze (Entscheidung 1) mit Werbepreis 10 €: C 2,62 Mio. € NBW, Bedarf 291 T€, Break-even Monat 44, Monte-Carlo 85 %; D −0,54 Mio. € NBW, Bedarf 558 T€, kein Break-even, Monte-Carlo 45 %; E −0,86 Mio. € NBW, Bedarf 679 T€, kein Break-even, Monte-Carlo 37 %.
+- Growth-Plan (BC-67; 4 Stationen im Jahr ab Januar 2028, 27 statt 11 Automaten Ende 2031): NBW Worst −5,01 / Base 9,94 / Best 37,10 Mio. €; IKV Base 165 %; Finanzierungsbedarf Base 179 T€ (Monat 11), Worst 1,75 Mio. €; Cash-Break-even Monat 27. Monte-Carlo: P(NBW > 0) 96 %, NBW P10 1,99 / P50 9,40 / P90 18,36 Mio. €, Finanzierungsbedarf P90 385 T€. B2C-Ausleihen im Monat 60: 1.096 statt 508 am Tag.
 
 ## Erledigt am 08.12.2026
 
@@ -99,6 +99,8 @@ Diskontsatz 8 %, mit Endwert (Terminal Value), Steady-Plan. Stand 10.12.2026, 21
 | 21:43 Review Rollout | Kein Muss, 4 Soll, 7 Kann, siehe [docs/reviews.md](docs/reviews.md). Terminal 2 ist noch in Betrieb (Umzug im Frühsommer 2027): 34.900 für Terminal 1 ist eine Obergrenze. Break-even der Event-Automaten ohne Automaten oder bei Start nach Jahr 3 korrigiert, Tests für die überlebenden Mutationen. |
 | Nachprüfung | Kein Muss, 1 Soll: Der Break-even der Event-Automaten übersah die Verzögerung des Go-live; korrigiert mit Test. |
 | 21:57 Standorte korrigiert | Roberts Einwand „Terminal 3 sollte im Schnitt 52.000 Passagiere am Tag abfertigen“: Ursache war eine andere Zählweise als bei den Bahnhöfen (nur Ankünfte ohne Umsteiger); 52.000 ist die Auslegung, erwartet sind 2027 37.000. Neu nach Roberts Wahl: An- und Abflug ohne Umsteiger plus Bringer und Abholer (+25 %, ACRP), Terminal 1 87.300, Terminal 3 23.700. Mannheim: Hbf 101.100 (DB, Bundestag), Wasserturm 15.890, Paradeplatz 44.910, Neckartor (Haltestelle Abendakademie) 24.450; die SAP Arena bedienen die Event-Automaten. Terminal 3 bleibt unter Mannheim Hbf, das ist belegt. NBW Base 4,96 Mio. €. |
+| Nachprüfung | Kein Muss, kein Soll; Kann übernommen (Quellen, Texte; der Deck-Test prüft die Passagiere des Decks). |
+| 22:08 SAP Arena | Robert: „Die SAP Arena addiert sich zur Messe in Frankfurt“, gewählt „wie die Messe ab Monat 12“: Event-Pakete im Jahr 2, 4, 8, 12, 16 statt 1, 2, 4, 6, 8. Event-Automaten amortisieren sich in 5,5 Monaten. NBW Base 5,25 Mio. €. Der Ergebnisabschnitt oben wird jetzt per Skript aus dem Modell erzeugt. |
 
 ## Entscheidungen zum Modell
 
@@ -113,10 +115,10 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Nächste Schritte
 
-1. Entscheidung: Startwert der Passanten je Wachstumsstation (60.000) lag etwas unter dem Median der geplanten Standorte ohne Frankfurt Hbf (69.000); seit BC-70 ist dieser Median 44.910. Entscheidung: mehr Event-Pakete im Jahr durch die SAP Arena (Startwert 1, 2, 4, 6, 8 unverändert)?
+1. Entscheidung: Startwert der Passanten je Wachstumsstation (60.000) lag etwas unter dem Median der geplanten Standorte ohne Frankfurt Hbf (69.000); seit BC-70 ist dieser Median 44.910.
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (400 € Miete, eine Station je Quartal, Reihenfolge der Städte) bei Bedarf in den Settings ändern.
 3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit dem Rollout BC-70 bis BC-72 weichen sie deutlich ab (NBW Base 6,6 → 4,96 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 424 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten.
+4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit dem Rollout BC-70 bis BC-72 weichen sie deutlich ab (NBW Base 6,6 → 5,25 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 415 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten.
 5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
 

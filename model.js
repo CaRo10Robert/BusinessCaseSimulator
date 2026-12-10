@@ -47,7 +47,8 @@
     founders: 3, founderCost: 3500, automatsPerFTE: 12, fteCost: 5000,
     adminPerMonth: 1500, insurancePerYear: 6000, mktPerMonth: 1500,
     // B2B revenue lines by year 1..5 (slide 5 funnels)
-    events: [1, 2, 4, 6, 8], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
+    // Event packages a year: Messe Frankfurt 1, 2, 4, 6, 8 (deck funnel) plus SAP Arena the same, both from month 12 (BC-71)
+    events: [2, 4, 8, 12, 16], eventDays: 5, eventPricePerDay: 500, eventCostPerDay: 150,
     adSlots: [0.5, 1.5, 2.5, 3, 3], adPricePerDay: 10, adCampaigns: [2, 6, 10, 12, 14], adSetup: 400,
     corp: [0, 1, 2, 3, 4], corpEmployees: 150, corpRentals: 2, corpDiscount: 0.10,
     b2bFactor: 1,
