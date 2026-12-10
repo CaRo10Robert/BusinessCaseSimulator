@@ -213,6 +213,8 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node- und Browser
 | Kann: Häkchen „Growth only“ der Standorte im Test auf den Startwert gesetzt, also ohne Wirkung; Export-Spalte „Growth only“ mit dem Wert von „On“ blieb grün. | Der Test kehrt das Häkchen um; der Export-Test prüft auch Frankfurt Hbf (On ja, Growth only nein). |
 | Kann: Kommentar im Quellen-Test, Kopfkommentar und Cluster ohne Stationen im Skript, Cluster ohne Stationen im Hinweis der Tabelle „Steady against growth“. | Korrigiert. |
 | Kann: Plan-Filter im Skript doppelt zu `planSites`; Hilfe zu Standorten nennt den Pfad `docs/quellen.md`; ein neuer Cluster ohne Personenzahl fällt keinem Test auf; Stationen mindestens 0 statt 1. | Belassen: Das Skript beschreibt die Startwerte nach Art (Standort, Event-Ort, Cluster mit Stationen), `planSites` fasst sie zusammen und verliert die Angaben je Station; der Pfad ist für Leser des Repos richtig; `sanitize` setzt fehlende Werte auf 0; 0 Stationen schaltet einen Cluster ab. |
+| Nachprüfung der Korrekturen (6a0e0aa; jede neue Prüfung rot, wenn ihre Korrektur in einer Kopie zurückgenommen wird; Ergebnisse unverändert; kein Muss), Soll: Der eingefügte Satz zu Frankfurt 2 trennte in BC-67 die Klammer vom Befund „12 Monate ab Start“, den sie begründet. | Klammer zurück hinter „12 Monate ab Start“. |
+| Nachprüfung, Kann: Export-Text des Steady-Plans nennt fest Frankfurt; Rückfall des Go-live ohne Standorte ohne Häkchen nicht in BC-67; Cluster-Filter im Skript doppelt; die Lesart der Antwort zu Frankfurt 2 steht wie eine Tatsache. | Alle übernommen: Text ohne Stadt; BC-67 nennt den Rückfall; Filter einmal; Lesart als solche gekennzeichnet, Bestätigung durch Robert offen (STATUS, Nächste Schritte). |
 
 ## Offen aus den Reviews
 

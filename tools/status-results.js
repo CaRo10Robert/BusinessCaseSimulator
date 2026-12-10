@@ -77,10 +77,11 @@ function section(stamp) {
   const ev = must(be.events, 'an event venue of the growth plan');
   const months = (x) => (isFinite(x) ? de(x) + ' Monate' : 'nie');
   // Growth starts in the order of the table: one line per go-live month after the launch, with what starts then
-  const starts = [...new Set([...p.sites.filter((x) => x.on && x.growth), ...p.venues.filter((x) => x.on && x.growth), ...p.growthClusters.filter((x) => x.stations > 0)].map((x) => x.live))].sort((x, y) => x - y);
+  const clusters = p.growthClusters.filter((x) => x.stations > 0);
+  const starts = [...new Set([...p.sites.filter((x) => x.on && x.growth), ...p.venues.filter((x) => x.on && x.growth), ...clusters].map((x) => x.live))].sort((x, y) => x - y);
   const what = (m) => [...p.sites.filter((x) => x.on && x.growth && x.live === m).map((x) => x.name),
     ...p.venues.filter((x) => x.on && x.growth && x.live === m).map((x) => `${x.automats} Event-Automaten ${x.name}`),
-    ...p.growthClusters.filter((x) => x.stations > 0 && x.live === m).map((x) => `${x.name} mit ${x.stations} Stationen à ${de(x.footfall)}`)].join(', ');
+    ...clusters.filter((x) => x.live === m).map((x) => `${x.name} mit ${x.stations} Stationen à ${de(x.footfall)}`)].join(', ');
   const sets = PL.sanitizeStore(JSON.parse(fs.readFileSync(path.join(ROOT, 'datasets', 'kapazitaet-varianten.json'), 'utf8'))).sets;
   const variants = sets.map((x) => ({ name: x.name[0], r: PL.simulate(x.p), m: PL.monteCarlo(x.p, 1000, 42) }));
   // Before the clusters (22:46): airport, Messe, Mannheim and SAP Arena in the steady plan; here the growth plan without clusters 3 and 4
