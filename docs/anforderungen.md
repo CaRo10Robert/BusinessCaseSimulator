@@ -181,4 +181,4 @@ Anlass: Die Läufe in GitHub Actions warnten „Node.js 20 is deprecated“; `ac
 
 | ID | Anforderung | Test |
 | --- | --- | --- |
-| BC-75 | Der Workflow nutzt `actions/checkout` und `actions/setup-node` in einer Hauptversion für Node 24 (mindestens v5). Dependabot prüft die Actions des Workflows jede Woche und öffnet bei einer neuen Version einen eigenen PR. Messung: Der Lauf in GitHub Actions zeigt keine Warnung zu Node 20 mehr. | `GitHub Actions: no action on the retired Node 20, and Dependabot keeps the actions current (BC-75)` |
+| BC-75 | Der Workflow nutzt `actions/checkout` und `actions/setup-node` in einer Hauptversion für Node 24 (mindestens v5). Dependabot prüft die Actions des Workflows jede Woche und öffnet bei einer neuen Version einen eigenen PR. Messung: Der Lauf in GitHub Actions zeigt keine Warnung zu Node 20 mehr. | `GitHub Actions: checkout and setup-node on a Node 24 major, and Dependabot checks the actions every week (BC-75)` (`test/ci.test.js`) |

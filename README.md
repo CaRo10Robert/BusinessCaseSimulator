@@ -60,6 +60,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `test/status.test.js`: prüft, dass der Abschnitt „Ergebnisse mit den Startwerten“ in STATUS.md zum Modell passt
 - `tools/status-results.js`: erzeugt diesen Abschnitt aus dem Modell; `node tools/status-results.js --write` ersetzt ihn in STATUS.md mit Datum und Uhrzeit der Systemuhr
 - `test/page.test.js`: prüft den Quelltext der Seite, die mitgelieferten Datensätze, die deutschen Texte und dass keine Textdatei Steuerzeichen enthält (nur in Node)
+- `test/ci.test.js`: prüft die Versionen der Actions im Workflow und die Dependabot-Einstellung (BC-75, nur in Node)
 - `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
 - `test/i18n.html`: Sprachprüfung; öffnet die Seite auf Englisch und Deutsch, liest jeden Text beider Seiten, aller Info-Fenster und Tooltips und listet, was im deutschen Modus noch englisch ist; prüft außerdem in beiden Sprachen, ob jede Diagrammbeschriftung in ihr Diagramm passt und jedes Info-Fenster im Fenster bleibt und seinen Knopf nicht verdeckt
 - `slides/PowerLoop-BusinessCase.pptx`: die 13 Business-Case-Folien für die Präsentation (Englisch, mit Sprechernotizen), Zahlen aus dem Simulator; ohne Folien des Teams und ohne persönliche Daten (BC-62, geprüft von `test/slides.test.js`)
@@ -85,7 +86,7 @@ Ohne installiertes Node.js:
   $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
   ```
 
-Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome. Neue Versionen der Actions meldet Dependabot jede Woche mit einem eigenen PR (`.github/dependabot.yml`, BC-75).
+Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome. Dependabot prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR (`.github/dependabot.yml`, BC-75).
 
 Die Sprachprüfung lokal (Edge oder Chrome; `--allow-file-access-from-files` erlaubt den Zugriff der Testseite auf `index.html`, das eigene Profil sorgt dafür, dass es auch bei geöffnetem Edge ein Ergebnis gibt):
 

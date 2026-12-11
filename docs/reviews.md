@@ -218,6 +218,16 @@ Unabhängiger Agent, nur Diff und Anforderung, mit Ausführen: Node- und Browser
 | Nachprüfung dazu (7e51766; kein Muss), Soll: Der Rückfall des Go-live stand in BC-67 ohne Test (`?? 1` blieb grün). Kann: Halbsatz ließ die Cluster aus; Ortsangabe „in BC-67“ statt im Absatz der Entscheidung; Bezüge der Lesart; STATUS nicht nachgeführt. | Test: ohne Standort beider Pläne Go-live 8, Ziel 0. Halbsatz „die übrigen Starts des Plans“, wie vom Reviewer vorgeschlagen; Ortsangabe korrigiert; „Damit entfallen“ vor die Lesart, „die erste Frage“; STATUS nachgeführt. Mehrere Runden fanden nur noch Wortlaut und eine Testlücke am selben Halbsatz; keine neue Logik. |
 | Nachprüfung dazu (8b2ea9e; Test gegen den alten Rückfall rot; kein Muss, kein Soll), Kann: Der Halbsatz in BC-67 nennt die Event-Orte und den Fall ganz ohne Standort (Monat 1) nicht; Testname und Kommentar „growth-only sites never move the go-live“ gelten nur, solange es einen Standort beider Pläne gibt. | Belassen, siehe unten: konstruierte Randfälle ohne Wirkung auf die Startwerte. |
 
+## Review CI auf Node 24 (11.12.2026, Commit 9d86235)
+
+Unabhängiger Agent, nur Diff und Anforderung BC-75, mit Ausführen: Node-Tests, 25 Varianten von Workflow und Dependabot-Datei gegen den Test, Laufzeit von v4 bis v7 beider Actions in ihrer `action.yml`, Release-Notes von v5, v6 und v7 (keine Breaking Change trifft diesen Workflow), Schema der Dependabot-Datei nach der Doku von GitHub. Kein Muss.
+
+| Befund | Korrektur |
+| --- | --- |
+| Soll: Der Testname versprach „keine Action auf Node 20“, geprüft wurden nur `actions/*`; zugleich machte jede weitere `actions/*`-Action den Test rot. | Test und Anforderung auf die zwei Actions beschränkt, aus denen die Warnung kam; die Liste der Namen entfällt. |
+| Soll: STATUS und Review-Log im selben PR nachführen. | Nachgetragen; die Entscheidungen vom 11.12. kommen danach in einen eigenen PR von `main`, weil beide dieselbe Stelle in STATUS ändern. |
+| Kann: Die Prüfung der Dependabot-Datei reichte über Einträge und Kommentare und prüfte `directory` nicht; Anführungszeichen machten den Test rot; README klang nach einem PR je Woche; Test in `page.test.js` schwer zu finden. | Alle übernommen: Der Test prüft den Eintrag für `github-actions` allein mit `directory` und `interval`, nimmt beide Arten von Anführungszeichen, findet er eine Action nicht als `@vN`, ist er rot; README „prüft jede Woche und öffnet bei einer neuen Version einen eigenen PR“; eigene Datei `test/ci.test.js`. Neun Varianten nachgeprüft (alter Workflow, setup-node v4, Actions monatlich und npm wöchentlich, nur Kommentar, falsches Verzeichnis, SHA-Pin rot; Anführungszeichen und v8 grün). |
+
 ## Offen aus den Reviews
 
 - Go-live in Randfällen (Kann aus der Nachprüfung von 8b2ea9e): Ohne jeden Standort beginnt der Go-live in Monat 1, Event-Orte zählen dafür nicht; Testname und Kommentar „growth-only sites never move the go-live“ setzen einen Standort beider Pläne voraus. Bei Bedarf in BC-67, im Testnamen und im Kommentar in `model.js` nachtragen.

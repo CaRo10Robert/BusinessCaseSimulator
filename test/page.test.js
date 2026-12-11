@@ -118,16 +118,6 @@ test('the page takes its table rows from report.js and defines none of its own (
   assert.ok(!/\bhead\('|const (CMP|PLAN)_ROWS = \[/.test(html));
 });
 
-test('GitHub Actions: no action on the retired Node 20, and Dependabot keeps the actions current (BC-75)', () => {
-  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  // v5 is the first major of both actions that runs on Node 24
-  const uses = [...read('.github/workflows/test.yml').matchAll(/uses: (actions\/[\w-]+)@v(\d+)/g)].map((m) => [m[1], +m[2]]);
-  assert.deepEqual(uses.map(([a]) => a), ['actions/checkout', 'actions/setup-node']);
-  assert.deepEqual(uses.filter(([, v]) => v < 5), []);
-  const bot = fs.existsSync(path.join(__dirname, '..', '.github/dependabot.yml')) ? read('.github/dependabot.yml') : '';
-  assert.match(bot, /package-ecosystem: "?github-actions"?[\s\S]*interval: "?weekly"?/);
-});
-
 test('the business case table has no minus sign before its group rows (BC-63)', () => {
   // The rows of the table are defined in report.js, which the page and the export share (BC-69)
   const src = fs.readFileSync(path.join(__dirname, '..', 'report.js'), 'utf8');
