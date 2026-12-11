@@ -133,7 +133,7 @@ Growth-Plan:
 | Zeit | Schritt |
 | --- | --- |
 | Auftrag | Robert: „CI Thema lösen“ (Warnung „Node.js 20 is deprecated“ in den Läufen von GitHub Actions). |
-| 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung nach dem Push: keine Warnung zu Node 20 in den Annotationen des Laufs. 66 Node-Tests grün. |
+| 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung (steht aus bis zum ersten Lauf nach dem Push): keine Warnung zu Node 20 in den Annotationen des Laufs. 66 Node-Tests grün. |
 
 ## Entscheidungen zum Modell
 

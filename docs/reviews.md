@@ -224,9 +224,11 @@ Unabhängiger Agent, nur Diff und Anforderung BC-75, mit Ausführen: Node-Tests,
 
 | Befund | Korrektur |
 | --- | --- |
-| Soll: Der Testname versprach „keine Action auf Node 20“, geprüft wurden nur `actions/*`; zugleich machte jede weitere `actions/*`-Action den Test rot. | Test und Anforderung auf die zwei Actions beschränkt, aus denen die Warnung kam; die Liste der Namen entfällt. |
+| Soll: Der Testname versprach „keine Action auf Node 20“, geprüft wurden nur `actions/*`; zugleich machte jede weitere `actions/*`-Action den Test rot. | Test und Testname auf die zwei Actions beschränkt, aus denen die Warnung kam (der Text von BC-75 nannte schon nur sie); die Liste der Namen entfällt. |
 | Soll: STATUS und Review-Log im selben PR nachführen. | Nachgetragen; die Entscheidungen vom 11.12. kommen danach in einen eigenen PR von `main`, weil beide dieselbe Stelle in STATUS ändern. |
 | Kann: Die Prüfung der Dependabot-Datei reichte über Einträge und Kommentare und prüfte `directory` nicht; Anführungszeichen machten den Test rot; README klang nach einem PR je Woche; Test in `page.test.js` schwer zu finden. | Alle übernommen: Der Test prüft den Eintrag für `github-actions` allein mit `directory` und `interval`, nimmt beide Arten von Anführungszeichen, findet er eine Action nicht als `@vN`, ist er rot; README „prüft jede Woche und öffnet bei einer neuen Version einen eigenen PR“; eigene Datei `test/ci.test.js`. Neun Varianten nachgeprüft (alter Workflow, setup-node v4, Actions monatlich und npm wöchentlich, nur Kommentar, falsches Verzeichnis, SHA-Pin rot; Anführungszeichen und v8 grün). |
+
+| Nachprüfung (3ed5577; 31 Varianten; kein Muss), Soll: Der Test prüfte je Action nur die erste Fundstelle; ein zweiter Job mit `checkout@v4` blieb grün. Kann: Messung in STATUS las sich wie ein Ergebnis; „Test und Anforderung“ beschränkt, obwohl BC-75 schon nur die zwei Actions nannte. | Alle Fundstellen jeder Action werden geprüft (zweiter Job mit v4 jetzt rot); Messung als ausstehend gekennzeichnet; Wortlaut korrigiert. |
 
 ## Offen aus den Reviews
 
