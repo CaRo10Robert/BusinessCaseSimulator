@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 11.12.2026, 16:51 (Systemuhr).
+Stand: 11.12.2026, 17:17 (Systemuhr).
 
 ## Ziel
 
@@ -140,6 +140,7 @@ Growth-Plan:
 | 16:42 Commits nachgeholt | Die Entscheidungen des Vormittags nachgeholt: Ihr Commit war nicht gepusht, als sein Arbeitsbaum gelöscht wurde. Im Konflikt mit dem CI-Eintrag von `main` gilt dessen ausführlichere Zeile. |
 | Entscheidungen | Robert, Wortlaut: „Lass die Emailadresse drin, kein Problem, […] Ignorier die Folien, wir bauen den Simulator, Folien erstellen wir direkt in Powerpoint. Ignorier das Deck. Muss nicht publiziert werden in Github Pages.“ Damit entfällt Nächster Schritt 3, 5c und 6 sind entschieden. |
 | 16:51 Q6/Q7 im Go-live | Robert schickte einen Screenshot der Settings, der nicht zur Vorgabe passte, und nannte die Pläne neu (Wortlaut in [docs/anforderungen.md](docs/anforderungen.md), BC-70). Befund zum Screenshot: Er zeigte die Standorte des Decks vom 07.12.2026 (Mannheim Hbf in Monat 8, „Frankfurt Airport arrivals“, „Next city cluster“). Ursache: Der Browser speichert den Datensatz „Base case (deck defaults)“ als Kopie, neue Startwerte ändern ihn nicht; „Reset all to defaults“ in den Settings lädt sie. Entscheidung dazu: „Nichts bauen“. Abweichung von den Startwerten: Mannheim Q6/Q7 mall fehlte seit BC-70 (10.12.2026). Neu im Go-live in Monat 8, auf Rückfrage in „Steady und Growth“: 19.726 Personen am Tag, 1 Automat, 300 € Miete (Werte aus dem Deck). Steady hat damit 6, Growth Ende 2031 24 Automaten. Ergebnisse oben neu gerechnet: Steady NBW Base 2,31 → 2,51 Mio. €, Growth 7,38 → 7,09 Mio. €. Ursache für den Rückgang im Growth-Plan: je volle 12 Automaten eine Personalstelle (5.000 € im Monat, `model.js`); mit Q6/Q7 erreicht Growth 12 Automaten in Jahr 3 und 24 in Jahr 5, das Personal steigt dort um je 60 T€ im Jahr, und Jahr 5 trägt den Endwert. Im Best-Fall von Steady ist der Cash-flow schon in Jahr 1 positiv, deshalb kein IKV und Amortisation 0,0 Jahre. Tests zuerst angepasst: Die Prüfungen der Startwerte (BC-70, BC-67, BC-72) waren gegen den alten Code rot (3); die festen Werte des Monte-Carlo, die Automaten 6/24 und eine Prüfung, die an der Position eines Standorts hing, folgten danach dem neuen Code. Die endgültige `test/model.test.js` ist gegen den alten Code in 5 Tests rot. Review: 1 Muss (Hilfe zum Netzwerkeffekt sagte noch „die Mannheimer Standorte starten zusammen“), 2 Soll (Median der Standorte jetzt 40.400; Zahl der roten Tests genauer), behoben. 67 Node-Tests grün, Browser 43/43, Sprachprüfung ohne Reste bei rund 2.745 Texten. |
+| 17:17 Release als Container | Auftrag: „Kannst du den Business case simulator in […] einhängen […]?“; auf Rückfrage „Release mit Versionen“. BC-76: `Dockerfile` (nginx ohne Root, Basis-Image mit fester Prüfsumme), `nginx.conf`, Job `image` im Workflow (baut und prüft bei jedem Lauf, schiebt bei einem Tag `vX.Y.Z` auf `main` nach ghcr.io), `tools/check-image.sh`, Dependabot für das Basis-Image. Tests zuerst: `test/image.test.js` gegen den alten Stand 2 rot; `tools/check-image.sh` auf einem Docker-Host gegen das neue Image grün (6 Dateien, Benutzer 101, healthy), gegen ein Image ohne `report.js` und `help.js` rot. 69 Node-Tests grün. Der Betrieb liegt im Repo der Infrastruktur. Messung steht aus bis zum ersten Tag: Image auf ghcr.io, ohne Anmeldung ladbar. |
 
 ## Entscheidungen zum Modell
 
@@ -167,7 +168,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (67 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (69 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Folien entstehen in PowerPoint und sind nicht Aufgabe hier; nur falls Robert eine neue Fassung ins Repo legt: vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
