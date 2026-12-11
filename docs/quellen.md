@@ -70,7 +70,7 @@ Der Growth-Plan nimmt Frankfurt 2 (Monat 13), Mannheim mit SAP Arena (Monat 25) 
 | --- | --- | --- |
 | Cluster 3 | Monat 37, 6 Stationen | Entscheidung vom 10.12.2026 |
 | Cluster 4 | Monat 49, 6 Stationen | Entscheidung vom 10.12.2026 |
-| Personen am Tag je Cluster-Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der geplanten Standorte ohne Frankfurt Hbf: 44.910 (Q1, Q5, Q6, Q30) |
+| Personen am Tag je Cluster-Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der geplanten Standorte ohne Frankfurt Hbf: 40.400, seit Q6/Q7 im Go-live (am 10.12.2026: 44.910) (Q1, Q5, Q6, Q30) |
 | Automaten und Miete je Cluster-Station | 1 Automat, 400 € im Monat | ohne Rückfrage festgelegt, wie die kleinen Standorte in Frankfurt und Mannheim (Q30) |
 
 ## Kosten, Preise, Bewertung

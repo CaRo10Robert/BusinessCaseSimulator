@@ -27,10 +27,10 @@ test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a
 
 test('default sites: Frankfurt and Mannheim Q6/Q7 mall at go-live, airport terminals 1 and 3 in month 13 and four Mannheim nodes in month 25 only in the growth plan (BC-70)', () => {
   const at = (m) => PL.DEFAULTS.sites.filter((s) => s.on && s.live === m);
-  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.automats, s.growth]), [['Frankfurt Hbf', 'Frankfurt', 2, false], ['Frankfurt Hauptwache', 'Frankfurt', 1, false],
-    ['Frankfurt Konstablerwache', 'Frankfurt', 1, false], ['MyZeil mall', 'Frankfurt', 1, false], ['Mannheim Q6/Q7 mall', 'Mannheim', 1, false]]);
-  // Q6/Q7 with the deck's visitors a day and rent (decision of 11 Dec 2026)
-  assert.deepEqual(at(8).slice(-1).map((s) => [s.footfall, s.rent]), [[19726, 300]]);
+  // The go-live with the deck's values (decisions of 11 Dec 2026: Frankfurt sites from the deck, Q6/Q7 added)
+  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]), [['Frankfurt Hbf', 'Frankfurt', 493000, 2, 800, false],
+    ['Frankfurt Hauptwache', 'Frankfurt', 93000, 1, 400, false], ['Frankfurt Konstablerwache', 'Frankfurt', 98000, 1, 400, false],
+    ['MyZeil mall', 'Frankfurt', 35890, 1, 300, false], ['Mannheim Q6/Q7 mall', 'Mannheim', 19726, 1, 300, false]]);
   assert.deepEqual(at(13).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]),
     [['Frankfurt Airport Terminal 1', 'Frankfurt', 87300, 1, 1000, true], ['Frankfurt Airport Terminal 3', 'Frankfurt', 23700, 1, 1000, true]]);
   assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]), [['Mannheim Hbf', 'Mannheim', 101100, 1, 500, true],
