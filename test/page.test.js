@@ -113,6 +113,14 @@ test('no text file contains control characters (a backspace written by a script 
   assert.deepEqual(files.filter((n) => /\r(?!\n)/.test(fs.readFileSync(path.join(root, n), 'utf8'))), []);
 });
 
+test('every Markdown table starts with a header and a separator row (a row added after a blank line showed as text, 10 and 11 Dec 2026)', () => {
+  const root = path.join(__dirname, '..');
+  const md = ['README.md', 'STATUS.md', ...fs.readdirSync(path.join(root, 'docs')).filter((n) => n.endsWith('.md')).map((n) => 'docs/' + n)];
+  const bad = md.flatMap((f) => fs.readFileSync(path.join(root, f), 'utf8').split(/\r?\n/).flatMap((l, i, ls) =>
+    (l.startsWith('|') && !(ls[i - 1] || '').startsWith('|') && !/^\|( *:?-+:? *\|)+ *$/.test(ls[i + 1] || '') ? [`${f}:${i + 1}`] : [])));
+  assert.deepEqual(bad, []);
+});
+
 test('the page takes its table rows from report.js and defines none of its own (BC-69)', () => {
   assert.ok(html.includes('<script src="report.js"></script>'));
   assert.ok(!/\bhead\('|const (CMP|PLAN)_ROWS = \[/.test(html));
