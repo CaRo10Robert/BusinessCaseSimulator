@@ -14,12 +14,19 @@ jobs:
           node-version: 22
       - run: node --test
       # The model tests without Node and the language check (BC-61) run in Chrome, which the runner has
+      # BC-77: the budget is virtual time (timers run at once, it costs no real time). Chrome dumps the page when it runs
+      # out, even mid-test; so each page reports the time it used, and more than half the budget fails in good time.
       - name: Browser checks
         run: |
+          budget=300000
           for page in browser i18n; do
-            google-chrome --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=60000 --dump-dom "file://$PWD/test/$page.html" > "$page.out.html"
-            grep -o '<h1 id="sum">[^<]*' "$page.out.html" || echo "$page: no result"
+            google-chrome --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=$budget --dump-dom "file://$PWD/test/$page.html" > "$page.out.html"
+            sum=$(grep -o '<h1 id="sum">[^<]*' "$page.out.html" | cut -c14- || true)
+            echo "$page: ${sum:-no result}"
+            [[ $sum == Running* ]] && { echo "$page: the budget of $budget ms virtual time ran out before the end"; exit 1; }
             grep -q '<h1 id="sum">PASS' "$page.out.html" || { sed -n '/<pre id="out">/,/<\/pre>/{p;/<\/pre>/q}' "$page.out.html"; exit 1; }
+            [[ $sum =~ \(([0-9]+)\ ms\)$ ]] || { echo "$page: no time in the result"; exit 1; }
+            (( BASH_REMATCH[1] * 2 <= budget )) || { echo "$page: used ${BASH_REMATCH[1]} of $budget ms virtual time: raise the budget or shorten the waits"; exit 1; }
           done
   # BC-76: build and check the image on every run; a tag vX.Y.Z on main also pushes it to ghcr.io (release)
   image:

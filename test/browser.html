@@ -28,7 +28,7 @@
       catch (e) { return `<span class="f">FAIL</span> ${name}\n     ${String(e.message).replace(/</g, '&lt;')}`; }
     });
     document.getElementById('out').innerHTML = lines.join('\n');
-    const s = `${ok === tests.length ? 'PASS' : 'FAIL'} ${ok}/${tests.length}`;
+    const s = `${ok === tests.length ? 'PASS' : 'FAIL'} ${ok}/${tests.length} (${Math.round(performance.now())} ms)`;
     document.getElementById('sum').textContent = s; document.title = s;
   });
 })();

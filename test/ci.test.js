@@ -1,4 +1,4 @@
-// Checks on the CI setup (BC-75): run only in Node, like test/page.test.js.
+// Checks on the CI setup (BC-75, BC-77): run only in Node, like test/page.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,4 +17,19 @@ test('GitHub Actions: checkout and setup-node on a Node 24 major, and Dependabot
   const entry = read('.github/dependabot.yml').split(/\n\s*-\s+/).find((e) => /^package-ecosystem:\s*['"]?github-actions\b/m.test(e)) || '';
   assert.match(entry, /^\s*directory:\s*['"]?\/['"]?\s*$/m, 'Dependabot entry for github-actions with directory /');
   assert.match(entry, /^\s*interval:\s*['"]?weekly\b/m, 'Dependabot entry for github-actions, weekly');
+});
+
+test('browser checks: pages report the virtual time they used, and the workflow fails above half the budget (BC-77)', () => {
+  // Chrome dumps the page when the budget runs out, mid-test: the result line then still says "Running…"
+  for (const page of ['test/browser.html', 'test/i18n.html']) {
+    assert.match(read(page), /const s = `[^\n]* \(\$\{Math\.round\(performance\.now\(\)\)\} ms\)`;/, `${page} reports its time`);
+  }
+  const flow = read('.github/workflows/test.yml');
+  const step = flow.slice(flow.indexOf('- name: Browser checks'), flow.indexOf('\n  image:'));
+  assert.ok(flow.includes('- name: Browser checks') && step.length > 0, 'step Browser checks before the job image');
+  const budget = +(step.match(/^\s*budget=(\d+)\s*$/m) || [])[1];
+  assert.ok(budget >= 120000, `budget ${budget} ms`);
+  assert.match(step, /--virtual-time-budget=\$budget /);
+  assert.match(step, /\[\[ \$sum == Running\* \]\] && \{/, 'a budget that ran out is named');
+  assert.match(step, /\(\( BASH_REMATCH\[1\] \* 2 <= budget \)\) \|\| \{/, 'more than half the budget fails');
 });

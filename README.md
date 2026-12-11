@@ -95,12 +95,12 @@ Ohne installiertes Node.js:
   $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
   ```
 
-Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome, und das Container-Image wird gebaut und im laufenden Container geprüft (`tools/check-image.sh`, BC-76). Dependabot prüft die Actions und das Basis-Image jede Woche und öffnet bei einer neuen Version einen eigenen PR (`.github/dependabot.yml`, BC-75, BC-76).
+Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome (mit Zeitbudget; rot, sobald eine Seite mehr als die Hälfte davon braucht, BC-77), und das Container-Image wird gebaut und im laufenden Container geprüft (`tools/check-image.sh`, BC-76). Dependabot prüft die Actions und das Basis-Image jede Woche und öffnet bei einer neuen Version einen eigenen PR (`.github/dependabot.yml`, BC-75, BC-76).
 
 Die Sprachprüfung lokal (Edge oder Chrome; `--allow-file-access-from-files` erlaubt den Zugriff der Testseite auf `index.html`, das eigene Profil sorgt dafür, dass es auch bei geöffnetem Edge ein Ergebnis gibt):
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless=new --user-data-dir="$env:TEMP\bcs-i18n" --allow-file-access-from-files --virtual-time-budget=60000 --dump-dom "file:///$PWD/test/i18n.html" | Select-String 'id="sum"'
+& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless=new --user-data-dir="$env:TEMP\bcs-i18n" --allow-file-access-from-files --virtual-time-budget=300000 --dump-dom "file:///$PWD/test/i18n.html" | Select-String 'id="sum"'
 ```
 
 Ein neuer Text auf der Seite braucht einen Eintrag in `de.js`: einen festen Text mit seinem englischen Wortlaut als Schlüssel; einen Text mit Zahlen im Code als `T('… {n} …', { n })` und mit derselben Vorlage als Schlüssel. Die Sprachprüfung nennt jeden fehlenden Text.
