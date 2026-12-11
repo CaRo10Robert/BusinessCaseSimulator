@@ -74,7 +74,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 
 ## Release
 
-Ein Tag `vX.Y.Z` auf `main` ist ein Release: GitHub Actions führt alle Tests aus, baut das Image, prüft es im laufenden Container und schiebt es als `ghcr.io/caro10robert/businesscasesimulator:X.Y.Z` (BC-76). Ohne Tag wird das Image nur gebaut und geprüft. Lokal: `docker build -t bcs .` und `bash tools/check-image.sh bcs`. Nach dem ersten Release einmal auf GitHub unter Packages → businesscasesimulator → Package settings die Sichtbarkeit auf „Public“ stellen; ein neues Paket ist privat und lässt sich sonst nicht ohne Anmeldung laden.
+Ein Tag `vX.Y.Z` auf `main` ist ein Release: GitHub Actions führt alle Tests aus, baut das Image, prüft es im laufenden Container und schiebt es als `ghcr.io/caro10robert/businesscasesimulator:X.Y.Z` (BC-76). Ohne Tag wird das Image nur gebaut und geprüft. Lokal: `docker build -t bcs .` und `bash tools/check-image.sh bcs`. Das Paket ist öffentlich wie das Repo und lässt sich ohne Anmeldung laden.
 
 ```bash
 git tag v1.0.1 origin/main && git push origin v1.0.1
