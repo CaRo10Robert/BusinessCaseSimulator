@@ -39,7 +39,7 @@ Stand 10.12.2026 (BC-73). Jede Quelle steht hier einmal mit Nummer, Link und Abr
 
 ## Standorte
 
-Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md).
+Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md). Die Frankfurter Startstandorte behalten die Werte aus dem Deck (Entscheidung vom 11.12.2026, Wortlaut: „Werte aus dem Deck“).
 
 | Standort | Personen am Tag | Startmonat | Plan | Quelle |
 | --- | --- | --- | --- | --- |
