@@ -61,6 +61,7 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - `tools/status-results.js`: erzeugt diesen Abschnitt aus dem Modell; `node tools/status-results.js --write` ersetzt ihn in STATUS.md mit Datum und Uhrzeit der Systemuhr
 - `test/page.test.js`: prüft den Quelltext der Seite, die mitgelieferten Datensätze, die deutschen Texte und dass keine Textdatei Steuerzeichen enthält (nur in Node)
 - `test/ci.test.js`: prüft die Versionen der Actions im Workflow und die Dependabot-Einstellung (BC-75, nur in Node)
+- `Dockerfile`, `nginx.conf`, `tools/check-image.sh`, `test/image.test.js`: das Container-Image und seine Prüfung (BC-76)
 - `test/browser.html`: führt die Tests aus `model.test.js` im Browser aus, ohne Node.js
 - `test/i18n.html`: Sprachprüfung; öffnet die Seite auf Englisch und Deutsch, liest jeden Text beider Seiten, aller Info-Fenster und Tooltips und listet, was im deutschen Modus noch englisch ist; prüft außerdem in beiden Sprachen, ob jede Diagrammbeschriftung in ihr Diagramm passt und jedes Info-Fenster im Fenster bleibt und seinen Knopf nicht verdeckt
 - `slides/PowerLoop-BusinessCase.pptx`: die 13 Business-Case-Folien für die Präsentation (Englisch, mit Sprechernotizen), Zahlen aus dem Simulator; ohne Folien des Teams und ohne persönliche Daten (BC-62, geprüft von `test/slides.test.js`)
@@ -70,6 +71,14 @@ Die Startwerte stammen aus dem PowerLoop-Deck (Passagierzahlen, Trichter, Preise
 - [docs/recherche.md](docs/recherche.md): ähnliche Werkzeuge und Benchmarks mit Bandbreiten
 - [docs/quellen.md](docs/quellen.md): Quellenverzeichnis, jede Quelle nummeriert mit Link und Abrufdatum, den Startwerten zugeordnet (BC-73)
 - [docs/reviews.md](docs/reviews.md): Befunde der Reviews und ihre Korrektur
+
+## Release
+
+Ein Tag `vX.Y.Z` auf `main` ist ein Release: GitHub Actions führt alle Tests aus, baut das Image, prüft es im laufenden Container und schiebt es als `ghcr.io/caro10robert/businesscasesimulator:X.Y.Z` (BC-76). Ohne Tag wird das Image nur gebaut und geprüft. Lokal: `docker build -t bcs .` und `bash tools/check-image.sh bcs`. Nach dem ersten Release einmal auf GitHub unter Packages → businesscasesimulator → Package settings die Sichtbarkeit auf „Public“ stellen; ein neues Paket ist privat und lässt sich sonst nicht ohne Anmeldung laden.
+
+```bash
+git tag v1.0.1 origin/main && git push origin v1.0.1
+```
 
 ## Tests
 
@@ -86,7 +95,7 @@ Ohne installiertes Node.js:
   $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
   ```
 
-Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome. Dependabot prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR (`.github/dependabot.yml`, BC-75).
+Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome, und das Container-Image wird gebaut und im laufenden Container geprüft (`tools/check-image.sh`, BC-76). Dependabot prüft die Actions und das Basis-Image jede Woche und öffnet bei einer neuen Version einen eigenen PR (`.github/dependabot.yml`, BC-75, BC-76).
 
 Die Sprachprüfung lokal (Edge oder Chrome; `--allow-file-access-from-files` erlaubt den Zugriff der Testseite auf `index.html`, das eigene Profil sorgt dafür, dass es auch bei geöffnetem Edge ein Ergebnis gibt):
 
