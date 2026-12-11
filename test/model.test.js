@@ -25,21 +25,23 @@ test('deck slide 3/7: launch cluster gives about 274 rentals a day and 100,100 a
   near(r.topDown.sam, 10.0e6, 0.05e6);              // deck: SAM about €10.0m
 });
 
-test('default sites: Frankfurt at go-live, airport terminals 1 and 3 in month 13 and four Mannheim nodes in month 25 only in the growth plan (BC-70)', () => {
+test('default sites: Frankfurt and Mannheim Q6/Q7 mall at go-live, airport terminals 1 and 3 in month 13 and four Mannheim nodes in month 25 only in the growth plan (BC-70)', () => {
   const at = (m) => PL.DEFAULTS.sites.filter((s) => s.on && s.live === m);
-  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.automats, s.growth]), [['Frankfurt Hbf', 'Frankfurt', 2, false], ['Frankfurt Hauptwache', 'Frankfurt', 1, false],
-    ['Frankfurt Konstablerwache', 'Frankfurt', 1, false], ['MyZeil mall', 'Frankfurt', 1, false]]);
+  // The go-live with the deck's values (decisions of 11 Dec 2026: Frankfurt sites from the deck, Q6/Q7 added)
+  assert.deepEqual(at(8).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]), [['Frankfurt Hbf', 'Frankfurt', 493000, 2, 800, false],
+    ['Frankfurt Hauptwache', 'Frankfurt', 93000, 1, 400, false], ['Frankfurt Konstablerwache', 'Frankfurt', 98000, 1, 400, false],
+    ['MyZeil mall', 'Frankfurt', 35890, 1, 300, false], ['Mannheim Q6/Q7 mall', 'Mannheim', 19726, 1, 300, false]]);
   assert.deepEqual(at(13).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]),
     [['Frankfurt Airport Terminal 1', 'Frankfurt', 87300, 1, 1000, true], ['Frankfurt Airport Terminal 3', 'Frankfurt', 23700, 1, 1000, true]]);
   assert.deepEqual(at(25).map((s) => [s.name, s.city, s.footfall, s.automats, s.rent, s.growth]), [['Mannheim Hbf', 'Mannheim', 101100, 1, 500, true],
     ['Mannheim Wasserturm', 'Mannheim', 15890, 1, 400, true], ['Mannheim Paradeplatz', 'Mannheim', 44910, 1, 400, true],
     ['Mannheim Neckartor (stop Abendakademie)', 'Mannheim', 24450, 1, 400, true]]);
-  assert.equal(PL.DEFAULTS.sites.length, 10);
+  assert.equal(PL.DEFAULTS.sites.length, 11);
   const g = PL.clone(PL.DEFAULTS); g.growth = true;
   const S = PL.simulate(PL.clone(PL.DEFAULTS)), G = PL.simulate(g);
-  assert.deepEqual([S.goLive, S.live[11], S.live[12], S.live[24]], [8, 5, 5, 5]);
-  assert.deepEqual([G.goLive, G.live[11], G.live[12], G.live[23], G.live[24]], [8, 5, 7, 7, 11]);
-  // The KPI gate plans only the Frankfurt launch sites, in both plans
+  assert.deepEqual([S.goLive, S.live[11], S.live[12], S.live[24]], [8, 6, 6, 6]);
+  assert.deepEqual([G.goLive, G.live[11], G.live[12], G.live[23], G.live[24]], [8, 6, 8, 8, 12]);
+  // The KPI gate plans only the go-live sites, in both plans
   near(S.gate.plan, at(8).reduce((a, s) => a + s.footfall * PL.funnel(PL.DEFAULTS) * PL.DEFAULTS.convY1, 0), 1e-9);
   assert.equal(G.gate.plan, S.gate.plan);
 });
@@ -113,8 +115,8 @@ test('event automat break-even per venue: days a year to cover running cost and 
   const delayed = PL.clone(p); delayed.venues = [{ name: 'Delayed', automats: 2, live: 34, on: true, growth: false }]; delayed.delay = 4;   // starts in month 38
   assert.deepEqual([late, delayed].map((x) => PL.siteBreakEven(x).events[0].plannedDays), [0, 0]);
   assert.deepEqual([late, delayed].map((x) => PL.simulate(x).yearly.events[2]), [0, 0]);
-  // The site rows follow the plan: steady the go-live in Frankfurt, growth adds the clusters as one row each
-  assert.deepEqual(PL.siteBreakEven(PL.DEFAULTS).rows.map((r) => r.name), ['Frankfurt Hbf', 'Frankfurt Hauptwache', 'Frankfurt Konstablerwache', 'MyZeil mall']);
+  // The site rows follow the plan: steady the go-live, growth adds the clusters as one row each
+  assert.deepEqual(PL.siteBreakEven(PL.DEFAULTS).rows.map((r) => r.name), ['Frankfurt Hbf', 'Frankfurt Hauptwache', 'Frankfurt Konstablerwache', 'MyZeil mall', 'Mannheim Q6/Q7 mall']);
   assert.deepEqual(PL.siteBreakEven(p).rows.map((r) => r.name).slice(-3), ['Mannheim Neckartor (stop Abendakademie)', 'Cluster 3', 'Cluster 4']);
 });
 
@@ -372,12 +374,13 @@ test('Monte Carlo with default limits and shapes gives the earlier result', () =
   assert.deepEqual(p.mcRanges, p.ranges);
   assert.ok(PL.DRIVERS.every((d) => p.mcDist[d.key] === 'tri'));
   const m = PL.monteCarlo(p, 1000, 42);
-  // Values since the expansion clusters of 10 Dec 2026, night (steady is the go-live in Frankfurt only; before, with the
+  // Values since Q6/Q7 in Mannheim joined the go-live on 11 Dec 2026 (before: 0.912, 93839, 2068859, 4286988);
+  // since the expansion clusters of 10 Dec 2026, night, steady is the go-live only (before, with the
   // airport, Mannheim and both event venues in steady: 0.964, 1041194, 4651728, 8738373; with SAP Arena on the Messe
   // automats: 0.975, 1252008, 4905394, 8969446; before the SAP Arena: 0.964, 1029163, 4612554, 8637702; before BC-70:
   // 0.964, 1355701, 6147437, 11632014; before BC-66: 0.954, 1097252, 6015800, 12050750)
-  assert.equal(m.pPositive, 0.912);
-  assert.deepEqual(m.npvP.map(Math.round), [93839, 2068859, 4286988]);
+  assert.equal(m.pPositive, 0.919);
+  assert.deepEqual(m.npvP.map(Math.round), [166822, 2286399, 4701505]);
   // Monte Carlo limits are separate: narrowing them changes the Monte Carlo, not the worst scenario
   const q = PL.clone(p);
   q.mcRanges.need = [0.019, 0.021];
@@ -489,13 +492,13 @@ test('sites keep their city; sets saved without one take it from the default sit
   assert.deepEqual(PL.changes(PL.sanitize(PL.clone(PL.DEFAULTS))), []);
 });
 
-test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and 4 in months 37 and 49; steady is the go-live in Frankfurt (BC-67)', () => {
+test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and 4 in months 37 and 49; steady is the go-live (BC-67)', () => {
   const p = PL.clone(PL.DEFAULTS);
   assert.equal(p.growth, false);
   const plan = (q) => PL.planSites(q).map((s) => [s.name, s.live]);
-  assert.deepEqual(plan(p), [['Frankfurt Hbf', 8], ['Frankfurt Hauptwache', 8], ['Frankfurt Konstablerwache', 8], ['MyZeil mall', 8]]);
+  assert.deepEqual(plan(p), [['Frankfurt Hbf', 8], ['Frankfurt Hauptwache', 8], ['Frankfurt Konstablerwache', 8], ['MyZeil mall', 8], ['Mannheim Q6/Q7 mall', 8]]);
   p.growth = true;
-  assert.deepEqual(plan(p).map(([, live]) => live), [8, 8, 8, 8, 13, 13, 25, 25, 25, 25, 37, 49]);
+  assert.deepEqual(plan(p).map(([, live]) => live), [8, 8, 8, 8, 8, 13, 13, 25, 25, 25, 25, 37, 49]);
   assert.deepEqual(p.growthClusters, [{ name: 'Cluster 3', live: 37, stations: 6, footfall: 50000 }, { name: 'Cluster 4', live: 49, stations: 6, footfall: 50000 }]);
   assert.deepEqual([p.growthAutomats, p.growthRent], [1, 400]);
   // A cluster counts as one site with the sum of its stations and is a city of its own
@@ -509,7 +512,7 @@ test('growth plan: Frankfurt 2 in month 13, Mannheim in month 25, clusters 3 and
   const empty = PL.clone(p); empty.growthClusters[1].stations = 0;
   assert.deepEqual(plan(empty).map(([n]) => n).slice(-1), ['Cluster 3']);
   const steady = PL.simulate(PL.DEFAULTS), growth = PL.simulate(p);
-  assert.deepEqual([steady.live[59], growth.live[59]], [5, 5 + 2 + 4 + 6 + 6]);
+  assert.deepEqual([steady.live[59], growth.live[59]], [6, 6 + 2 + 4 + 6 + 6]);
   assert.ok(growth.cashIn[4] > steady.cashIn[4]);
 });
 
@@ -518,17 +521,17 @@ test('growth clusters: each station has the set automats and rent, each cluster 
   g.growth = true; g.growthAutomats = 2; g.growthRent = 600;
   const c3 = PL.planSites(g).find((s) => s.name === 'Cluster 3');
   assert.deepEqual([c3.automats, c3.rent, c3.footfall], [12, 600, 300000]);
-  // Rentals per automat: the network of the plan counts its own automats (5 steady, 23 growth)
+  // Rentals per automat: the network of the plan counts its own automats (6 steady, 24 growth)
   const s = PL.clone(PL.DEFAULTS), d = PL.clone(PL.DEFAULTS);
   d.growth = true;
-  assert.deepEqual([PL.siteBreakEven(s).network.automats, PL.siteBreakEven(d).network.automats], [5, 23]);
+  assert.deepEqual([PL.siteBreakEven(s).network.automats, PL.siteBreakEven(d).network.automats], [6, 24]);
   // A cluster named like a city stays a city of its own; two clusters of one name are two networks
   const named = PL.clone(d);
   named.growthClusters[0].name = 'Frankfurt'; named.growthClusters[1].name = 'Frankfurt';
   near(PL.simulate(named).npv, PL.simulate(d).npv, 1e-6);
   // A growth-only site before the go-live neither moves the go-live nor empties the target of the KPI gate
   const early = PL.clone(d);
-  early.sites[4].live = 5;
+  early.sites.find((x) => x.growth).live = 5;
   const r = PL.simulate(early), base = PL.simulate(s);
   assert.deepEqual([r.goLive, r.gate.plan], [base.goLive, base.gate.plan]);
   // Without a site of both plans the other starts of the plan set the go-live, and the KPI gate has no target

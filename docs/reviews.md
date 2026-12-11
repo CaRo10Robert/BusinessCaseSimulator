@@ -231,6 +231,17 @@ Unabhängiger Agent, nur Diff und Anforderung BC-75, mit Ausführen: Node-Tests,
 | Nachprüfung dazu (43058af; Fix gegen den alten Test rot; kein Muss), Soll: Die neue Zeile stand hinter einer Leerzeile und erschien als Text unter der Tabelle. Derselbe Fehler war am 10.12. schon einmal von Hand abgefangen worden; Ursache: Das Skript setzte neue Zeilen vor die nächste Überschrift, also hinter die Leerzeile. Kann: Auskommentierte `uses:`-Zeilen zählen im Test mit (rot, also die sichere Richtung). | Leerzeile entfernt. Neuer Test in `test/page.test.js`: Jede Tabelle in README, STATUS und `docs/` beginnt mit Kopf und Trennzeile; gegen diese Datei vorher rot (`docs/reviews.md:231`). Kann belassen. |
 | Nachprüfung dazu (d813fe6, 5d02a15; kein Muss, kein Soll), Kann: Der Tabellentest meldet eine Zeile mit `|` in einem Codeblock und eine Tabelle ohne `|` am Zeilenende fälschlich; er übersieht eingerückte Zeilen, ungleiche Spaltenzahl und Tabellen ohne `|` am Zeilenanfang. | Belassen: Keiner dieser Fälle kommt im Repo vor; der Test fängt das Muster ab, das zweimal auftrat, und schlägt sonst eher zu oft an als zu selten. |
 
+## Review Entscheidungen vom 11.12. und Q6/Q7 im Go-live (11.12.2026, Commits c78be00 bis 898ce77)
+
+Unabhängige Agenten, nur Diff und Wortlaut des Auftraggebers, mit Ausführen: Node-Tests, Browser-Tests (Edge headless), Testdatei gegen das alte `model.js`, Nachrechnen von Netzwerkeffekt, Median und Personalstufe.
+
+| Befund | Korrektur |
+| --- | --- |
+| Review der Entscheidungen (c78be00, 00e63d5; kein Muss), Soll: Punkt 4 deutete den Wortlaut („er selbst“) statt ihn zu zitieren. Kann: Folien-Regel unter „Weitermachen“, Satz innerhalb des Durchgestrichenen bei 5c, Zitat mit Bezug zum Arbeitsrechner, Kennungen nicht gepushter Commits. | Punkt 4 „entfällt“ mit Wortlaut; die vier Kann übernommen (f9c1a0b). Belassen: der Satz zur Backup-Folie in Entscheidung 5, weil er die Entscheidung vom 08.12. festhält. |
+| Review Q6/Q7 (898ce77, f9c1a0b), Muss: Die Hilfe zum Netzwerkeffekt (Englisch und Deutsch) sagte noch „die Mannheimer Standorte starten zusammen“. Soll: Median der Standorte ohne Frankfurt Hbf jetzt 40.400 statt 44.910; Zahl der roten Tests in STATUS. Kann: Personen und Miete aller Go-live-Standorte im Test statt über die Position, Faktor des Netzwerkeffekts als Zahl, Zahl der geprüften Texte schwankt (2.744/2.745), Monte-Carlo-Kommentar sammelt alte Werte, gespeicherter Standort „Q 6 Q 7 mall“ bekommt keine Stadt. | Hilfe, Median (Hilfe, `de.js`, Quellen), Test, Faktor und STATUS korrigiert (07f3dab). Belassen: Kommentar im Monte-Carlo-Test; alte Datensätze im Browser fallen unter „Nichts bauen“. |
+| Nachprüfung (07f3dab; kein Muss), Soll: Ein Absatz vom 10.12. in den Anforderungen nannte noch Netzwerkeffekt nur in Frankfurt und Median 44.910. Kann: genaue Zahl roter Tests der endgültigen Testdatei (5), Plan beim Faktor nennen. | Absatz als überholt gekennzeichnet, Plan genannt, 5 rote Tests in STATUS (e6592d2). |
+| Nachprüfung dazu (e6592d2; kein Muss, kein Soll), Kann: Im Klammersatz des alten Absatzes fehlt „im Growth-Plan“. | Belassen: Der Satz davor nennt den Growth-Plan, der Absatz darunter auch. |
+
 ## Offen aus den Reviews
 
 - Go-live in Randfällen (Kann aus der Nachprüfung von 8b2ea9e): Ohne jeden Standort beginnt der Go-live in Monat 1, Event-Orte zählen dafür nicht; Testname und Kommentar „growth-only sites never move the go-live“ setzen einen Standort beider Pläne voraus. Bei Bedarf in BC-67, im Testnamen und im Kommentar in `model.js` nachtragen.

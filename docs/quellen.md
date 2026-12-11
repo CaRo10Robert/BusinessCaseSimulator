@@ -39,7 +39,7 @@ Stand 10.12.2026 (BC-73). Jede Quelle steht hier einmal mit Nummer, Link und Abr
 
 ## Standorte
 
-Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md).
+Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md). Die Frankfurter Startstandorte behalten die Werte aus dem Deck (Entscheidung vom 11.12.2026, Wortlaut: „Werte aus dem Deck“); ebenso Mannheim Q6/Q7 mall, die am 11.12.2026 zum Go-live kam.
 
 | Standort | Personen am Tag | Startmonat | Plan | Quelle |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](rec
 | Frankfurt Hauptwache | 93.000 | 8 | Steady und Growth | Q30; wie oben |
 | Frankfurt Konstablerwache | 98.000 | 8 | Steady und Growth | Q30; wie oben |
 | MyZeil mall | 35.890 | 8 | Steady und Growth | Q30; Besucher im Jahr ÷ 365, wie oben |
+| Mannheim Q6/Q7 mall | 19.726 | 8 | Steady und Growth | Q30; Besucher im Jahr ÷ 365, wie oben |
 | Frankfurt Airport Terminal 1 | 87.300 | 13 | Growth | Q1, Q2, Q3, Q4; Obergrenze, solange Terminal 2 in Betrieb ist |
 | Frankfurt Airport Terminal 3 | 23.700 | 13 | Growth | Q3, Q1 (Umsteigeranteil), Q4 |
 | Mannheim Hbf | 101.100 | 25 | Growth | Q5 |
@@ -69,7 +70,7 @@ Der Growth-Plan nimmt Frankfurt 2 (Monat 13), Mannheim mit SAP Arena (Monat 25) 
 | --- | --- | --- |
 | Cluster 3 | Monat 37, 6 Stationen | Entscheidung vom 10.12.2026 |
 | Cluster 4 | Monat 49, 6 Stationen | Entscheidung vom 10.12.2026 |
-| Personen am Tag je Cluster-Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der geplanten Standorte ohne Frankfurt Hbf: 44.910 (Q1, Q5, Q6, Q30) |
+| Personen am Tag je Cluster-Station | 50.000 | Entscheidung vom 10.12.2026; zum Vergleich der Median der geplanten Standorte ohne Frankfurt Hbf: 40.400, seit Q6/Q7 im Go-live (am 10.12.2026: 44.910) (Q1, Q5, Q6, Q30) |
 | Automaten und Miete je Cluster-Station | 1 Automat, 400 € im Monat | ohne Rückfrage festgelegt, wie die kleinen Standorte in Frankfurt und Mannheim (Q30) |
 
 ## Kosten, Preise, Bewertung

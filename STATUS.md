@@ -1,10 +1,10 @@
 # Stand
 
-Stand: 11.12.2026, 16:26 (Systemuhr).
+Stand: 11.12.2026, 16:51 (Systemuhr).
 
 ## Ziel
 
-Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentation nach der Methode der Vorlesung *Draft the Business Case* durchrechnen lässt. Der Business Case wird auf Englisch vorgestellt.
+Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentation nach der Methode der Vorlesung *Draft the Business Case* durchrechnen lässt. Der Business Case wird auf Englisch vorgestellt. Folien und Deck entstehen direkt in PowerPoint und gehören nicht zu den Aufgaben hier (Entscheidung vom 11.12.2026).
 
 ## Erledigt am 07.12.2026
 
@@ -20,43 +20,43 @@ Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentatio
 
 ## Ergebnisse mit den Startwerten
 
-Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 10.12.2026, 23:07, Rollout in Clustern (BC-67, BC-70 bis BC-72). Steady ist der Go-live in Frankfurt in Monat 8 (4 Standorte, 5 Automaten). Growth hat dazu: Monat 13 Frankfurt Airport Terminal 1, Frankfurt Airport Terminal 3, 2 Event-Automaten Messe Frankfurt; Monat 25 Mannheim Hbf, Mannheim Wasserturm, Mannheim Paradeplatz, Mannheim Neckartor (stop Abendakademie), 2 Event-Automaten SAP Arena Mannheim; Monat 37 Cluster 3 mit 6 Stationen à 50.000; Monat 49 Cluster 4 mit 6 Stationen à 50.000. Event-Pakete je Ort 1, 2, 4, 6, 8 im Jahr, gezählt in 12-Monats-Abschnitten ab seinem Start. Erzeugt mit `node tools/status-results.js --write`; `test/status.test.js` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+Diskontsatz 8 %, mit Endwert (Terminal Value). Stand 11.12.2026, 16:49, Rollout in Clustern (BC-67, BC-70 bis BC-72). Steady ist der Go-live in Frankfurt und Mannheim in Monat 8 (5 Standorte, 6 Automaten). Growth hat dazu: Monat 13 Frankfurt Airport Terminal 1, Frankfurt Airport Terminal 3, 2 Event-Automaten Messe Frankfurt; Monat 25 Mannheim Hbf, Mannheim Wasserturm, Mannheim Paradeplatz, Mannheim Neckartor (stop Abendakademie), 2 Event-Automaten SAP Arena Mannheim; Monat 37 Cluster 3 mit 6 Stationen à 50.000; Monat 49 Cluster 4 mit 6 Stationen à 50.000. Event-Pakete je Ort 1, 2, 4, 6, 8 im Jahr, gezählt in 12-Monats-Abschnitten ab seinem Start. Erzeugt mit `node tools/status-results.js --write`; `test/status.test.js` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 Steady-Plan:
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −2,00 Mio. € | 2,31 Mio. € | 8,11 Mio. € |
-| davon 5 Jahre | −0,75 Mio. € | 0,38 Mio. € | 1,94 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 96 % | 325.509 % (Jahr 1 nur −0 T€, nicht aussagekräftig) |
-| Abgezinste Amortisation | nicht in 5 Jahren | 2,5 Jahre | 1 Jahr |
-| Finanzierungsbedarf (max. negativer kum. CF) | 918 T€ (Monat 60, fällt weiter) | 155 T€ (Monat 10) | 134 T€ (Monat 7) |
-| Cash-Break-even | nicht in 5 Jahren | Monat 30 | Monat 13 |
-| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
-| Automaten Ende 2031 | 5 | 5 | 5 |
+| NBW gesamt | −2,11 Mio. € | 2,51 Mio. € | 9,01 Mio. € |
+| davon 5 Jahre | −0,78 Mio. € | 0,42 Mio. € | 2,16 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 99 % | – (kein Vorzeichenwechsel) |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,4 Jahre | 0,0 Jahre |
+| Finanzierungsbedarf (max. negativer kum. CF) | 963 T€ (Monat 60, fällt weiter) | 160 T€ (Monat 10) | 137 T€ (Monat 7) |
+| Cash-Break-even | nicht in 5 Jahren | Monat 29 | Monat 12 |
+| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 225 (Ziel ≈ 169) | 450 |
+| Automaten Ende 2031 | 6 | 6 | 6 |
 
 Growth-Plan:
 
 | Kennzahl | Worst | Base | Best |
 | --- | --- | --- | --- |
-| NBW gesamt | −4,80 Mio. € | 7,38 Mio. € | 28,53 Mio. € |
-| davon 5 Jahre | −1,23 Mio. € | 0,95 Mio. € | 4,81 Mio. € |
-| IKV | – (kein Vorzeichenwechsel) | 124 % | 2.670 % (Jahr 1 nur −24 T€, nicht aussagekräftig) |
-| Abgezinste Amortisation | nicht in 5 Jahren | 2,5 Jahre | 1 Jahr |
-| Finanzierungsbedarf (max. negativer kum. CF) | 1,58 Mio. € (Monat 60, fällt weiter) | 176 T€ (Monat 12) | 134 T€ (Monat 7) |
-| Cash-Break-even | nicht in 5 Jahren | Monat 29 | Monat 13 |
-| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 219 (Ziel ≈ 165) | 431 |
-| Automaten Ende 2031 | 23 | 23 | 23 |
+| NBW gesamt | −5,32 Mio. € | 7,09 Mio. € | 29,16 Mio. € |
+| davon 5 Jahre | −1,34 Mio. € | 0,92 Mio. € | 5,01 Mio. € |
+| IKV | – (kein Vorzeichenwechsel) | 120 % | 4.115 % (Jahr 1 nur −17 T€, nicht aussagekräftig) |
+| Abgezinste Amortisation | nicht in 5 Jahren | 2,6 Jahre | 1 Jahr |
+| Finanzierungsbedarf (max. negativer kum. CF) | 1,72 Mio. € (Monat 60, fällt weiter) | 180 T€ (Monat 12) | 137 T€ (Monat 7) |
+| Cash-Break-even | nicht in 5 Jahren | Monat 30 | Monat 13 |
+| KPI-Gate Monat 11 (Ausleihen/Tag) | 0 | 225 (Ziel ≈ 169) | 450 |
+| Automaten Ende 2031 | 24 | 24 | 24 |
 
-- Vor den Expansionsclustern (Stand 10.12.2026, 22:46; Flughafen und Messe ab Monat 12, Mannheim mit SAP Arena ab Monat 25 im Steady-Plan, Growth mit 4 Stationen im Jahr): Steady NBW Base 5,07 Mio. €, Growth 8,79 Mio. €. Gegenprobe heute: Growth ohne Cluster 3 und 4 4,98 Mio. €.
-- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): Steady P(NBW > 0) = 91 %; NBW P10 0,09 / P50 2,07 / P90 4,29 Mio. €; Finanzierungsbedarf P50 176 T€, P90 290 T€, mit 20 % Sicherheitszuschlag 348 T€. Growth P(NBW > 0) = 93 %; NBW P10 0,89 / P50 6,71 / P90 13,95 Mio. €; Finanzierungsbedarf P50 195 T€, P90 390 T€, mit 20 % Sicherheitszuschlag 468 T€.
-- NBW Base bei 15 % / 25 % / 50 %: Steady 1,03 Mio. € / 0,48 Mio. € / 0,12 Mio. €; Growth 3,21 Mio. € / 1,46 Mio. € / 0,38 Mio. €. Bei 8 % stammen im Steady-Plan 83 %, im Growth-Plan 87 % des NBW aus dem Endwert.
-- Größte Hebel im Tornado (Worst / Best gegen Base): Steady Max. Ausleihen je Powerbank am Tag (−1,71 / +0,93 Mio. €), Werbepreis je Platz-Tag (−0,54 / +1,21 Mio. €), Akku kritisch leer (−1,09 / +0,39 Mio. €); Growth Werbepreis je Platz-Tag (−2,27 / +5,13 Mio. €), Akku kritisch leer (−3,77 / +2,46 Mio. €), Passanten, die den Automaten sehen (−2,24 / +1,17 Mio. €).
-- Growth 2031: Werbung 257 T€ (16 % des Cash-in), Event-Pakete 50 T€. B2C-Ausleihen im Monat 60: Growth 817, Steady 300 am Tag.
-- Break-even je Standort im Growth-Plan: Deckungsbeitrag je B2C-Ausleihe 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 366 Ausleihen/Tag, bedient 894/Tag. Unter dem Break-even: keiner. Knapp darüber (weniger als 30 %): Frankfurt Airport Terminal 3 (16 zu 15, Amortisation 29 Monate), Mannheim Wasserturm (11 zu 9, Amortisation 18 Monate).
+- Vor den Expansionsclustern (Stand 10.12.2026, 22:46; Flughafen und Messe ab Monat 12, Mannheim mit SAP Arena ab Monat 25 im Steady-Plan, Growth mit 4 Stationen im Jahr): Steady NBW Base 5,07 Mio. €, Growth 8,79 Mio. €. Gegenprobe heute: Growth ohne Cluster 3 und 4 4,64 Mio. €.
+- Monte-Carlo (1.000 Läufe, Seed 42, ρ = 0,5): Steady P(NBW > 0) = 92 %; NBW P10 0,17 / P50 2,29 / P90 4,70 Mio. €; Finanzierungsbedarf P50 180 T€, P90 298 T€, mit 20 % Sicherheitszuschlag 358 T€. Growth P(NBW > 0) = 92 %; NBW P10 0,47 / P50 6,52 / P90 13,89 Mio. €; Finanzierungsbedarf P50 199 T€, P90 450 T€, mit 20 % Sicherheitszuschlag 540 T€.
+- NBW Base bei 15 % / 25 % / 50 %: Steady 1,13 Mio. € / 0,53 Mio. € / 0,14 Mio. €; Growth 3,08 Mio. € / 1,40 Mio. € / 0,36 Mio. €. Bei 8 % stammen im Steady-Plan 83 %, im Growth-Plan 87 % des NBW aus dem Endwert.
+- Größte Hebel im Tornado (Worst / Best gegen Base): Steady Max. Ausleihen je Powerbank am Tag (−1,71 / +0,93 Mio. €), Werbepreis je Platz-Tag (−0,64 / +1,46 Mio. €), Akku kritisch leer (−1,18 / +0,48 Mio. €); Growth Werbepreis je Platz-Tag (−2,38 / +5,38 Mio. €), Akku kritisch leer (−3,90 / +2,55 Mio. €), B2B-Mengen, Faktor (−1,77 / +1,77 Mio. €).
+- Growth 2031: Werbung 268 T€ (16 % des Cash-in), Event-Pakete 50 T€. B2C-Ausleihen im Monat 60: Growth 839, Steady 313 am Tag.
+- Break-even je Standort im Growth-Plan: Deckungsbeitrag je B2C-Ausleihe 3,17 €. Frankfurt Hbf: Nachfrage 329/Tag, bedient 144/Tag (Kapazitätsgrenze). Netz-Break-even: 374 Ausleihen/Tag, bedient 907/Tag. Unter dem Break-even: keiner. Knapp darüber (weniger als 30 %): Frankfurt Airport Terminal 3 (16 zu 15, Amortisation 29 Monate), Mannheim Wasserturm (11 zu 9, Amortisation 18 Monate).
 - Event-Automaten (BC-72): Break-even bei 5,8 Event-Tagen im Jahr je Automat. Geplant in den Monaten 25 bis 36: Messe Frankfurt 10 Tage, Amortisation 27 Monate; SAP Arena Mannheim 5 Tage, Amortisation 79 Monate.
-- Monatlicher Cash-flow im Growth-Plan in den Kaufmonaten: Monat 12 −24 T€, Monat 24 −32 T€, Monat 36 −18 T€, Monat 48 −3 T€.
-- Vergleichsdatensätze (Entscheidung 1, Steady-Plan) mit Werbepreis 10 €: C 1,07 Mio. € NBW, Bedarf 251 T€, Break-even Monat 54, Monte-Carlo 71 %; D −1,36 Mio. € NBW, Bedarf 708 T€, kein Break-even, Monte-Carlo 8 %; E −1,41 Mio. € NBW, Bedarf 742 T€, kein Break-even, Monte-Carlo 7 %.
+- Monatlicher Cash-flow im Growth-Plan in den Kaufmonaten: Monat 12 −24 T€, Monat 24 −31 T€, Monat 36 −21 T€, Monat 48 −0 T€.
+- Vergleichsdatensätze (Entscheidung 1, Steady-Plan) mit Werbepreis 10 €: C 1,17 Mio. € NBW, Bedarf 255 T€, Break-even Monat 53, Monte-Carlo 73 %; D −1,26 Mio. € NBW, Bedarf 685 T€, kein Break-even, Monte-Carlo 12 %; E −1,38 Mio. € NBW, Bedarf 742 T€, kein Break-even, Monte-Carlo 10 %.
 
 ## Erledigt am 08.12.2026
 
@@ -132,8 +132,14 @@ Growth-Plan:
 
 | Zeit | Schritt |
 | --- | --- |
+| Entscheidungen | Robert, Wortlaut: „5a Frankfurt 2 nur für den Growth plan. 5b Werte aus dem Deck 5c zeige die Commits. Die Simulator werte werden Später in die Business Case Folien eingearbeitet. Das ist jetzt nicht deine Aufgabe. CI Thema lösen“. Eingetragen in [docs/anforderungen.md](docs/anforderungen.md) (Lesart zu Frankfurt 2 bestätigt) und [docs/quellen.md](docs/quellen.md) (Frankfurter Startstandorte mit den Werten des Decks); Nächste Schritte 5a und 5b erledigt, 4 entfällt. |
 | Auftrag | Robert: „CI Thema lösen“ (Warnung „Node.js 20 is deprecated“ in den Läufen von GitHub Actions). |
 | 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung (steht aus bis zum ersten Lauf nach dem Push): keine Warnung zu Node 20 in den Annotationen des Laufs. 67 Node-Tests grün (mit der Prüfung der Markdown-Tabellen aus der Nachprüfung). |
+| 5c | Die drei Commits gezeigt (77d168c, 983d7b9, 6b61080 vom 08.12.2026, alle in PR #2 und in `main`). Befund dazu: Ein Neuschreiben der Geschichte gäbe den 61 Commits danach neue Kennungen, und GitHub behält die alten Commits trotzdem über die Referenz von PR #2; ganz entfernen könnte sie nur der GitHub Support. Entscheidung offen. |
+| 16:42 Messung CI | Lauf „Tests“ auf `main` nach dem Merge von #14 (Lauf 48815456597): grün, keine Annotation, also keine Warnung zu Node 20 mehr. Der erste Lauf von Dependabot endete ohne neuen PR. |
+| 16:42 Commits nachgeholt | Die Entscheidungen des Vormittags nachgeholt: Ihr Commit war nicht gepusht, als sein Arbeitsbaum gelöscht wurde. Im Konflikt mit dem CI-Eintrag von `main` gilt dessen ausführlichere Zeile. |
+| Entscheidungen | Robert, Wortlaut: „Lass die Emailadresse drin, kein Problem, […] Ignorier die Folien, wir bauen den Simulator, Folien erstellen wir direkt in Powerpoint. Ignorier das Deck. Muss nicht publiziert werden in Github Pages.“ Damit entfällt Nächster Schritt 3, 5c und 6 sind entschieden. |
+| 16:51 Q6/Q7 im Go-live | Robert schickte einen Screenshot der Settings, der nicht zur Vorgabe passte, und nannte die Pläne neu (Wortlaut in [docs/anforderungen.md](docs/anforderungen.md), BC-70). Befund zum Screenshot: Er zeigte die Standorte des Decks vom 07.12.2026 (Mannheim Hbf in Monat 8, „Frankfurt Airport arrivals“, „Next city cluster“). Ursache: Der Browser speichert den Datensatz „Base case (deck defaults)“ als Kopie, neue Startwerte ändern ihn nicht; „Reset all to defaults“ in den Settings lädt sie. Entscheidung dazu: „Nichts bauen“. Abweichung von den Startwerten: Mannheim Q6/Q7 mall fehlte seit BC-70 (10.12.2026). Neu im Go-live in Monat 8, auf Rückfrage in „Steady und Growth“: 19.726 Personen am Tag, 1 Automat, 300 € Miete (Werte aus dem Deck). Steady hat damit 6, Growth Ende 2031 24 Automaten. Ergebnisse oben neu gerechnet: Steady NBW Base 2,31 → 2,51 Mio. €, Growth 7,38 → 7,09 Mio. €. Ursache für den Rückgang im Growth-Plan: je volle 12 Automaten eine Personalstelle (5.000 € im Monat, `model.js`); mit Q6/Q7 erreicht Growth 12 Automaten in Jahr 3 und 24 in Jahr 5, das Personal steigt dort um je 60 T€ im Jahr, und Jahr 5 trägt den Endwert. Im Best-Fall von Steady ist der Cash-flow schon in Jahr 1 positiv, deshalb kein IKV und Amortisation 0,0 Jahre. Tests zuerst angepasst: Die Prüfungen der Startwerte (BC-70, BC-67, BC-72) waren gegen den alten Code rot (3); die festen Werte des Monte-Carlo, die Automaten 6/24 und eine Prüfung, die an der Position eines Standorts hing, folgten danach dem neuen Code. Die endgültige `test/model.test.js` ist gegen den alten Code in 5 Tests rot. Review: 1 Muss (Hilfe zum Netzwerkeffekt sagte noch „die Mannheimer Standorte starten zusammen“), 2 Soll (Median der Standorte jetzt 40.400; Zahl der roten Tests genauer), behoben. 67 Node-Tests grün, Browser 43/43, Sprachprüfung ohne Reste bei rund 2.745 Texten. |
 
 ## Entscheidungen zum Modell
 
@@ -151,17 +157,17 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 0. ~~Für Claude zuerst (offen seit 10.12.2026, 23:16): Befunde des Reviews von a4c4c2b eintragen und beheben, Korrekturen nachprüfen lassen; dann `feat/expansionscluster` pushen, neuen PR öffnen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten und auf Roberts Auftrag („Kannst du dann Mergen und alles fertig machen?“) mergen.~~ Erledigt am 10.12.2026 mit dem PR vom Branch `feat/expansionscluster`.
 1. ~~Entscheidung: Startwert der Passanten je Wachstumsstation.~~ Entschieden am 10.12.2026: 50.000 je Station der Cluster 3 und 4 (vorher 60.000; Median der geplanten Standorte ohne Frankfurt Hbf 44.910).
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (1 Automat und 400 € Miete je Cluster-Station, jeder Cluster eine eigene Stadt) bei Bedarf in den Settings ändern. Die SAP Arena liegt in ihrem ersten Jahr mit 5 Event-Tagen je Automat unter dem Break-even von 5,8 Tagen (Amortisation 79 Monate).
-3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
-4. Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit den Expansionsclustern weichen sie deutlich ab (NBW Base 6,6 → Steady 2,31 und Growth 7,38 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 348 und 468 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten; der Event-Trichter des Decks (1, 2, 4, 6, 8) gilt jetzt je Event-Ort in 12-Monats-Abschnitten ab seinem Start: Messe Frankfurt ab Monat 13, SAP Arena ab Monat 25, beide nur im Growth-Plan. Die Frankfurter Startstandorte haben ihre Passagierzahlen aus dem Deck ohne öffentliche Quelle (siehe [docs/quellen.md](docs/quellen.md)). Der Name des Start-Datensatzes „Base case (deck defaults)“ passt dann wieder.
+3. ~~Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?~~ Entfällt am 11.12.2026: „Ignorier die Folien, wir bauen den Simulator, Folien erstellen wir direkt in Powerpoint.“
+4. ~~Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit den Expansionsclustern weichen sie deutlich ab (NBW Base 6,6 → Steady 2,31 und Growth 7,38 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 348 und 468 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten; der Event-Trichter des Decks (1, 2, 4, 6, 8) gilt jetzt je Event-Ort in 12-Monats-Abschnitten ab seinem Start: Messe Frankfurt ab Monat 13, SAP Arena ab Monat 25, beide nur im Growth-Plan. Die Frankfurter Startstandorte haben ihre Passagierzahlen aus dem Deck ohne öffentliche Quelle (siehe [docs/quellen.md](docs/quellen.md)). Der Name des Start-Datensatzes „Base case (deck defaults)“ passt dann wieder.~~ Entfällt am 11.12.2026: „Das ist jetzt nicht deine Aufgabe.“ und „Ignorier das Deck.“
 5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
-5a. Bestätigung: Im Abschnitt „Rollout in Clustern“ von [docs/anforderungen.md](docs/anforderungen.md) steht als Lesart, dass die Antwort „Monat 13 in beiden Plänen“ den Startmonat von Frankfurt 2 betraf und Frankfurt 2 wegen „Steady nur Go-live Frankfurt“ nur im Growth-Plan liegt. Stimmt das?
-5b. Entscheidung: Sollen die Frankfurter Startstandorte (Hbf, Hauptwache, Konstablerwache, MyZeil) öffentliche Quellen für ihre Passagierzahlen bekommen statt der Werte aus dem Deck?
-5c. Entscheidung: Drei Commits vom 08.12.2026 tragen im öffentlichen Repo eine andere E-Mail-Adresse des Auftraggebers als die übrigen. Entfernen geht nur, indem die Geschichte neu geschrieben und per Force-Push ersetzt wird; das geschieht nur auf ausdrückliche Entscheidung.
-6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+5a. ~~Bestätigung: Im Abschnitt „Rollout in Clustern“ von [docs/anforderungen.md](docs/anforderungen.md) steht als Lesart, dass die Antwort „Monat 13 in beiden Plänen“ den Startmonat von Frankfurt 2 betraf und Frankfurt 2 wegen „Steady nur Go-live Frankfurt“ nur im Growth-Plan liegt. Stimmt das?~~ Bestätigt am 11.12.2026: „Frankfurt 2 nur für den Growth plan.“
+5b. ~~Entscheidung: Sollen die Frankfurter Startstandorte (Hbf, Hauptwache, Konstablerwache, MyZeil) öffentliche Quellen für ihre Passagierzahlen bekommen statt der Werte aus dem Deck?~~ Entschieden am 11.12.2026: „Werte aus dem Deck“.
+5c. ~~Entscheidung: Drei Commits vom 08.12.2026 tragen im öffentlichen Repo eine andere E-Mail-Adresse des Auftraggebers als die übrigen. Entfernen geht nur, indem die Geschichte neu geschrieben und per Force-Push ersetzt wird; das geschieht nur auf ausdrückliche Entscheidung.~~ Entschieden am 11.12.2026: „Lass die Emailadresse drin“; die Geschichte bleibt, kein Force-Push.
+6. ~~Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.~~ Entschieden am 11.12.2026: „Muss nicht publiziert werden in Github Pages.“
 
 ## Weitermachen
 
 - Tests: `node --test` im Repo (67 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
-- Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
+- Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Folien entstehen in PowerPoint und sind nicht Aufgabe hier; nur falls Robert eine neue Fassung ins Repo legt: vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.

@@ -88,7 +88,7 @@ function section(stamp) {
   const noClusters = PL.clone(g); noClusters.growthClusters = [];
 
   return `${HEADING}
-Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value). Stand ${stamp}, Rollout in Clustern (BC-67, BC-70 bis BC-72). Steady ist der Go-live in Frankfurt in Monat ${start[0].live} (${start.length} Standorte, ${de(S.live[start[0].live - 1])} Automaten). Growth hat dazu: ${starts.map((m) => `Monat ${m} ${what(m)}`).join('; ')}. Event-Pakete je Ort ${p.events.join(', ')} im Jahr, gezählt in 12-Monats-Abschnitten ab seinem Start. Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
+Diskontsatz ${pct(p.rate)}, ${p.tv ? 'mit' : 'ohne'} Endwert (Terminal Value). Stand ${stamp}, Rollout in Clustern (BC-67, BC-70 bis BC-72). Steady ist der Go-live in ${[...new Set(start.map((x) => x.city))].join(' und ')} in Monat ${start[0].live} (${start.length} Standorte, ${de(S.live[start[0].live - 1])} Automaten). Growth hat dazu: ${starts.map((m) => `Monat ${m} ${what(m)}`).join('; ')}. Event-Pakete je Ort ${p.events.join(', ')} im Jahr, gezählt in 12-Monats-Abschnitten ab seinem Start. Erzeugt mit \`node tools/status-results.js --write\`; \`test/status.test.js\` meldet, wenn der Abschnitt nicht mehr zum Modell passt.
 
 Steady-Plan:
 

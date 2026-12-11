@@ -16,12 +16,13 @@
     maxTurns: 2,                 // capacity: rentals per power bank per day an automat can serve
     netEffect: 0.05,             // network effect on conversion (BC-66)
     sites: [
-      // Clusters of 10 Dec 2026 (BC-67, BC-70): the go-live in Frankfurt is the steady plan; the growth plan adds
-      // Frankfurt 2 (airport) in month 13 and Mannheim in month 25. Passengers and sources: docs/quellen.md.
+      // Clusters of 10 Dec 2026 (BC-67, BC-70): the go-live (Frankfurt and, since 11 Dec, Q6/Q7 in Mannheim) is the steady plan;
+      // the growth plan adds Frankfurt 2 (airport) in month 13 and Mannheim in month 25. Passengers and sources: docs/quellen.md.
       { name: 'Frankfurt Hbf', city: 'Frankfurt', footfall: 493000, automats: 2, live: 8, rent: 800, on: true, growth: false },
       { name: 'Frankfurt Hauptwache', city: 'Frankfurt', footfall: 93000, automats: 1, live: 8, rent: 400, on: true, growth: false },
       { name: 'Frankfurt Konstablerwache', city: 'Frankfurt', footfall: 98000, automats: 1, live: 8, rent: 400, on: true, growth: false },
       { name: 'MyZeil mall', city: 'Frankfurt', footfall: 35890, automats: 1, live: 8, rent: 300, on: true, growth: false },
+      { name: 'Mannheim Q6/Q7 mall', city: 'Mannheim', footfall: 19726, automats: 1, live: 8, rent: 300, on: true, growth: false },
       { name: 'Frankfurt Airport Terminal 1', city: 'Frankfurt', footfall: 87300, automats: 1, live: 13, rent: 1000, on: true, growth: true },
       { name: 'Frankfurt Airport Terminal 3', city: 'Frankfurt', footfall: 23700, automats: 1, live: 13, rent: 1000, on: true, growth: true },
       { name: 'Mannheim Hbf', city: 'Mannheim', footfall: 101100, automats: 1, live: 25, rent: 500, on: true, growth: true },
