@@ -1,10 +1,10 @@
 # Stand
 
-Stand: 11.12.2026, 16:26 (Systemuhr).
+Stand: 11.12.2026, 16:42 (Systemuhr).
 
 ## Ziel
 
-Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentation nach der Methode der Vorlesung *Draft the Business Case* durchrechnen lässt. Der Business Case wird auf Englisch vorgestellt.
+Ein Werkzeug, mit dem sich der Business Case von PowerLoop für die Präsentation nach der Methode der Vorlesung *Draft the Business Case* durchrechnen lässt. Der Business Case wird auf Englisch vorgestellt. Folien und Deck entstehen direkt in PowerPoint und gehören nicht zu den Aufgaben hier (Entscheidung vom 11.12.2026).
 
 ## Erledigt am 07.12.2026
 
@@ -136,6 +136,9 @@ Growth-Plan:
 | Auftrag | Robert: „CI Thema lösen“ (Warnung „Node.js 20 is deprecated“ in den Läufen von GitHub Actions). |
 | 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung (steht aus bis zum ersten Lauf nach dem Push): keine Warnung zu Node 20 in den Annotationen des Laufs. 67 Node-Tests grün (mit der Prüfung der Markdown-Tabellen aus der Nachprüfung). |
 | 5c | Die drei Commits gezeigt (77d168c, 983d7b9, 6b61080 vom 08.12.2026, alle in PR #2 und in `main`). Befund dazu: Ein Neuschreiben der Geschichte gäbe den 61 Commits danach neue Kennungen, und GitHub behält die alten Commits trotzdem über die Referenz von PR #2; ganz entfernen könnte sie nur der GitHub Support. Entscheidung offen. |
+| 16:42 Messung CI | Lauf „Tests“ auf `main` nach dem Merge von #14 (Lauf 48815456597): grün, keine Annotation, also keine Warnung zu Node 20 mehr. Der erste Lauf von Dependabot endete ohne neuen PR. |
+| 16:42 Commits nachgeholt | Die Commits der Entscheidungen (37c6234, ce93165) lagen nur lokal; ihr Arbeitsbaum war gelöscht, sie hingen an keinem Branch. Ursache: Arbeitsbaum entfernt, bevor der Branch gepusht war. 37c6234 übernommen, im Konflikt mit dem CI-Eintrag von `main` gilt dessen ausführlichere Zeile; ce93165 entfällt, weil er nur die ersetzte Zeile änderte. |
+| Entscheidungen | Robert, Wortlaut: „Lass die Emailadresse drin, kein Problem, das war ich mit meinem Arbeitscomputer. Ignorier die Folien, wir bauen den Simulator, Folien erstellen wir direkt in Powerpoint. Ignorier das Deck. Muss nicht publiziert werden in Github Pages.“ Nächste Schritte 3, 5c und 6 damit erledigt. |
 
 ## Entscheidungen zum Modell
 
@@ -153,13 +156,13 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 0. ~~Für Claude zuerst (offen seit 10.12.2026, 23:16): Befunde des Reviews von a4c4c2b eintragen und beheben, Korrekturen nachprüfen lassen; dann `feat/expansionscluster` pushen, neuen PR öffnen (BC-67, BC-70 bis BC-74, Ergebnisse beider Pläne, Quellen, Reviews), CI grün abwarten und auf Roberts Auftrag („Kannst du dann Mergen und alles fertig machen?“) mergen.~~ Erledigt am 10.12.2026 mit dem PR vom Branch `feat/expansionscluster`.
 1. ~~Entscheidung: Startwert der Passanten je Wachstumsstation.~~ Entschieden am 10.12.2026: 50.000 je Station der Cluster 3 und 4 (vorher 60.000; Median der geplanten Standorte ohne Frankfurt Hbf 44.910).
 2. Growth-Plan ansehen; die Werte ohne Rückfrage (1 Automat und 400 € Miete je Cluster-Station, jeder Cluster eine eigene Stadt) bei Bedarf in den Settings ändern. Die SAP Arena liegt in ihrem ersten Jahr mit 5 Event-Tagen je Automat unter dem Break-even von 5,8 Tagen (Amortisation 79 Monate).
-3. Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?
+3. ~~Entscheidung: Folien um die Punkte der Vorlesung ergänzen, die fehlen (Top-down-Abgleich, Typ des Erlösmodells, Preisstrategie, Netzwerkeffekte); das Burn-Diagramm als Folie?~~ Entfällt am 11.12.2026: „Ignorier die Folien, wir bauen den Simulator, Folien erstellen wir direkt in Powerpoint.“
 4. ~~Fürs Deck: Backup-Folie zum Event-Paket auf 500 € je Tag angleichen; alle Zahlen des Decks und seiner Notizen mit den Startwerten neu aus dem Simulator übernehmen (Datei von „Export results“, BC-69). Seit den Expansionsclustern weichen sie deutlich ab (NBW Base 6,6 → Steady 2,31 und Growth 7,38 Mio. €, Finanzierungsbedarf P90 + 20 % 441 → 348 und 468 T€, Ziel des KPI-Gates 190 → 165 am Tag); Folie 3 und ihre Notizen nennen noch den Cluster „next city“ und Events ab Monat 8 mit einem Automaten; der Event-Trichter des Decks (1, 2, 4, 6, 8) gilt jetzt je Event-Ort in 12-Monats-Abschnitten ab seinem Start: Messe Frankfurt ab Monat 13, SAP Arena ab Monat 25, beide nur im Growth-Plan. Die Frankfurter Startstandorte haben ihre Passagierzahlen aus dem Deck ohne öffentliche Quelle (siehe [docs/quellen.md](docs/quellen.md)). Der Name des Start-Datensatzes „Base case (deck defaults)“ passt dann wieder.~~ Am 11.12.2026 an Robert: Die Werte des Simulators arbeitet er später selbst in die Folien ein, nicht Aufgabe von Claude.
 5. Angebote einholen (Automaten, Powerbanks, Plattform, Miete), um Recherche-Werte zu ersetzen.
 5a. ~~Bestätigung: Im Abschnitt „Rollout in Clustern“ von [docs/anforderungen.md](docs/anforderungen.md) steht als Lesart, dass die Antwort „Monat 13 in beiden Plänen“ den Startmonat von Frankfurt 2 betraf und Frankfurt 2 wegen „Steady nur Go-live Frankfurt“ nur im Growth-Plan liegt. Stimmt das?~~ Bestätigt am 11.12.2026: „Frankfurt 2 nur für den Growth plan.“
 5b. ~~Entscheidung: Sollen die Frankfurter Startstandorte (Hbf, Hauptwache, Konstablerwache, MyZeil) öffentliche Quellen für ihre Passagierzahlen bekommen statt der Werte aus dem Deck?~~ Entschieden am 11.12.2026: „Werte aus dem Deck“.
-5c. Entscheidung: Drei Commits vom 08.12.2026 tragen im öffentlichen Repo eine andere E-Mail-Adresse des Auftraggebers als die übrigen. Entfernen geht nur, indem die Geschichte neu geschrieben und per Force-Push ersetzt wird; das geschieht nur auf ausdrückliche Entscheidung. Am 11.12.2026 gezeigt: 77d168c, 983d7b9, 6b61080; sie stecken auch in PR #2, dessen Referenz GitHub nach einem Force-Push behält (siehe „Erledigt am 11.12.2026“).
-6. Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.
+5c. ~~Entscheidung: Drei Commits vom 08.12.2026 tragen im öffentlichen Repo eine andere E-Mail-Adresse des Auftraggebers als die übrigen. Entfernen geht nur, indem die Geschichte neu geschrieben und per Force-Push ersetzt wird; das geschieht nur auf ausdrückliche Entscheidung. Am 11.12.2026 gezeigt: 77d168c, 983d7b9, 6b61080; sie stecken auch in PR #2, dessen Referenz GitHub nach einem Force-Push behält (siehe „Erledigt am 11.12.2026“).~~ Entschieden am 11.12.2026: „Lass die Emailadresse drin“; die Geschichte bleibt, kein Force-Push.
+6. ~~Entscheidung, ob GitHub Pages die Seite öffentlich ausliefern soll.~~ Entschieden am 11.12.2026: „Muss nicht publiziert werden in Github Pages.“
 
 ## Weitermachen
 
