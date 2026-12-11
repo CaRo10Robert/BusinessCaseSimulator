@@ -133,7 +133,7 @@ Growth-Plan:
 | Zeit | Schritt |
 | --- | --- |
 | Auftrag | Robert: „CI Thema lösen“ (Warnung „Node.js 20 is deprecated“ in den Läufen von GitHub Actions). |
-| 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung (steht aus bis zum ersten Lauf nach dem Push): keine Warnung zu Node 20 in den Annotationen des Laufs. 66 Node-Tests grün. |
+| 16:26 CI auf Node 24 | BC-75: Ursache war, dass `actions/checkout@v4` und `actions/setup-node@v4` für Node 20 gebaut sind und nichts neue Versionen meldete. Beide auf v7 (Node 24), `.github/dependabot.yml` prüft die Actions jede Woche und öffnet bei einer neuen Version einen eigenen PR. Test `test/ci.test.js`, gegen den alten Workflow rot. Review mit Ausführen: kein Muss, 2 Soll, 4 Kann, siehe [docs/reviews.md](docs/reviews.md). Eigener PR, weil er Abhängigkeiten ändert. Messung (steht aus bis zum ersten Lauf nach dem Push): keine Warnung zu Node 20 in den Annotationen des Laufs. 67 Node-Tests grün (mit der Prüfung der Markdown-Tabellen aus der Nachprüfung). |
 
 ## Entscheidungen zum Modell
 
@@ -161,7 +161,7 @@ Diese Punkte entscheidet der Auftraggeber. Alle sechs sind am 08.12.2026 entschi
 
 ## Weitermachen
 
-- Tests: `node --test` im Repo (66 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
+- Tests: `node --test` im Repo (67 Tests; `test/page.test.js` läuft nur in Node); ohne Node.js `test/browser.html` öffnen oder die Laufzeit von VS Code nutzen (README).
 - Oberfläche: `index.html` im Browser öffnen; Settings unter `index.html#settings`.
 - Neue Funktion: zuerst Anforderung in [docs/anforderungen.md](docs/anforderungen.md), dann Test, dann Code.
 - Das Repo ist öffentlich: keine Vorlesungsfolien, keine Folien und Namen aus dem Team, keine Matrikelnummern. Eine neue Fassung der Folien vorher in PowerPoint mit „Datei > Info > Auf Probleme prüfen > Dokument prüfen“ von Kommentaren, Dokumenteigenschaften und persönlichen Informationen befreien, die Präsentationsnotizen dabei nicht entfernen; `test/slides.test.js` prüft das, die Titel der Folien und ihre Sprechernotizen.
