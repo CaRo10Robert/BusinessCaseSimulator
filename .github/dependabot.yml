@@ -1,0 +1,7 @@
+# Dependabot opens a PR of its own when an action of the workflow has a new version (BC-75)
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

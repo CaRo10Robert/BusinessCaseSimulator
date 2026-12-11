@@ -85,7 +85,7 @@ Ohne installiertes Node.js:
   $env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" --test
   ```
 
-Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome.
+Die Tests laufen bei jedem Push und Pull Request auch in GitHub Actions, dort zusätzlich `test/browser.html` und `test/i18n.html` in Chrome. Neue Versionen der Actions meldet Dependabot jede Woche mit einem eigenen PR (`.github/dependabot.yml`, BC-75).
 
 Die Sprachprüfung lokal (Edge oder Chrome; `--allow-file-access-from-files` erlaubt den Zugriff der Testseite auf `index.html`, das eigene Profil sorgt dafür, dass es auch bei geöffnetem Edge ein Ergebnis gibt):
 
