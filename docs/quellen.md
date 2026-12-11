@@ -39,7 +39,7 @@ Stand 10.12.2026 (BC-73). Jede Quelle steht hier einmal mit Nummer, Link und Abr
 
 ## Standorte
 
-Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md). Die Frankfurter Startstandorte behalten die Werte aus dem Deck (Entscheidung vom 11.12.2026, Wortlaut: „Werte aus dem Deck“).
+Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](recherche.md). Die Frankfurter Startstandorte behalten die Werte aus dem Deck (Entscheidung vom 11.12.2026, Wortlaut: „Werte aus dem Deck“); ebenso Mannheim Q6/Q7 mall, die am 11.12.2026 zum Go-live kam.
 
 | Standort | Personen am Tag | Startmonat | Plan | Quelle |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ Zählweise: alle, die am Standort vorbeikommen; Herleitung in [recherche.md](rec
 | Frankfurt Hauptwache | 93.000 | 8 | Steady und Growth | Q30; wie oben |
 | Frankfurt Konstablerwache | 98.000 | 8 | Steady und Growth | Q30; wie oben |
 | MyZeil mall | 35.890 | 8 | Steady und Growth | Q30; Besucher im Jahr ÷ 365, wie oben |
+| Mannheim Q6/Q7 mall | 19.726 | 8 | Steady und Growth | Q30; Besucher im Jahr ÷ 365, wie oben |
 | Frankfurt Airport Terminal 1 | 87.300 | 13 | Growth | Q1, Q2, Q3, Q4; Obergrenze, solange Terminal 2 in Betrieb ist |
 | Frankfurt Airport Terminal 3 | 23.700 | 13 | Growth | Q3, Q1 (Umsteigeranteil), Q4 |
 | Mannheim Hbf | 101.100 | 25 | Growth | Q5 |
