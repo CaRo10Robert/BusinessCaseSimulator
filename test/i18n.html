@@ -113,15 +113,17 @@
   }
 
   // Export of the results (BC-69): the button gives a Markdown file in English with the NPV of the model, also when the
-  // page is German. The download is caught before the browser saves it.
-  async function exported(w, where, bad) {
-    let blob = null, name = '';
-    const make = w.URL.createObjectURL, save = w.HTMLAnchorElement.prototype.click;
-    w.URL.createObjectURL = (b) => { blob = b; return 'blob:caught'; };
+  // page is German. The download is caught before the browser saves it. The text is taken where the page builds the
+  // Blob: reading the Blob back is real work off the main thread, and while the check waits for it the browser lets the
+  // virtual time run (98 s under load, BC-77).
+  function exported(w, where, bad) {
+    let text = '', name = '';
+    const Blob = w.Blob, save = w.HTMLAnchorElement.prototype.click;
+    w.Blob = function (parts, options) { text = parts.join(''); return new Blob(parts, options); };
     w.HTMLAnchorElement.prototype.click = function () { name = this.download; };
     try { w.document.querySelector('#expRes').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); }
-    finally { w.URL.createObjectURL = make; w.HTMLAnchorElement.prototype.click = save; }
-    const text = blob ? await blob.text() : '', PL = w.PL;
+    finally { w.Blob = Blob; w.HTMLAnchorElement.prototype.click = save; }
+    const PL = w.PL;
     const npv = w.PL_REPORT.eur(PL.simulate(PL.clone(PL.DEFAULTS)).npv);
     const ok = /^powerloop-results-.+\.md$/.test(name) && text.startsWith('# PowerLoop business case: results\n') && text.includes(`| NPV | `)
       && text.includes(` ${npv} |`) && !/Mio\.|T€|Szenario/.test(text);
@@ -246,7 +248,7 @@
     const click = async (el) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(20); };
     for (const s of ['worst', 'best', 'base']) { await click(doc.querySelector(`[data-scn="${s}"]`)); await wait(150); collect(doc, 'results ' + s, out); fit(doc, lang + ' ' + s, bad); burn(w, s, lang + ' ' + s, bad); totals(doc, lang + ' ' + s, bad); }
     await plans(w, click, lang, bad, out);
-    await exported(w, lang, bad);
+    exported(w, lang, bad);
     eventRow(w, lang + ' steady', bad); plausRow(w, lang + ' steady', bad);
     // Folded group rows show their label beside another arrow
     await click(doc.querySelector('#bcAll')); collect(doc, 'table folded', out); await click(doc.querySelector('#bcAll'));
